@@ -23,6 +23,46 @@ a{color:var(--accent-ink);text-decoration:none}
 .compact{padding:7px 12px;font-size:12px}
 .link-btn{background:none;border:0;padding:0;color:var(--accent-ink)}
 .icon-btn{color:var(--muted);background:none;border:1px solid var(--border);font-size:19px;min-width:36px;height:36px;padding:4px 8px}
+.guide-page{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.guide-filter-status{padding:12px 12px 0;color:var(--muted);font-size:12px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding:12px}
+.guide-result{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;text-align:left;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text)}
+.guide-result:hover{border-color:var(--accent-ink);background:var(--accent-wash)}
+.guide-result-copy{display:grid;gap:4px;min-width:0}
+.guide-result-copy strong{font-size:15px}
+.guide-result-copy>span{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.guide-result-steps{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.guide-result-arrow{color:var(--accent-ink)}
+.guide-dialog{width:min(440px,calc(100vw - 28px));max-width:none;max-height:calc(100svh - 32px);padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);overflow:auto}
+.guide-dialog::backdrop{background:rgb(6 13 9 / .65);backdrop-filter:blur(4px)}
+body:has(.guide-dialog[open]){overflow:hidden}
+.guide-dialog-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.guide-dialog-header h2{font-size:18px;letter-spacing:-.025em}
+.guide-count{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.guide-close{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:23px;line-height:1}
+.guide-close:hover{background:var(--surface-alt);color:var(--text)}
+.guide-step-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:16px}
+.guide-step-tab{padding:8px 0 0;border:0;border-top:3px solid var(--border);border-radius:2px 2px 0 0;background:transparent;color:var(--muted);font-size:11px}
+.guide-step-tab[aria-current=step]{border-color:var(--accent-ink);color:var(--accent-ink);font-weight:700}
+.guide-step-card{padding:20px 16px 14px;border:1px solid var(--border);border-radius:11px;background:var(--bg);text-align:center}
+.guide-step-content{min-height:225px}
+.guide-visual{display:flex;align-items:center;justify-content:center;height:108px;margin-bottom:16px}
+.guide-pokemon-row{display:flex;justify-content:center;gap:16px;width:100%}
+.guide-pokemon-row figure{display:grid;justify-items:center;align-content:center;gap:6px;flex:0 1 90px;min-width:0;margin:0}
+.guide-pokemon-row figcaption{font-size:11px;font-weight:600}
+.guide-pokemon-row.is-many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;max-height:180px;overflow-y:auto;padding:4px}
+.guide-pokemon-row.is-many figure{overflow-wrap:anywhere}
+.guide-visual:has(.guide-pokemon-row.is-many){height:auto;min-height:108px}
+.guide-route{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.guide-place{padding:7px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface-alt);font-size:11px}
+.guide-place:last-child{border-color:var(--accent-ink);color:var(--accent-ink)}
+.guide-route-arrow{color:var(--muted);font-size:12px}
+.guide-step-content h3{margin:0 0 9px;font-size:18px;line-height:1.4;letter-spacing:-.02em}
+.guide-detail{color:var(--muted);font-size:13px;line-height:1.75}
+.guide-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--border)}
+.guide-controls button{min-height:36px;padding:8px 12px;border-radius:7px;font-size:12px}
+.guide-controls button:disabled{visibility:hidden}
+@media(max-width:360px){.guide-dialog{padding:14px}.guide-step-card{padding:18px 12px 12px}.guide-pokemon-row{gap:10px}.guide-place{padding:6px;font-size:10px}.guide-step-content h3{font-size:17px}}
 html:has(>body.popup){width:380px}
 .popup{width:380px;padding:12px 14px;background:var(--surface);font-size:13px}
 .popup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -57,6 +97,8 @@ html:has(>body.popup){width:380px}
 .popup-actions .link-btn{color:var(--accent-ink);font-size:12px;min-height:28px}
 .popup-notice{margin-top:6px;color:var(--muted);font-size:11px}
 .popup-notice.is-error{color:var(--danger)}
+.app-version{position:fixed;right:12px;bottom:6px;padding:2px 6px;border-radius:4px;background:var(--surface);color:var(--muted);font-size:10px;line-height:1.4;pointer-events:none}
+.popup .app-version{position:static;margin-top:6px;padding:0;text-align:right}
 .shell{min-height:100vh;display:grid;grid-template-columns:204px minmax(0,1fr)}
 .desk main{min-width:0}
 .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-text);border-inline-end:1px solid var(--border);display:flex;flex-direction:column;padding:18px 12px 14px;gap:22px}

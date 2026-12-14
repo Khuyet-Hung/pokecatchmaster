@@ -7,6 +7,9 @@ class SimNode{
  replaceChildren(...items){this.children=[];this.append(...items);}
  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v);if(k==='data-time')this.dataset.time=String(v);}
  getAttribute(k){return this.attrs[k]??null;}
+ removeAttribute(k){delete this.attrs[k];}
+ showModal(){this.open=true;}
+ close(){this.open=false;}
  addEventListener(k,v){this.listeners[k]=v;}
  focus(){}
  querySelectorAll(selector){const all=this.children.flatMap(e=>[e,...e.querySelectorAll(selector)]);return selector==='[data-raid-key]'?all.filter(e=>e.attrs['data-raid-key']):[];}
@@ -17,7 +20,7 @@ const nodes=new Map();
 const doc={createElement:t=>new SimNode(t),createTextNode:s=>{const e=new SimNode();e.textContent=s;return e;},getElementById:id=>{if(!nodes.has(id))nodes.set(id,new SimNode('div'));return nodes.get(id);},documentElement:new SimNode('html'),querySelector:()=>null,querySelectorAll:()=>[],activeElement:null};
 const context={document:doc,Node:SimNode,window:{addEventListener(){},open(){}},location:{hash:''},console,Intl,Date,URL,Blob,setTimeout:()=>0,setInterval:()=>0,structuredClone};
 vm.createContext(context);
-for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),context,{filename:f});
+for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','guide-reference.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),context,{filename:f});
 context.fixture={model,player};
 vm.runInContext("data[K.model]=fixture.model; data[K.player]=fixture.player; data[K.status]={build:fixture.model.build,state:'ready',diagnostics:fixture.model.diagnostics}; for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' not rendered');} ",context);
 vm.runInContext("data={};for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' missing empty state');}",context);
@@ -239,6 +242,159 @@ vm.runInContext(`
  if(!lucario.textContent.includes('Tower of Mastery')||lucario.textContent.includes('Cốt truyện'))throw Error('shiny stone must show the correct acquisition route');
 `,context);
 console.log('PASS — collection slots select locations and show sources for each stone color');
+vm.runInContext(`
+ const savedGuideQuery=q,savedGuideView=view,savedGuideGraphics=prefs.settings.graphics;
+ const guideDialog=$('guide-dialog');
+ try{
+  for(const query of ['Regigigas','REGIGIGAS','snowpoint temple','  Icicle   Badge  ','Regice','377','đền Snowpoint','den snowpoint']){
+   if(matchingGuides(query)[0]?.id!=='regigigas')throw Error('guide lookup failed for '+query);
+  }
+  if(matchingGuides('Regigigas unknown map').length)throw Error('all search terms must match');
+  if(matchingGuides('not-a-pokemon').length)throw Error('unknown search must be empty');
+  prefs.settings.graphics=true;view='guides';q='Snowpoint';
+  const results=walk(guideRows());
+  const result=results.find(e=>e.className==='guide-result');
+  if(!result?.textContent.includes('4 bước')||!result.textContent.includes('Snowpoint Temple'))throw Error('guide result lacks location or step count');
+  result.listeners.click();
+  if(!guideDialog.open)throw Error('guide result did not open modal');
+  const [header,tabs,card]=guideDialog.children;
+  const [content,controls]=card.children;
+  const [previous,next]=controls.children;
+  const text=()=>content.textContent;
+  const images=()=>walk(content).filter(e=>e.tagName==='IMG');
+  if(!previous.disabled||images().length!==3||!text().includes('Registeel'))throw Error('initial trio missing');
+  images()[0].listeners.error();
+  if(!images()[0].hidden||!text().includes('Regirock'))throw Error('failed image must preserve Pokemon name');
+  next.listeners.click();
+  if(!text().includes('Icicle Badge')||!text().includes('Snowpoint Temple'))throw Error('temple step missing');
+  next.listeners.click();
+  if(!text().includes('Show Pokémon')||images().length!==3)throw Error('door action missing');
+  next.listeners.click();
+  if(!images()[0]?.attrs.src.endsWith('/pokemon/486.png')||!text().includes('cấp 100')||!next.textContent.includes('Xem lại'))throw Error('catch step missing');
+  next.listeners.click();
+  if(!previous.disabled||!header.textContent.includes('Bước 1 / 4'))throw Error('restart failed');
+  tabs.children[2].listeners.click();
+  if(tabs.children[2].attrs['aria-current']!=='step'||!text().includes('Show Pokémon'))throw Error('step tabs failed');
+  previous.listeners.click();
+  if(!header.textContent.includes('Bước 2 / 4'))throw Error('previous step failed');
+  header.children[2].listeners.click();
+  if(guideDialog.open)throw Error('close failed');
+  result.listeners.click();
+  if(!guideDialog.open||!guideDialog.textContent.includes('Bước 1 / 4'))throw Error('reopen must restart');
+  const originalSelector=document.querySelector;
+  document.querySelector=selector=>selector.includes('.guide-dialog[open]')?guideDialog:null;
+  try{if(!interacting())throw Error('modal must pause background rendering');}finally{document.querySelector=originalSelector;}
+  setView('raid');
+  if(guideDialog.open)throw Error('navigating away must close modal');
+  prefs.settings.graphics=false;openGuide('regigigas');
+  if(walk(guideDialog).some(e=>e.tagName==='IMG')||!guideDialog.textContent.includes('Regice'))throw Error('graphics setting not respected');
+  guideDialog.close();
+  openGuide('missing');
+  if(guideDialog.open)throw Error('unknown guide opened');
+  view='guides';q='missing';renderRows();
+  if(!$('rows').textContent.includes('Không tìm thấy'))throw Error('search empty state missing');
+  q='';renderRows();
+  if(!$('rows').textContent.includes('Regigigas'))throw Error('cleared search missing results');
+ }finally{
+  q=savedGuideQuery;view=savedGuideView;prefs.settings.graphics=savedGuideGraphics;guideDialog.close();
+ }
+`,context);
+console.log('PASS — guide search, modal steps, graphics settings, reopen and navigation');
+vm.runInContext(`
+ {
+ const savedGuideQuery=q,savedGuideGraphics=prefs.settings.graphics;
+ try{
+  prefs.settings.graphics=true;
+  if(guideLibrary.length!==28)throw Error('collected guide count');
+  if(new Set(guideLibrary.map(guide=>guide.id)).size!==guideLibrary.length)throw Error('duplicate guide IDs');
+  for(const guide of guideLibrary){
+   if(!guide.name||!guide.map||!guide.region||guide.steps.length<2||guide.steps.length>4)throw Error('incomplete guide '+guide.id);
+   if(!guide.pokemon.some(pokemon=>pokemon.id===guide.targetId))throw Error('target missing from guide '+guide.id);
+   if(guide.pokemon.some(pokemon=>!pokemon.name||!Number.isInteger(pokemon.id)))throw Error('invalid Pokemon in '+guide.id);
+   if(!matchingGuides(guide.name).some(found=>found.id===guide.id)||!matchingGuides(guide.map).some(found=>found.id===guide.id))throw Error('guide is not searchable '+guide.id);
+   for(const step of guide.steps){
+    if(!step.label||!step.title||!step.detail)throw Error('missing step content '+guide.id);
+    if(Boolean(step.pokemon)===Boolean(step.places))throw Error('step must have one visual '+guide.id);
+    if(step.pokemon?.some(id=>!guide.pokemon.some(pokemon=>pokemon.id===id)))throw Error('unknown step Pokemon '+guide.id);
+   }
+   openGuide(guide.id);
+   const dialog=$('guide-dialog'),[header,tabs,card]=dialog.children;
+   const [content,controls]=card.children;
+   for(let index=0;index<guide.steps.length;index++){
+    if(!header.textContent.includes('Bước '+(index+1)+' / '+guide.steps.length)||!content.textContent.includes(guide.steps[index].title))throw Error('wrong step '+guide.id);
+    const images=walk(content).filter(node=>node.tagName==='IMG');
+    if(images.length!==(guide.steps[index].pokemon?.length||0))throw Error('missing step images '+guide.id);
+    controls.children[1].listeners.click();
+   }
+   if(!header.textContent.includes('Bước 1 /'))throw Error('guide did not restart '+guide.id);
+   dialog.close();
+  }
+  const getGuide=id=>guideLibrary.find(guide=>guide.id===id);
+  const spiritomb=getGuide('spiritomb');
+  if(spiritomb.steps[0].pokemon.length!==16||new Set(spiritomb.steps[0].pokemon).size!==16||!spiritomb.steps[1].title.includes('108'))throw Error('Spiritomb checklist incomplete');
+  openGuide('spiritomb');
+  if(!walk($('guide-dialog')).some(node=>node.className==='guide-pokemon-row is-many'&&node.attrs.tabindex==='0'))throw Error('long checklist not keyboard scrollable');
+  $('guide-dialog').close();
+  const frost=getGuide('rotom-frost');
+  if(!frost.steps[1].detail.includes('Blizzard')||frost.steps[1].detail.includes('Snow'))throw Error('Frost must use the first-encounter Blizzard requirement');
+  openGuide('red-gyarados');
+  const dialog=$('guide-dialog');
+  dialog.children[1].children[2].listeners.click();
+  if(!walk(dialog).some(node=>node.attrs.src?.endsWith('/pokemon/shiny/130.png')))throw Error('red Gyarados must use Shiny art');
+  dialog.close();
+  openGuide('shoal-cave');
+  if(!dialog.children[0].textContent.includes('Mở Ice Room')||dialog.children[0].textContent.includes('Bắt Shoal'))throw Error('map guide heading incorrect');
+  dialog.close();
+  for(const query of ['prism scale','108 souls','broken fang','rotom frost','day care','trang non','devon scope']){
+   if(!matchingGuides(query).length)throw Error('missing mechanism keyword '+query);
+  }
+ }finally{q=savedGuideQuery;prefs.settings.graphics=savedGuideGraphics;$('guide-dialog').close();}
+ }
+`,context);
+console.log('PASS — all 28 collected guides, Pokemon references, step navigation and special conditions');
+vm.runInContext(`
+ {
+ const oldData=data,oldView=view,oldQuery=q,oldRegion=region,oldHideOwned=hideOwnedGuides;
+ try{
+  data={[K.player]:{ok:true,mons:[]}};view='guides';q=region='';hideOwnedGuides=false;
+  const cards=()=>walk(guideRows()).filter(node=>node.className==='guide-result');
+  const visible=name=>cards().some(card=>card.children.some(node=>node.className==='guide-result-copy'&&node.children[0].textContent===name));
+  const guide=id=>guideLibrary.find(entry=>entry.id===id);
+  const page=guidesPage();
+  const regionSelect=walk(page).find(node=>node.tagName==='SELECT');
+  const regions=regionSelect.children.map(option=>option.value);
+  if(regions.join('/')!=='/Kanto/Johto/Hoenn/Sinnoh/Unova/Kalos')throw Error('guide region options');
+  for(const name of regions.slice(1)){
+   regionSelect.listeners.change({target:{value:name}});
+   if(region!==name||cards().length!==guideLibrary.filter(entry=>entry.region===name).length)throw Error('region filter '+name);
+  }
+  region='';
+  const synced={ok:true,mons:[{id:486,normal:0,shiny:1},{id:130,normal:1,shiny:0},{id:490,normal:1,shiny:0},{id:703,normal:1,shiny:0},{id:361,normal:1,shiny:0}]};
+  data[K.player]=synced;
+  const toggle=walk(page).find(node=>node.tagName==='INPUT'&&node.attrs.type==='checkbox');
+  toggle.listeners.change({target:{checked:true}});
+  if(!hideOwnedGuides||visible('Regigigas')||!visible('Gyarados đỏ')||!visible('Manaphy & Phione')||!visible('Carbink & Diancie')||!visible('Shoal Cave · Ice Room'))throw Error('ownership filter semantics');
+  synced.mons.push({id:130,normal:0,shiny:1},{id:489,normal:0,shiny:1},{id:719,normal:1,shiny:0});
+  if(visible('Gyarados đỏ')||visible('Manaphy & Phione')||visible('Carbink & Diancie'))throw Error('updated ownership not applied');
+  if(guideOwned(guide('regigigas'),{ok:true,mons:[{id:486,normal:0,shiny:0}]}))throw Error('zero-count row is not owned');
+  for(const unknown of [null,{ok:false,mons:synced.mons},{ok:true}]){
+   data[K.player]=unknown;
+   if(guideOwned(guide('regigigas'),unknown)||!visible('Regigigas')||!guideRows().textContent.includes('Đồng bộ Pokémon'))throw Error('unknown ownership must retain guides and explain syncing');
+  }
+  data[K.player]={ok:true,mons:[{id:47901,normal:1,shiny:0}]};
+  q='rotom';region='Sinnoh';
+  if(cards().length!==6||visible('Rotom Heat')||!visible('Spiritomb'))throw Error('combined search, region and ownership');
+  region='Kanto';
+  const noResults=guideRows();
+  if(!noResults.textContent.includes('Không tìm thấy'))throw Error('combined empty state');
+  walk(noResults).find(node=>node.tagName==='BUTTON').listeners.click();
+  if(q||region||hideOwnedGuides||cards().length!==guideLibrary.length)throw Error('clear filters must reset every guide filter');
+  hideOwnedGuides=true;region='Kalos';setView('raid');
+  if(hideOwnedGuides||region)throw Error('guide filters must reset on page navigation');
+ }finally{data=oldData;view=oldView;q=oldQuery;region=oldRegion;hideOwnedGuides=oldHideOwned;}
+ }
+`,context);
+console.log('PASS — guide region and ownership filters, combined search and missing sync');
 const popupNodes=new Map(),opened=[];
 const popupContext={
  MegaGame:{...require('../game-model.js'),makeRaidEvents:()=>[]},

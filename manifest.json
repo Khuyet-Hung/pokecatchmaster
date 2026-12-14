@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Poke catch master",
   "short_name": "PCM",
-  "version": "2.1.1",
+  "version": "1.0.0",
   "description": "Theo dõi PokeCatch trực tiếp: lịch Raid, thời tiết, tiến độ và nhắc giờ cá nhân.",
   "permissions": [
     "storage",
