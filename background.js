@@ -1,5 +1,7 @@
 importScripts('reference.js','game-model.js','core.js');
 'use strict';
+// Refresh the toolbar icon when the worker loads, including after an extension reload.
+void chrome.action.setIcon({path:{16:'icons/poke-catch-master-16.png',32:'icons/poke-catch-master-32.png',48:'icons/poke-catch-master-48.png',128:'icons/poke-catch-master-128.png'}}).catch(error=>console.warn('PCM toolbar icon:',error.message));
 const G=MegaGame, C=MegaCore;
 const K={prefs:'megadesk_v2',player:'megadesk_game_player',model:'megadesk_game_model',link:'megadesk_game_link',status:'megadesk_game_status',sent:'megadesk_v2_sent'};
 const freshPrefs=()=>({version:2,settings:{theme:'light',accent:'#007e80',lead:5,alerts:false,legendAlerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'},owned:{},favorites:{},notes:{},manual:[]});

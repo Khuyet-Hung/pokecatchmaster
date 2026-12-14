@@ -1,6 +1,6 @@
 # poke-catch-master icon
 
-Generated with the built-in image_gen tool. The source is `poke-catch-master.png`; transparent PNG exports at 16, 32, 48 and 128 px are used by the extension manifest, popup, dashboard and notifications. Older numbered icon files are retained but are no longer referenced by the extension.
+Generated with the built-in image_gen tool. The source is `poke-catch-master.png`; transparent PNG exports at 16, 32, 48 and 128 px are used by the extension manifest, popup, dashboard and notifications. Numbered icon files contain the same new artwork for compatibility with older icon paths.
 
 ## Generation prompt
 
