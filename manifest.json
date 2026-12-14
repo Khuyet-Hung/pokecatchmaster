@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "poke-catch-master",
+  "version": "2.1.0",
+  "description": "Theo dõi PokeCatch trực tiếp: lịch Raid, thời tiết, tiến độ và nhắc giờ cá nhân.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://pokecatch-online.app/*",
+    "https://pokecatch-online.netlify.app/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pokecatch-online.app/*",
+        "https://pokecatch-online.netlify.app/*"
+      ],
+      "js": [
+        "reference.js",
+        "game-model.js",
+        "game-sync.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "poke-catch-master",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/poke-catch-master-16.png",
+      "32": "icons/poke-catch-master-32.png",
+      "48": "icons/poke-catch-master-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/poke-catch-master-16.png",
+    "32": "icons/poke-catch-master-32.png",
+    "48": "icons/poke-catch-master-48.png",
+    "128": "icons/poke-catch-master-128.png"
+  }
+}

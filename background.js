@@ -1,0 +1,129 @@
+importScripts('reference.js','game-model.js','core.js');
+'use strict';
+const G=MegaGame, C=MegaCore;
+const K={prefs:'megadesk_v2',player:'megadesk_game_player',model:'megadesk_game_model',link:'megadesk_game_link',status:'megadesk_game_status',sent:'megadesk_v2_sent'};
+const freshPrefs=()=>({version:2,settings:{theme:'light',accent:'#007e80',lead:5,alerts:false,legendAlerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'},owned:{},favorites:{},notes:{},manual:[]});
+async function preferences(){
+ const x=await chrome.storage.local.get([K.prefs,'megadesk']);if(x[K.prefs])return x[K.prefs];
+ const d=freshPrefs(),old=x.megadesk;
+ if(old){d.settings={...d.settings,...old.settings};d.owned=old.owned||{};d.favorites=old.favorites||{};d.notes=old.notes||{};d.manual=(old.events||[]).filter(e=>e.source==='manual');}
+ await chrome.storage.local.set({[K.prefs]:d});return d;
+}
+async function ensureAlarms(){
+ for(const [name,period] of [['md2-tick',1],['md2-refresh',30]]){
+  if(!await chrome.alarms.get(name))await chrome.alarms.create(name,{periodInMinutes:period});
+ }
+}
+async function publicText(url,kind,max=14_000_000){
+ if(!G.allowedAsset(url,kind))throw Error('URL tài nguyên ngoài phạm vi cho phép.');
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000);
+ try{
+  const r=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-cache',signal:ctl.signal});
+  if(!r.ok||!G.allowedAsset(r.url,kind))throw Error('Không đọc được '+kind+' (HTTP '+r.status+').');
+  const len=Number(r.headers.get('content-length'));if(len>max)throw Error('Tài nguyên lớn quá giới hạn.');
+  if(!r.body){const t=await r.text();if(t.length>max)throw Error('Tài nguyên lớn quá giới hạn.');return t;}
+  const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,text='';
+  while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>max){await reader.cancel();throw Error('Tài nguyên lớn quá giới hạn.');}text+=decoder.decode(x.value,{stream:true});}
+  return text+decoder.decode();
+ }finally{clearTimeout(timer);}
+}
+let refreshing;
+async function refreshModel(force=false){
+ if(refreshing)return refreshing;
+ refreshing=(async()=>{
+  const old=await chrome.storage.local.get([K.link,K.model,K.status]);
+  const link=old[K.link]||{},prev=old[K.model],last=old[K.status]||{};
+  const now=Date.now();let app=G.allowedAsset(link.app,'app')?link.app:'',lang=G.allowedAsset(link.lang,'lang')?link.lang:'';
+  let bootInfo={},bootErr='';
+  // Latest boot only when not just seeing a tab, on forced refresh, or 30 minutes have elapsed.
+  if(force||!app||now-(last.checkedAt||0)>29*60000){
+   try{const boot=await publicText('https://pokecatch-online.app/boot.js','boot',2000000);bootInfo=G.findBootAssets(boot);}
+   catch(e){bootErr=e.message;}
+   if(!app||now-(link.at||0)>2*60000){app=bootInfo.app||app;lang=bootInfo.lang||lang;}
+  }
+  const build=G.assetBuild(app),latestBuild=G.assetBuild(bootInfo.app||'')||last.latestBuild||'';
+  if(!app){const st={...last,state:'reference',checkedAt:now,error:bootErr||'Mở trang game một lần để extension nhận URL bundle đang dùng.',latestBuild};await chrome.storage.local.set({[K.status]:st});return st;}
+  if(!force&&prev?.build===build&&prev.recognized&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
+   const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await chrome.storage.local.set({[K.status]:st});return st;
+  }
+  try{
+   const srcPromise=publicText(app,'app');
+   const langPromise=lang?publicText(lang,'lang').catch(()=> ''):Promise.resolve('');
+   const [src,language]=await Promise.all([srcPromise,langPromise]);
+   const model=G.parsePublicBundle(src,language,app);
+   if(!model.recognized)throw Error('Đã tải bundle nhưng không nhận diện được schema dữ liệu công khai.');
+   const st={state:'ready',checkedAt:now,build:model.build,latestBuild,diagnostics:model.diagnostics,refOnly:!model.raidConfig,error:bootErr||''};
+   await chrome.storage.local.set({[K.model]:model,[K.status]:st});return st;
+  }catch(e){
+   const st={state:prev?'stale':'reference',checkedAt:now,build,latestBuild,error:String(e.message||e).slice(0,200),refOnly:!prev?.raidConfig};
+   await chrome.storage.local.set({[K.status]:st});return st;
+  }
+ })();
+ try{return await refreshing;}finally{refreshing=null;}
+}
+async function observe(m,sender){
+ let origin;try{origin=new URL(sender.url||sender.tab?.url||'').origin;}catch{}
+ if(!G.ORIGINS.includes(origin)||sender.frameId!==0)return {ok:false};
+ const player=m.player&&typeof m.player.ok==='boolean'?m.player:{ok:false,status:'Không có tóm tắt save.'};player.capturedAt=Date.now();player.origin=origin;
+ const old=await chrome.storage.local.get([K.link,K.model,K.player,K.status]);
+ const prevLink=old[K.link]||{},link={app:G.allowedAsset(m.app,'app')?m.app:prevLink.app||'',lang:G.allowedAsset(m.lang,'lang')?m.lang:prevLink.lang||'',at:Date.now(),origin};
+ // Avoid overwriting valid data from an active game tab with an empty startup/redirect tab.
+ const saved=old[K.player];
+ const write={[K.link]:link};if(player.ok||!saved?.ok||Date.now()-(saved.capturedAt||0)>3*60000)write[K.player]=player;
+ await chrome.storage.local.set(write);
+ if(link.app&&(old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
+ return {ok:true};
+}
+async function refreshPlayer(){
+ const tabs=await chrome.tabs.query({url:G.ORIGINS.map(origin=>origin+'/*')});
+ for(const tab of tabs.sort((a,b)=>Number(b.active)-Number(a.active)||(b.lastAccessed||0)-(a.lastAccessed||0))){
+  try{
+   const result=await chrome.tabs.sendMessage(tab.id,{type:'megadesk-read-progress'},{frameId:0});
+   if(result?.ok)return {ok:true};
+  }catch{ /* A game tab opened before the extension update may need a reload. */ }
+ }
+ return {ok:false,message:tabs.length?'Tải lại tab PokeCatch để đồng bộ tiến độ.':'Mở PokeCatch để đồng bộ tiến độ.'};
+}
+let checking=false;
+async function checkAlerts(){
+ if(checking)return;checking=true;
+ try{
+  const prefs=await preferences();if(!prefs.settings.alerts)return;
+  const r=await chrome.storage.local.get([K.model,K.player,K.sent,K.status,K.link]);const now=Date.now(),model=r[K.model],p=r[K.player],st=r[K.status]||{},sent=r[K.sent]||{};
+  // Never use yesterday's config as though it were confirmed for a changed build.
+  const currentModel=(st.build&&model?.build!==st.build)?null:model;
+  const lead=Math.max(0,Math.min(60,Number(prefs.settings.lead)||0))*60000;
+  const defs=G.raids(currentModel),all=[...G.makeRaidEvents(currentModel,now,3),...(prefs.manual||[])];
+  if(prefs.settings.legendAlerts){const x=G.legendWeeks(now,1)[0];if(x)all.push({...x,id:'legend:'+x.megaId+':'+x.start,category:'legendary',source:'rotation-prediction',name:x.name});}
+  const due=all.filter(e=>{
+   if(!e.id||sent[e.id]||!Number.isFinite(e.start)||e.start>now+lead||e.start<=now-90000||e.end<=now)return false;
+   const name=C.keyOf(e.name),fav=!!(prefs.favorites?.[name]||prefs.favorites?.[e.key]);if(prefs.settings.favoritesOnly&&!fav)return false;
+   const d=defs.find(a=>a.key===e.key),owned=d?G.stoneOwnership(p,d):{};
+   if(prefs.settings.skipOwned&&(d?.shinyOnly?owned.shiny:owned.normal&&owned.shiny))return false;
+   return true;
+  });
+  for(const id of Object.keys(sent))if(sent[id]<now-9*G.DAY)delete sent[id];
+  if(due.length){
+   const mins=Math.max(0,Math.ceil((due[0].start-now)/60000));
+   await chrome.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?'Mega Raid sau '+mins+' phút':'Mega Raid đang mở',message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:'poke-catch-master · Lịch Mega Raid',priority:1});
+   for(const e of due)sent[e.id]=now;await chrome.storage.local.set({[K.sent]:sent});
+  }
+ }catch(e){console.warn('poke-catch-master alert:',e.message);}finally{checking=false;}
+}
+chrome.runtime.onInstalled.addListener(()=>{void preferences();void ensureAlarms();void refreshModel(false);});
+chrome.runtime.onStartup.addListener(()=>{void ensureAlarms();void refreshModel(false);void checkAlerts();});
+chrome.alarms.onAlarm.addListener(a=>{if(a.name==='md2-tick')void checkAlerts();else if(a.name==='md2-refresh')void refreshModel(false);});
+chrome.storage.onChanged.addListener((x,area)=>{if(area==='local'&&x[K.prefs]){void ensureAlarms();void checkAlerts();}});
+chrome.notifications.onClicked.addListener(id=>{if(id.startsWith('md2-'))chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html')});});
+chrome.runtime.onMessage.addListener((m,sender,reply)=>{
+ if(m?.type==='megadesk-game-observation'){observe(m,sender).then(reply,e=>reply({ok:false,error:e.message}));return true;}
+ if(m?.type==='megadesk-refresh'){
+  (async()=>{
+   const progress=await refreshPlayer();
+   try{return {...await refreshModel(true),progress};}
+   catch(e){return {state:'error',error:e.message,progress};}
+  })().then(reply,e=>reply({state:'error',error:e.message}));
+  return true;
+ }
+ if(m?.type==='megadesk-test-notification'){chrome.notifications.create('md2-test',{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:'poke-catch-master · Kiểm tra',message:'Thông báo extension đã hoạt động.'}).then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));return true;}
+});
