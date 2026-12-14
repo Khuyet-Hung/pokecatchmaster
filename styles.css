@@ -25,7 +25,7 @@ a{color:var(--accent-ink);text-decoration:none}
 .icon-btn{color:var(--muted);background:none;border:1px solid var(--border);font-size:19px;min-width:36px;height:36px;padding:4px 8px}
 .popup{width:320px;max-width:100vw;padding:12px 14px;background:var(--surface);font-size:13px}
 .popup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.popup-head strong{font-size:14px;line-height:1.2;letter-spacing:-.025em}
+.popup-head strong{flex:none;white-space:nowrap;font-size:16px;line-height:1.2;letter-spacing:-.025em}
 .popup-connection-wrap{margin-left:auto;position:relative}
 .popup-connection-wrap>button{background:none;border:0;border-radius:4px;padding:3px;color:var(--muted);font-size:11px;white-space:nowrap}
 .popup-connection-wrap>button:disabled{opacity:1;cursor:default}
@@ -40,7 +40,7 @@ a{color:var(--accent-ink);text-decoration:none}
 .popup-row,.popup-empty{padding:8px 0;border-bottom:1px solid var(--border)}
 .popup-row{display:flex;align-items:center;gap:8px;position:relative;isolation:isolate;overflow:hidden}
 .popup-row-copy{flex:1;min-width:0}
-.popup-map-art{order:1;object-fit:cover;width:48px;height:34px;border-radius:4px}
+.popup-map-art{order:1;flex:none;object-fit:cover;width:48px;height:34px;border-radius:4px}
 .popup-avatar-frame{position:relative;overflow:hidden;flex:0 0 42px;width:42px;height:42px;border-radius:4px;background:var(--surface-alt)}
 .popup-avatar-frame:has(img[hidden]){display:none}
 .popup-avatar{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
@@ -60,7 +60,7 @@ a{color:var(--accent-ink);text-decoration:none}
 .desk main{min-width:0}
 .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--sidebar);color:var(--sidebar-text);border-inline-end:1px solid var(--border);display:flex;flex-direction:column;padding:18px 12px 14px;gap:22px}
 .brand{display:flex;gap:9px;align-items:center;color:inherit;padding:0 6px}
-.brand strong{font-size:14px;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;min-width:0}
+.brand strong{flex:none;font-size:19px;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
 .brand img,.popup-head>img{flex:none}
 .sidebar nav{display:grid;gap:3px}
 .sidebar nav button{background:transparent;color:var(--sidebar-muted);text-align:left;border:0;min-height:40px;padding:7px 9px;border-radius:var(--radius);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}

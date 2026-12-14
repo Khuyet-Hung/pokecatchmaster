@@ -1,4 +1,4 @@
-/* poke-catch-master v2 — independent read-only data adapter and prediction functions.
+/* Poke catch master v2 — independent read-only data adapter and prediction functions.
    Game bundles are parsed only as bounded literals; never executed/evaluated.
    No game sprites, game engine, credentials, or complete save is stored. */
 (function(root){

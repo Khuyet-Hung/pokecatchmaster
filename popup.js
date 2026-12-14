@@ -187,7 +187,7 @@ $('refresh').onclick=async()=>{
  }catch{notice('Đồng bộ chưa thành công. Hãy thử lại.',true);}
  finally{button.disabled=false;}
 };
-const refreshPopup=()=>void load().catch(()=>notice('Không đọc được dữ liệu poke-catch-master.',true));
+const refreshPopup=()=>void load().catch(()=>notice('Không đọc được dữ liệu Poke catch master.',true));
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&keys.some(key=>changes[key]))refreshPopup();});
 refreshPopup();
 setInterval(render,30000);

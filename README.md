@@ -1,12 +1,12 @@
-# poke-catch-master 2.1 — Game Sync
+# Poke catch master 2.1 — Game Sync
 
 Mục tiêu: extension Chrome/Edge tự lấy dữ liệu từ PokeCatch Online, không phụ thuộc việc mở hoặc nhập dữ liệu từ website Mega VN. Mã JavaScript thuần, không cần npm/build. Giao diện và mã nguồn độc lập; không chứa sprite, mã engine hay toàn bộ database game.
 
 ## Nâng cấp giao diện v2.1
 
-1. Đóng dashboard và sao lưu thư mục poke-catch-master v2 đang dùng.
+1. Đóng dashboard và sao lưu thư mục Poke catch master v2 đang dùng.
 2. Giải nén bản v2.1; mở thư mục `megadesk-v2.1` và chép **nội dung bên trong** vào đúng thư mục extension cũ (ghi đè các file trùng tên).
-3. Vào `chrome://extensions/` → Reload poke-catch-master, sau đó tải lại tab game và mở dashboard.
+3. Vào `chrome://extensions/` → Reload Poke catch master, sau đó tải lại tab game và mở dashboard.
 4. Cài đặt giữ nguyên kho `megadesk_v2` và các khóa đồng bộ game. Không thay đổi quyền hoặc cách đọc save.
 5. Trong Cài đặt → Giao diện, bật/tắt **Ảnh từ game**, chọn **Ảnh Pokémon** Normal/Shiny/Tự động. Ảnh tự căn giữa và phóng theo phần có hình; thông tin bổ sung nằm ở biểu tượng ⓘ (hover hoặc Tab). Để cài mới, chọn Load unpacked → `megadesk-v2.1`.
 
@@ -26,17 +26,17 @@ Mục tiêu: extension Chrome/Edge tự lấy dữ liệu từ PokeCatch Online,
 - Các biểu tượng Mega và cỏ cũng tham chiếu trực tiếp đến ảnh công khai của game. Extension không đóng gói, vẽ lại hay phân phối artwork của game.
 - Thời tiết dùng emoji hệ thống do chưa xác định được file ảnh thời tiết riêng. Dải dự báo 12 giờ chỉ xuất hiện nếu đã đọc được dữ liệu bundle; không tạo dự báo giả khi thiếu dữ liệu.
 - Ảnh tải từ chính domain game, không gửi referrer từ dashboard; tải ảnh có thể để lộ IP và ID asset cho máy chủ ảnh. Tắt Ảnh từ game để tránh tải các ảnh này. Nếu ảnh bị lỗi hoặc nguồn đổi, hiện dấu —, vẫn giữ tên, ID, lịch và số liệu.
-- Tài nguyên Pokémon và artwork thuộc các chủ sở hữu tương ứng. Nguồn tham chiếu là PokeCatch Online, không phải ảnh mới do poke-catch-master tạo.
+- Tài nguyên Pokémon và artwork thuộc các chủ sở hữu tương ứng. Nguồn tham chiếu là PokeCatch Online, không phải ảnh mới do Poke catch master tạo.
 
 ## Nâng cấp từ v1
 
 **Cách giữ cấu hình cũ**:
-1. Đóng dashboard poke-catch-master cũ.
+1. Đóng dashboard Poke catch master cũ.
 2. Giải nén ZIP. Mở thư mục `megadesk-v2.1`.
 3. Sao lưu thư mục v1 trên máy bạn trước. Chép các file và thư mục bên trong v2 vào **đúng thư mục v1 đã được Load unpacked**, ghi đè file trùng tên. (Có thể giữ các file v1 không còn dùng.)
-4. Mở `chrome://extensions/`, tìm poke-catch-master và bấm Reload. Nếu Chrome yêu cầu xác nhận quyền mới, xem phạm vi chỉ hai domain game rồi quyết định có chấp nhận.
+4. Mở `chrome://extensions/`, tìm Poke catch master và bấm Reload. Nếu Chrome yêu cầu xác nhận quyền mới, xem phạm vi chỉ hai domain game rồi quyết định có chấp nhận.
 5. Mở hoặc tải lại tab https://pokecatch-online.app/ (địa chỉ Netlify cũ tự chuyển hướng). Đợi khoảng 30 giây.
-6. Bấm biểu tượng poke-catch-master → **Mở dashboard**. Không cần nhập Mega VN hay file .ics.
+6. Bấm biểu tượng Poke catch master → **Mở dashboard**. Không cần nhập Mega VN hay file .ics.
 
 Cùng đường dẫn extension thường giữ nguyên ID Chrome và dữ liệu cục bộ. V2 tự chuyển tùy chỉnh, mục đã ghim, ghi chú, dấu sở hữu và lịch tự thêm của v1 sang kho dữ liệu mới. Lịch nhập Mega VN cũ không được dùng cho dự báo v2.
 
@@ -65,7 +65,7 @@ Dashboard → **Cài đặt & nguồn**:
 - Build bundle: chuỗi build game đã đọc (trong phiên khảo sát 14/12/2026, URL công khai quan sát được có build `b2c3cb2405`).
 - Config Raid / dấu mốc hash / Weather config / số chapter / tên Pokémon.
 - Nếu trạng thái chưa nhận: tải lại tab game sau khi Reload extension, đợi 30 giây; bấm Kiểm tra build nếu muốn ép đọc lại.
-- Nếu chưa nhận dạng một phần, poke-catch-master ghi rõ nguồn tham chiếu hoặc hạn chế, không sinh dữ liệu live giả.
+- Nếu chưa nhận dạng một phần, Poke catch master ghi rõ nguồn tham chiếu hoặc hạn chế, không sinh dữ liệu live giả.
 - Nếu gặp lỗi, chỉ chụp màn hình mục Cài đặt & nguồn. Không gửi toàn bộ save, token hay thông tin đăng nhập.
 
 ## Custom code
@@ -80,7 +80,7 @@ Dashboard → **Cài đặt & nguồn**:
 | `dashboard.js/html` | UI, lọc dữ liệu, trạng thái nguồn và custom |
 | `popup.js/html` | Popup và điều hướng |
 | `styles.css` | Theme, layout, màu, responsive |
-| `core.js` | Tiện ích poke-catch-master v1 còn dùng cho normalize/tính xác suất |
+| `core.js` | Tiện ích Poke catch master v1 còn dùng cho normalize/tính xác suất |
 | `tests/` | Kiểm thử logic và smoke test xây dựng DOM |
 
 State trong `chrome.storage.local`:
@@ -118,8 +118,8 @@ node tests/dashboard.test.cjs
 
 - Game: https://pokecatch-online.app/
 - Guide cộng đồng: https://eeeeeeeedison.github.io/pokecatch-online-guide/en/reference/mega (công thức tính, dữ kiện cơ chế, tên/key/chapter tối thiểu)
-- Mô tả lịch chương: https://github.com/EEEEEEEEdison/pokecatch-online-guide/blob/main/docs/.vitepress/theme/utils/chapterRaidSchedule.ts (đối chiếu thuật toán toán học; poke-catch-master viết logic riêng, không sao chép giao diện)
-- Assistant MIT: https://github.com/stdAri/pokecatch-assistant (đối chiếu schema save và nguyên lý thời tiết; mã poke-catch-master tự viết)
+- Mô tả lịch chương: https://github.com/EEEEEEEEdison/pokecatch-online-guide/blob/main/docs/.vitepress/theme/utils/chapterRaidSchedule.ts (đối chiếu thuật toán toán học; Poke catch master viết logic riêng, không sao chép giao diện)
+- Assistant MIT: https://github.com/stdAri/pokecatch-assistant (đối chiếu schema save và nguyên lý thời tiết; mã Poke catch master tự viết)
 - Lịch Mega VN: https://pokecatch-mega-vn.netlify.app/ (chỉ dùng trong quá trình đối chiếu lịch; không gọi từ extension v2).
 
-poke-catch-master không liên kết chính thức với game, các project cộng đồng hay chủ sở hữu Pokémon. Các nguồn tham chiếu không cấp phép cho việc phân phối lại asset game.
+Poke catch master không liên kết chính thức với game, các project cộng đồng hay chủ sở hữu Pokémon. Các nguồn tham chiếu không cấp phép cho việc phân phối lại asset game.

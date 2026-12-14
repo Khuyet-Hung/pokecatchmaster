@@ -105,10 +105,10 @@ async function checkAlerts(){
   for(const id of Object.keys(sent))if(sent[id]<now-9*G.DAY)delete sent[id];
   if(due.length){
    const mins=Math.max(0,Math.ceil((due[0].start-now)/60000));
-   await chrome.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?'Mega Raid sau '+mins+' phút':'Mega Raid đang mở',message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:'poke-catch-master · Lịch Mega Raid',priority:1});
+   await chrome.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?'Mega Raid sau '+mins+' phút':'Mega Raid đang mở',message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:'Poke catch master · Lịch Mega Raid',priority:1});
    for(const e of due)sent[e.id]=now;await chrome.storage.local.set({[K.sent]:sent});
   }
- }catch(e){console.warn('poke-catch-master alert:',e.message);}finally{checking=false;}
+ }catch(e){console.warn('Poke catch master alert:',e.message);}finally{checking=false;}
 }
 chrome.runtime.onInstalled.addListener(()=>{void preferences();void ensureAlarms();void refreshModel(false);});
 chrome.runtime.onStartup.addListener(()=>{void ensureAlarms();void refreshModel(false);void checkAlerts();});
@@ -125,5 +125,5 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
   })().then(reply,e=>reply({state:'error',error:e.message}));
   return true;
  }
- if(m?.type==='megadesk-test-notification'){chrome.notifications.create('md2-test',{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:'poke-catch-master · Kiểm tra',message:'Thông báo extension đã hoạt động.'}).then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));return true;}
+ if(m?.type==='megadesk-test-notification'){chrome.notifications.create('md2-test',{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:'Poke catch master · Kiểm tra',message:'Thông báo extension đã hoạt động.'}).then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));return true;}
 });
