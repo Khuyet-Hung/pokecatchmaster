@@ -4,9 +4,9 @@
 
 | Môi trường | Gói cài đặt |
 | --- | --- |
-| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.1](https://github.com/Khuyet-Hung/pokecatchmaster/releases/latest/download/poke-catch-master-chrome.zip) |
-| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi) |
-| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi) |
+| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.1](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.1/poke-catch-master-1.2.1-chrome.zip) |
+| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.1/poke-catch-master-1.2.0-firefox-signed.xpi) |
+| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.1/poke-catch-master-1.2.0-firefox-signed.xpi) |
 | iPhone / iPad | Chưa có bản cài hỗ trợ |
 
 ### Chrome / Edge trên PC
