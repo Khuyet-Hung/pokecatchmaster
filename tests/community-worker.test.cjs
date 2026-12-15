@@ -1,10 +1,12 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-function fixture(){
+function fixture(target='chrome'){
  let listener;const calls=[],access=[];
  const client={configured:()=>true,catalog:async()=>['stage'],list:async args=>{calls.push(args);return {items:[]};},updateNotes:async(id,notes)=>{calls.push({id,notes});}};
- const runtime={id:'extension-id',getURL:file=>'chrome-extension://extension-id/'+file,onMessage:{addListener:fn=>{listener=fn;}}};
- const local={setAccessLevel:async value=>{access.push(value);}};
- const context={MegaCommunity:{createClient:()=>client},MegaCommunityConfig:{},chrome:{runtime,storage:{local}},console};
+ const origin=target==='firefox'?'moz-extension://extension-id/':'chrome-extension://extension-id/';
+ const runtime={id:'extension-id',getURL:file=>origin+file,onMessage:{addListener:fn=>{listener=fn;}}};
+ const local=target==='firefox'?{}:{setAccessLevel:async value=>{access.push(value);}};
+ const api={runtime,storage:{local}};
+ const context={MegaCommunity:{createClient:()=>client},MegaCommunityConfig:{},...(target==='firefox'?{browser:api,chrome:{}}:{chrome:api}),console};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../community-worker.js'),'utf8'),context);
  const send=(sender,message)=>new Promise(resolve=>listener({type:'megadesk-community',...message},sender,resolve));
  return {send,calls,access};
@@ -24,4 +26,11 @@ test('community worker only accepts its own dashboard, including its hash route'
  const updated=await send({id:'extension-id',url:'chrome-extension://extension-id/dashboard.html'},{action:'updateNotes',id:'post',notes:'Notes'});
  assert.equal(updated.ok,true);assert.deepEqual(calls.at(-1),{id:'post',notes:'Notes'});
  assert.equal((await send({id:'extension-id',url:'chrome-extension://extension-id/dashboard.html'},{action:'toString'})).ok,false);
+});
+
+test('Firefox community keeps dashboard-only access without Chrome setAccessLevel',async()=>{
+ const {send,calls}=fixture('firefox');
+ assert.equal((await send({id:'extension-id',url:'https://pokecatch-online.app/'},{action:'list'})).ok,false);
+ assert.equal((await send({id:'extension-id',url:'moz-extension://extension-id/dashboard.html#community'},{action:'list',args:{p_stage:'capture:150'}})).ok,true);
+ assert.equal(calls[0].p_stage,'capture:150');
 });

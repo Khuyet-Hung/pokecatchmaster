@@ -150,8 +150,8 @@ body:has(.guide-dialog[open]){overflow:hidden}
 .guide-controls button{min-height:36px;padding:8px 12px;border-radius:7px;font-size:12px}
 .guide-controls button:disabled{visibility:hidden}
 @media(max-width:360px){.guide-dialog{padding:14px}.guide-step-card{padding:18px 12px 12px}.guide-pokemon-row{gap:10px}.guide-place{padding:6px;font-size:10px}.guide-step-content h3{font-size:17px}}
-html:has(>body.popup){width:380px}
-.popup{width:380px;padding:12px 14px;background:var(--surface);font-size:13px}
+html:has(>body.popup){width:380px;max-width:100vw}
+.popup{width:380px;max-width:100vw;padding:12px 14px;background:var(--surface);font-size:13px}
 .popup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .popup-head strong{flex:none;white-space:nowrap;font-size:16px;line-height:1.2;letter-spacing:-.025em}
 .popup-connection-wrap{margin-left:auto;position:relative}
@@ -193,6 +193,8 @@ html:has(>body.popup){width:380px}
 .brand strong{flex:none;font-size:19px;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
 .brand img,.popup-head>img{flex:none}
 .sidebar nav{display:grid;gap:3px}
+.mega-nav,.mega-nav-links{display:contents}
+.sidebar nav #mega-toggle{display:none}
 .sidebar nav button{background:transparent;color:var(--sidebar-muted);text-align:left;border:0;min-height:40px;padding:7px 9px;border-radius:var(--radius);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .sidebar nav button:hover,.side-action:hover{background:var(--surface);color:var(--sidebar-text)}
 .sidebar nav button.selected,#theme[aria-pressed=true]{background:var(--accent-wash);color:var(--accent-ink)}
@@ -560,15 +562,26 @@ dialog::backdrop{background:#0c2328aa}
 @media(max-width:650px){
  :root{--gutter:12px}
  .shell{display:block}
- .sidebar{position:static;height:auto;display:block;padding:6px var(--gutter);border-inline-end:0;border-block-end:1px solid var(--border)}
+ .sidebar{position:static;height:auto;overflow:visible;display:block;padding:6px var(--gutter);border-inline-end:0;border-block-end:1px solid var(--border)}
  .brand,.nav-divider,.sidebar-bottom{display:none}
- .sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
- .sidebar nav button{gap:5px;padding:5px;min-height:36px;font-size:11px}
+ .sidebar nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+ .sidebar nav>*{grid-column:span 3}
+ .sidebar nav>button:is([data-view=pokemon],[data-view=collection],[data-view=settings]){grid-column:span 4}
+ .sidebar nav button{gap:5px;padding:5px;min-height:44px;font-size:11px}
+ .sidebar nav>button,.sidebar nav #mega-toggle{font-size:12px;flex-direction:column;justify-content:center;gap:4px;line-height:1.35;text-align:center}
+ .mega-nav{display:block;min-width:0}
+ .sidebar nav #mega-toggle{display:flex;position:relative;width:100%;height:100%}
+ #mega-toggle .nav-chevron{position:absolute;right:5px;top:7px;width:14px;height:14px;transition:transform 150ms}
+ #mega-toggle[aria-expanded=true] .nav-chevron{transform:rotate(180deg)}
+ .sidebar nav{position:relative}
+ .mega-nav-links{display:none;position:absolute;inset:calc(100% + 6px) 0 auto;z-index:50;padding:6px;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);max-height:60dvh;overflow:auto}
+ .mega-nav:has(#mega-toggle[aria-expanded=true]) .mega-nav-links{display:grid;grid-template-columns:1fr}
+ .sidebar .mega-nav-links button{min-height:48px;padding:10px;font-size:13px;flex-direction:row;justify-content:flex-start;text-align:left}
  .sidebar svg{width:15px;height:15px}
  .topbar{min-height:52px;gap:5px}
  h1{font-size:18px}
  .topbar-actions{gap:5px}
- .topbar .compact{min-height:36px;padding-inline:7px}
+ .topbar .compact{min-height:44px;min-width:44px;padding-inline:7px}
  .connection-status>.help-tip{justify-content:center;min-width:24px;min-height:36px}
  .connection-status>.help-tip>span:first-child,.connection-status>.chip{display:none}
  .page-title{gap:2px}
@@ -584,12 +597,52 @@ dialog::backdrop{background:#0c2328aa}
  .hero .map-gym-frame{width:20px;height:20px}
  .hero .map-copy{font-size:11px}
  .hero .wx-symbol{font-size:13px}
- .panel-head{padding-inline:10px}
- .filters{gap:6px;padding-inline:10px}
+ .panel-head{padding-inline:10px;flex-wrap:wrap}
+ .panel-title{min-width:0;flex:1}
+ .panel-title h2{flex:1;min-width:0}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-inline:10px}
  .filters>*{max-width:100%}
- .filters input[type=search]{min-width:120px}
+ .filters input[type=search]{grid-column:1/-1;width:100%;min-width:0}
+ .desk input:not([type=checkbox]):not([type=color]),.desk select,.desk textarea{min-height:44px;font-size:16px}
+ .desk .filters select{width:100%}
+ .desk .check-row{min-height:44px}
+ .desk input[type=checkbox]{width:20px;height:20px;flex:none}
+ .desk :is(.primary,.secondary,.star,.segment button,.stone-color-tabs button){min-height:44px}
+ .desk .star{width:44px;height:44px}
+ .desk .help-tip{min-width:32px;min-height:32px}
+ .panel-title .help-tip,.field-label .help-tip{flex:0 0 32px}
+ .hero{flex-wrap:wrap}
+ .hero-sub{margin-left:auto}
+ .loop-footer{gap:8px}
+ .loop-drop,.loop-owned-label{flex-shrink:0}
+ .loop-owned{margin-left:auto}
+ .location-map-details>summary{min-height:44px;padding-block:8px}
+ .loop-more>summary{min-height:44px;display:flex;align-items:center}
+ .desk .stone-detail-main{flex-wrap:wrap}
+ .desk .stone-detail-info{min-width:0;flex:1 1 150px}
+ .desk .stone-detail-info input{width:100%}
+ .legend-table,.catch-table{position:relative;overflow:visible;scrollbar-gutter:auto}
+ :is(.legend-table,.catch-table) :is(table,tbody){display:block}
+ :is(.legend-table,.catch-table) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :is(.legend-table,.catch-table) tr{display:grid;gap:8px 10px;padding:12px 10px;border-top:1px solid var(--border)}
+ :is(.legend-table,.catch-table) td{border:0;padding:0;min-width:0}
+ .legend-table tr{grid-template-columns:minmax(0,1fr) 44px}
+ .legend-table td:first-child{grid-area:1/1}
+ .legend-table td:nth-child(6){grid-area:1/2}
+ .legend-table td:nth-child(2){grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+ .legend-table td:nth-child(2)>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+ .legend-table td:nth-child(n+3):nth-child(-n+5){grid-column:1/-1}
+ .legend-table .mon-identity{min-width:0}
+ .legend-table .pokemon-sprite{--asset-size:48px!important}
+ .legend-table td:nth-child(5)::before{content:attr(data-label) " · ";font-size:12px;color:var(--muted)}
+ .catch-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catch-page .catch-table td:first-child{grid-column:1/-1;min-width:0}
+ .catch-table td:nth-child(4){grid-column:1/-1}
+ .catch-table td:not(:first-child)::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
  .table-wrap:not(.raid-table){max-height:none}
+ .raid-table td:nth-child(2){grid-column:1/-1;padding-right:48px}
 }
+@media(prefers-reduced-motion:reduce){#mega-toggle .nav-chevron{transition:none}}
 
 /* Community: one six-position layout shared by the picker and reader. */
 .guide-dialog.community-dialog{width:min(1160px,calc(100vw - 28px));max-height:calc(100svh - 32px);padding:20px}
@@ -799,3 +852,13 @@ dialog::backdrop{background:#0c2328aa}
  .community-rating-editor-head{flex-wrap:wrap;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.community-post[role=button]{transition:none}}
+
+/* Keep phone form controls usable inside the compact community dialogs too. */
+@media(max-width:650px){
+ .desk :is(input:not([type=checkbox]):not([type=color]),select,textarea){min-height:44px;font-size:16px}
+ .desk input[type=color]{min-width:44px;min-height:44px}
+ .settings-form .check-row{min-width:44px;justify-content:center}
+ .desk :is(.guide-close,.guide-step-tab,.community-note-edit,.community-delete,.community-flag,.community-confirm-delete,.community-filter-chip,.community-sort>button,.community-reload){min-height:44px}
+ .desk :is(.guide-close,.community-flag,.community-reload){min-width:44px}
+ .community-list-tools{grid-template-columns:minmax(0,1fr) 44px}
+}

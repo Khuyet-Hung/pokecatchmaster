@@ -1,5 +1,13 @@
 # Community team notes
 
+## Phone dashboard navigation and layout
+
+Mode: Operate. Preserve the teal palette, existing content and desktop sidebar. At widths up to 650px, Mega Raid, Mega Loop and Mega Legendary share a Mega disclosure; Mega Stones remains a separate destination. The seven destinations occupy two rows. The dropdown overlays content, closes after selection, an outside tap, focus leaving the group or Escape, and returns focus to its trigger after selection or Escape. The active Mega page highlights the group.
+
+Phone search occupies a full row, with other filters in two columns. Form text is 16px and main controls have at least 44px touch targets. Legendary and map comparison tables reflow into labeled rows with every column available without horizontal scrolling. Raid identities span the row so long names have space beside the pin action. Dialog form controls retain the phone sizing.
+
+Validation: Firefox with touch emulation at 320, 360, 390, 650, 651, 768, 844 and 1366px, including landscape, keyboard navigation, dropdown hit testing, empty data, guide and team builder dialogs. Light/dark and desktop captures are under `test-results/mobile-review`. Physical Android hardware is not covered by these checks. Remote game artwork is blocked during layout verification; sprite placeholders are intentional in captures.
+
 The community viewer retains the dashboard's teal palette, existing type scale, six-position team strip and icon sprites.
 
 Notes use a quiet section separated by a thin full-width rule. The heading and edit button share one row. Reading text wraps naturally and preserves line breaks. The owner opens an inline editor with a character count and Cancel/Save actions. Saving disables controls and shows a progress label. Errors preserve the draft, Cancel restores the published text, and success returns to reading mode with an inline status message.

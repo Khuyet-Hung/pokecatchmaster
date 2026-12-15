@@ -1,28 +1,83 @@
-# Poke catch master — v1.1.0
+# Poke catch master
 
 ## Cài đặt
 
-1. Tải [poke-catch-master-1.1.0.zip](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.1.0/poke-catch-master-1.1.0.zip).
-2. Giải nén vào một thư mục cố định.
-3. Mở `chrome://extensions` hoặc `edge://extensions`, bật **Developer mode**.
-4. Chọn **Load unpacked / Tải tiện ích đã giải nén** và chọn thư mục chứa `manifest.json`.
-5. Mở tiện ích → **Mở PokeCatch**, chờ khoảng 30 giây để đồng bộ.
+Chọn đúng gói cho trình duyệt của bạn:
 
-**Cập nhật:** giải nén đè vào thư mục tiện ích đang dùng, rồi bấm **Reload / Tải lại** tại trang Extensions.
+| Môi trường | Gói cài đặt |
+| --- | --- |
+| Chrome / Edge trên PC | [ZIP Chrome/Edge 1.2.1](releases/chrome/poke-catch-master-1.2.1-chrome.zip) |
+| Firefox trên PC | [XPI Firefox 1.2.0 đã ký](releases/firefox/poke-catch-master-1.2.0-firefox-signed.xpi) |
+| Firefox trên Android | Dùng cùng tệp XPI Firefox đã ký ở trên |
+| iPhone / iPad | Chưa có bản cài hỗ trợ |
 
-## v1.0.0
+### Chrome / Edge trên PC
 
-- **Mega Raid:** lịch raid, điều kiện thời tiết và nhắc giờ.
-- **Mega Loop:** gợi ý điểm farm Mega Stone còn thiếu.
-- **Mega Legendary:** theo dõi boss theo tuần.
-- **Pokédex & Mega Stones:** xem Pokémon và đá đã sở hữu.
-- **Hướng dẫn:** tra cứu cách thu phục Pokémon và nhận Mega Stone.
+1. Tải gói **ZIP Chrome/Edge** và **giải nén** vào một thư mục cố định.
+2. Mở trang quản lý tiện ích:
+   - Chrome: nhập **chrome://extensions** vào thanh địa chỉ.
+   - Edge: nhập **edge://extensions** vào thanh địa chỉ.
+3. Bật **Chế độ dành cho nhà phát triển / Developer mode**.
+4. Bấm **Tải tiện ích đã giải nén / Load unpacked**.
+5. Chọn thư mục vừa giải nén, nơi có tệp **manifest.json**.
+6. Bấm biểu tượng **Tiện ích 🧩** trên thanh công cụ, chọn **Poke catch master**. Có thể ghim tiện ích để mở nhanh.
 
-## v1.1.0
+**Cập nhật:** đóng các cửa sổ tiện ích, giải nén bản mới đè vào **đúng thư mục đang dùng**, rồi bấm **Tải lại / Reload** trên trang quản lý tiện ích.
 
-Giữ các tính năng v1.0.0 và bổ sung:
+### Firefox trên PC
 
-- **Pokédex Loop:** gợi ý 3 map nên treo để bắt Pokémon còn thiếu theo điều kiện hiện tại.
-- **Top đội hình:** tìm, chia sẻ đội hình đánh boss, ghi chú, đánh giá 5 sao và báo cáo; không cần đăng nhập.
-- Ưu tiên đội hình có Pokémon đã sở hữu; hỗ trợ thường/Shiny, chặn đội trùng và cho sửa ghi chú sau khi đăng.
-- Cải thiện giao diện và độ ổn định khi đồng bộ game.
+1. Tải tệp **XPI Firefox đã ký**. Giữ nguyên tệp, **không giải nén**.
+2. Nhập **about:addons** vào thanh địa chỉ Firefox.
+3. Bấm **bánh răng ⚙️ → Cài đặt tiện ích từ tập tin / Install Add-on From File**.
+4. Chọn tệp **.xpi** vừa tải → bấm **Thêm / Add** và xác nhận quyền.
+5. Bấm biểu tượng **Tiện ích 🧩 → Poke catch master** để mở.
+
+Cần **Firefox 140 trở lên**. Khi có bản cập nhật được gửi dưới dạng tệp, cài tệp XPI đã ký mới theo các bước trên.
+
+### Firefox trên Android
+
+1. Cài hoặc cập nhật **Firefox 142 trở lên**.
+2. Tải hoặc nhận tệp **XPI Firefox đã ký**, lưu vào điện thoại. Giữ nguyên đuôi **.xpi**, **không giải nén**.
+3. Mở **Firefox → ⋮ → Cài đặt → Giới thiệu Firefox / About Firefox**.
+4. Chạm nhanh vào **logo Firefox 5 lần liên tiếp** để mở menu ẩn.
+5. Quay lại **Cài đặt → Cài đặt tiện ích từ tập tin / Install Extension from File**.
+6. Chọn tệp **.xpi** → bấm **Thêm / Add** và xác nhận quyền.
+7. Mở **⋮ → Tiện ích / Extensions → Poke catch master**.
+
+**Cập nhật:** nhận tệp XPI đã ký mới rồi cài từ tập tin như trên.
+
+### Bắt đầu sử dụng
+
+1. Mở [PokeCatch](https://pokecatch-online.app/) **trong chính trình duyệt đã cài tiện ích**, rồi vào game.
+2. Mở **Poke catch master** → bấm **Đồng bộ**, hoặc chờ khoảng **30 giây**.
+3. Mở dashboard để xem lịch Raid, tiến độ, gợi ý farm và đội hình cộng đồng.
+
+Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ**. Dữ liệu game không tự chuyển giữa Chrome, Firefox, PC và điện thoại.
+
+## Lịch sử cập nhật
+
+### v1.2.1
+
+- Chuẩn bị phiên bản để phát hành công khai trên kho Firefox.
+- Giữ nguyên chức năng và ID tiện ích của v1.2.0.
+
+### v1.2.0
+
+- Thêm hỗ trợ Firefox trên PC và Android, dùng chung source với Chrome/Edge.
+- Điều chỉnh popup và vùng chạm cho màn hình điện thoại.
+- Tách riêng gói cài Chrome/Edge và Firefox, loại bỏ tệp và icon thừa.
+
+### v1.1.0
+
+- Thêm **Pokédex Loop**: gợi ý map để bắt Pokémon còn thiếu.
+- Thêm **Top đội hình**: chia sẻ đội hình, ghi chú, đánh giá và báo cáo.
+- Ưu tiên đội hình có Pokémon đã sở hữu, hỗ trợ thường/Shiny và chặn đội trùng.
+- Cải thiện giao diện và đồng bộ game.
+
+### v1.0.0
+
+- **Mega Raid**: lịch Raid, thời tiết và nhắc giờ.
+- **Mega Loop**: gợi ý nơi farm Mega Stone.
+- **Mega Legendary**: lịch boss theo tuần.
+- **Pokédex & Mega Stones**: xem Pokémon và đá đã sở hữu.
+- **Hướng dẫn**: tra cứu cách thu phục Pokémon và nhận Mega Stone.

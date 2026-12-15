@@ -1,7 +1,8 @@
 'use strict';
+var extensionAPI=globalThis.browser||globalThis.chrome;
 const G=MegaGame,C=MegaCore,V=MegaVisual,$=id=>document.getElementById(id);
 const K={prefs:'megadesk_v2',player:'megadesk_game_player',model:'megadesk_game_model',link:'megadesk_game_link',status:'megadesk_game_status'};
-const storage=typeof chrome!=='undefined'&&chrome.storage?.local;
+const storage=extensionAPI?.storage?.local;
 const pages={
  raid:['','Mega Raid','Lịch 7 ngày. Kiểm tra điều kiện mở Raid trong game; lịch và phần thưởng thực tế có thể thay đổi.'],
  loop:['','Mega Loop','Địa điểm farm Mega Stone và điều kiện thời gian, thời tiết tham khảo.'],
@@ -227,7 +228,7 @@ function table(headers,rows,rowProps=[],className=''){
  return n('div',{class:('table-wrap '+className).trim(),tabindex:'0',role:'region','aria-label':'Danh sách kết quả'},
   n('table',{role:'table'},
    n('thead',{role:'rowgroup'},n('tr',{role:'row'},headers.map(text=>n('th',{scope:'col',role:'columnheader'},text)))),
-   n('tbody',{role:'rowgroup'},rows.map((cells,i)=>n('tr',{...rowProps[i],role:'row'},cells.map(cell=>n('td',{role:'cell'},cell)))))));
+   n('tbody',{role:'rowgroup'},rows.map((cells,i)=>n('tr',{...rowProps[i],role:'row'},cells.map((cell,index)=>n('td',{role:'cell','data-label':headers[index]},cell)))))));
 }
 function select(values,current,onchange){const e=n('select',{'aria-label':values[0]?.[1]||'Chọn',onchange:ev=>onchange(ev.target.value)},values.map(([v,t])=>n('option',{value:v},t)));e.value=String(current);return e;}
 const check=(label,checked,change)=>n('label',{class:'check-row'},n('input',{type:'checkbox',checked,onchange:e=>change(e.target.checked)}),n('span',{},label));
@@ -404,7 +405,17 @@ function farmHighlights(now=Date.now()){
 function loopPage(){
  return div('',farmHighlights(),block('22 mục tiêu farm','Địa điểm và tỷ lệ rơi mang tính tham khảo. Giờ ngày/đêm tự cập nhật; chỉ hiển thị thời tiết khi có dữ liệu. Cần kiểm tra thêm điều kiện Safari trong game.',div('',filters([select([['','Mọi vùng'],...Object.values(G.REGIONS).map(v=>[v,v])],region,v=>rerow('region',v)),check('Chỉ đã ghim',onlyFav,v=>rerow('favorite',v))]),n('div',{id:'rows'},loopRows()))));
 }
-function legendPage(){const list=G.legendWeeks(),p=player(),now=Date.now(),next=list[0];return div('',div('hero',div('hero-identity',sprite(next,64),div('hero-copy',n('h2',{},next.name),legendaryMap(next))),div('hero-sub',chip('Boss tuần tới','upcoming'),div('hero-timer',timerNode(next.start)),next.start<=now?'Đã bắt đầu':'Bắt đầu sau')),block('Lịch 8 tuần','Boss đổi lúc 00:00 thứ Ba theo giờ Paris. Lịch theo vòng 8 tuần từ 01/12/2026; Boss thực tế có thể thay đổi.',table(['Boss','Thời gian','Địa điểm','Hệ','Pokémon gốc','Ghim'],list.map(x=>[identity(x,stoneLabel(x.stone)),div('',n('span',{class:'cell-main'},dt(x.start)),n('span',{class:'cell-sub'},'đến '+dt(x.end))),legendaryMap(x),div('chip-row',x.types.map(typeBadge)),p?.ok?(p.mons.some(m=>m.id===x.baseId)?chip('Đã sở hữu','active'):muted('Chưa ghi nhận')):muted('Chưa đồng bộ'),fav(x)]))));}
+function legendPage(){
+ const list=G.legendWeeks(),p=player(),now=Date.now(),next=list[0];
+ return div('',div('hero',div('hero-identity',sprite(next,64),div('hero-copy',n('h2',{},next.name),legendaryMap(next))),div('hero-sub',chip('Boss tuần tới','upcoming'),div('hero-timer',timerNode(next.start)),next.start<=now?'Đã bắt đầu':'Bắt đầu sau')),
+  block('Lịch 8 tuần','Boss đổi lúc 00:00 thứ Ba theo giờ Paris. Lịch theo vòng 8 tuần từ 01/12/2026; Boss thực tế có thể thay đổi.',
+   table(['Boss','Thời gian','Địa điểm','Hệ','Pokémon gốc','Ghim'],list.map(x=>[
+    identity(x,stoneLabel(x.stone)),
+    div('',n('span',{class:'cell-main'},dt(x.start)),n('span',{class:'cell-sub'},'đến '+dt(x.end))),
+    legendaryMap(x),div('chip-row',x.types.map(typeBadge)),
+    p?.ok?(p.mons.some(m=>m.id===x.baseId)?chip('Đã sở hữu','active'):muted('Chưa ghi nhận')):muted('Chưa đồng bộ'),fav(x)
+   ]),[],'legend-table')));
+}
 function pokemonRows(){
  const p=player();if(!p?.ok)return empty('Chưa có tiến độ',p?.status||'Mở hoặc tải lại game để đồng bộ Pokémon.');
  const currentModel=model();
@@ -493,7 +504,7 @@ function catchPage(){
     catchMapBanner(map,n('strong',{},mapTitle(map.loc))),
     chip(map.targets.size+' loài',map.targets.size?'active':''),map.missing.size+' loài',
     catchMapConditions(map)
-   ])):muted('Không còn Pokémon thiếu trong các bảng phân bố đã đọc.')));
+   ]),[],'catch-table'):muted('Không còn Pokémon thiếu trong các bảng phân bố đã đọc.')));
 }
 function pokemonPage(){
  const p=player(),total=p?.ok?p.mons.reduce((a,x)=>a+x.normal+x.shiny,0):'—',shiny=p?.ok?p.mons.reduce((a,x)=>a+x.shiny,0):'—';
@@ -689,9 +700,9 @@ function settingsPage(){
  const diagnostic=(label,value)=>div('field-row',n('strong',{},label),chip(String(value)));
  return div('settings-grid',
   block('Kết nối game','Mở hoặc tải lại game, rồi chờ khoảng 30 giây.',div('settings-form',diagnostic('Tiến độ',gameOpen()?'Đang cập nhật':p?.ok?'Tiến độ đã lưu':'Chưa nhận'),diagnostic('Phiên bản đã đồng bộ',m?.build||'—'),diagnostic('Phiên bản mới',st.latestBuild||'—'),diagnostic('Cấu hình Raid',d.raidConfig?'Có':'Chưa'),diagnostic('Dấu mốc hash',d.hashMarker?'Có':'Chưa'),diagnostic('Định nghĩa Raid nhận diện',d.raidDefinitions||0),diagnostic('Cấu hình thời tiết',d.weather?'Có':'Chưa'),diagnostic('Số Chapter',d.chapters||0),diagnostic('Tên Pokémon',d.names||0),st.error?div('source-warning',muted(st.error)):null,div('inline-actions',btn('Mở game',openGame,'primary'),btn('Đồng bộ',refresh)))),
-  block('Thông báo','Hoạt động khi Chrome/Edge còn chạy; kiểm tra mỗi phút.',div('settings-form',toggle('alerts','Nhắc Mega Raid','Nhắc giờ mở Mega Raid theo lịch.'),field('Báo trước',select([['0','Đúng giờ'],['1','1 phút'],['5','5 phút'],['10','10 phút'],['15','15 phút'],['30','30 phút'],['60','60 phút']],String(s.lead),v=>{s.lead=+v;void save();})),toggle('legendAlerts','Nhắc Legendary','Nhắc theo lịch Boss hằng tuần.'),toggle('favoritesOnly','Chỉ Pokémon đã ghim','Chỉ nhắc các mục tiêu đã ghim.'),toggle('skipOwned','Bỏ qua mục đã sở hữu','Dùng trạng thái sở hữu đã đồng bộ từ game.'),btn('Thử thông báo',async()=>{try{const x=await chrome.runtime.sendMessage({type:'megadesk-test-notification'});notice(x?.ok?'Đã gửi thông báo thử.':x?.error||'Không gửi được.',!x?.ok);}catch(e){notice(e.message,true);}}))),
+  block('Thông báo','Kiểm tra mỗi phút khi trình duyệt hoạt động. Android có thể trì hoãn nhắc giờ khi chạy nền.',div('settings-form',toggle('alerts','Nhắc Mega Raid','Nhắc giờ mở Mega Raid theo lịch.'),field('Báo trước',select([['0','Đúng giờ'],['1','1 phút'],['5','5 phút'],['10','10 phút'],['15','15 phút'],['30','30 phút'],['60','60 phút']],String(s.lead),v=>{s.lead=+v;void save();})),toggle('legendAlerts','Nhắc Legendary','Nhắc theo lịch Boss hằng tuần.'),toggle('favoritesOnly','Chỉ Pokémon đã ghim','Chỉ nhắc các mục tiêu đã ghim.'),toggle('skipOwned','Bỏ qua mục đã sở hữu','Dùng trạng thái sở hữu đã đồng bộ từ game.'),btn('Thử thông báo',async()=>{try{const x=await extensionAPI.runtime.sendMessage({type:'megadesk-test-notification'});notice(x?.ok?'Đã gửi thông báo thử.':x?.error||'Không gửi được.',!x?.ok);}catch(e){notice(e.message,true);}}))),
   block('Giao diện','Tùy chỉnh không ảnh hưởng game.',div('settings-form',toggle('graphics','Ảnh từ game','Hiển thị ảnh Pokémon và vật phẩm từ PokeCatch. Tắt để ngừng tải ảnh.'),field('Ảnh Pokémon',select([['auto','Tự động'],['normal','Normal'],['shiny','Shiny']],s.spriteMode||'auto',v=>{s.spriteMode=v;void save();}),'Cột số lượng Shiny luôn minh họa cá thể Shiny.'),field('Giao diện',select([['light','Sáng'],['dark','Tối']],s.theme,v=>{s.theme=v;void save();})),field('Màu nhấn',n('input',{type:'color',value:s.accent,onchange:e=>{s.accent=e.target.value;void save();}})),field('Múi giờ hiển thị',select([['Asia/Ho_Chi_Minh','Việt Nam UTC+7'],['UTC','UTC'],['local','Giờ máy']],s.timezone,v=>{s.timezone=v;void save();})),btn('Xuất cài đặt',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}));n('a',{href:u,download:'poke-catch-master-preferences.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),500);}))),
-  block('Quyền riêng tư & giới hạn','Chỉ hỗ trợ thông tin. Không tự chơi, không đăng nhập game hoặc ghi save.',div('settings-form',n('p',{},'Extension đọc duy nhất save local gachamon-save-v1 để tạo bản tóm tắt; không lưu raw save, token hay tài khoản game. Script game công khai được tải không kèm cookie và phân tích như văn bản; không thực thi.'),n('p',{},'Cộng đồng dùng danh tính Supabase ẩn danh, lưu phiên riêng trong extension. Chỉ đội hình và nội dung bạn chủ động gửi được chia sẻ; không tự tải dữ liệu game lên cộng đồng. Xóa dữ liệu extension có thể mất quyền sửa bài.'),n('p',{class:'muted'},'Nguồn tham khảo: công thức Raid và dữ kiện chapter/stone được đối chiếu với tài liệu cộng đồng, được ghi rõ nếu chưa đọc được game build. Top Mega là bảng chấm điểm mô phỏng cộng đồng, không phải data trực tiếp; v2 không tự gán xếp hạng đó.'),n('p',{class:'muted'},'Game có thể đổi schema. Mở tab game, tải lại sau khi cập nhật extension; nếu chưa nhận đủ, xem mục chẩn đoán bên trên.'))));
+  block('Quyền riêng tư & giới hạn','Chỉ hỗ trợ thông tin. Không tự chơi, không đăng nhập game hoặc ghi save.',div('settings-form',n('p',{},'Extension đọc duy nhất save local gachamon-save-v1 để tạo bản tóm tắt; không lưu raw save, token hay tài khoản game. Script game công khai được tải không kèm cookie và phân tích như văn bản; không thực thi.'),n('p',{},'Cộng đồng dùng danh tính Supabase ẩn danh, lưu phiên riêng trong extension trên từng trình duyệt. Chỉ đội hình và nội dung bạn chủ động gửi được chia sẻ; không tự tải dữ liệu game lên cộng đồng. Xóa dữ liệu extension có thể mất quyền sửa bài.'),n('p',{class:'muted'},'Nguồn tham khảo: công thức Raid và dữ kiện chapter/stone được đối chiếu với tài liệu cộng đồng, được ghi rõ nếu chưa đọc được game build. Top Mega là bảng chấm điểm mô phỏng cộng đồng, không phải data trực tiếp; v2 không tự gán xếp hạng đó.'),n('p',{class:'muted'},'Game có thể đổi schema. Mở tab game, tải lại sau khi cập nhật extension; nếu chưa nhận đủ, xem mục chẩn đoán bên trên.'))));
 }
 const views={raid:raidPage,loop:loopPage,catch:catchPage,legendary:legendPage,guides:guidesPage,community:MegaCommunityUI.page,pokemon:pokemonPage,collection:collectionPage,settings:settingsPage};
 function render(){
@@ -699,23 +710,43 @@ function render(){
  document.documentElement.dataset.view=view;
  const a=pages[view];$('title').textContent=a[1];$('page-help').replaceChildren(help(a[2]));
  $('theme').setAttribute('aria-pressed',String(prefs.settings.theme==='dark'));
- $('nav').querySelectorAll('button').forEach(b=>{
+ $('nav').querySelectorAll('[data-view]').forEach(b=>{
   const selected=b.dataset.view===view;
   b.classList.toggle('selected',selected);
   b.setAttribute('aria-current',selected?'page':'false');
  });
+ $('mega-toggle').classList.toggle('selected',['raid','loop','legendary'].includes(view));
  headerMetrics();$('view').replaceChildren(views[view]());sourceBar();tick();
 }
 function setView(v){if(!views[v])return;if($('guide-dialog').open)$('guide-dialog').close();if($('community-dialog').open)$('community-dialog').close();view=v;q=region=weather='';onlyFav=false;hideOwnedGuides=false;hours=24;group='all';pokemonFilter='all';if(location.hash!=='#'+v)location.hash=v;notice();render();}
-async function save(r=true){if(storage)await chrome.storage.local.set({[K.prefs]:prefs});if(r)render();}
-function openGame(){if(storage)chrome.tabs.create({url:'https://pokecatch-online.app/'});else window.open('https://pokecatch-online.app/','_blank','noopener');}
-async function refresh(){const b=$('refresh');b.disabled=true;notice('Đang đồng bộ dữ liệu game…');try{if(!storage)throw Error('Hãy chạy trong extension.');const r=await chrome.runtime.sendMessage({type:'megadesk-refresh'});await load();render();notice(r?.progress?.message||r?.error||(r?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!r?.error||r?.progress?.ok===false);}catch(e){notice(e.message,true);}finally{b.disabled=false;}}
-async function load(){if(storage){data=await chrome.storage.local.get(Object.values(K));const p=data[K.prefs];if(p)prefs={...prefs,...p,settings:{...prefs.settings,...p.settings}};}}
-$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});
-$('nav').querySelectorAll('button').forEach(b=>{b.setAttribute('title',pages[b.dataset.view]?.[1]||b.textContent);b.setAttribute('aria-label',pages[b.dataset.view]?.[1]||b.textContent);});
+async function save(r=true){if(storage)await extensionAPI.storage.local.set({[K.prefs]:prefs});if(r)render();}
+function openGame(){if(storage)extensionAPI.tabs.create({url:'https://pokecatch-online.app/'});else window.open('https://pokecatch-online.app/','_blank','noopener');}
+async function refresh(){const b=$('refresh');b.disabled=true;notice('Đang đồng bộ dữ liệu game…');try{if(!storage)throw Error('Hãy chạy trong extension.');const r=await extensionAPI.runtime.sendMessage({type:'megadesk-refresh'});await load();render();notice(r?.progress?.message||r?.error||(r?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!r?.error||r?.progress?.ok===false);}catch(e){notice(e.message,true);}finally{b.disabled=false;}}
+async function load(){if(storage){data=await extensionAPI.storage.local.get(Object.values(K));const p=data[K.prefs];if(p)prefs={...prefs,...p,settings:{...prefs.settings,...p.settings}};}}
+function closeMegaNavigation(restoreFocus=false){
+ const toggle=$('mega-toggle');
+ toggle.setAttribute('aria-expanded','false');
+ if(restoreFocus)toggle.focus({preventScroll:true});
+}
+$('mega-toggle').addEventListener('click',()=>{
+ const toggle=$('mega-toggle');
+ toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+});
+$('nav').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-view]');
+ if(!b)return;
+ const fromDropdown=$('mega-toggle').getAttribute('aria-expanded')==='true'&&$('mega-links').contains(b);
+ closeMegaNavigation(fromDropdown);setView(b.dataset.view);
+});
+window.addEventListener('click',e=>{if(!$('mega-nav').contains(e.target))closeMegaNavigation();});
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('mega-toggle').getAttribute('aria-expanded')==='true'){closeMegaNavigation(true);e.preventDefault();}
+});
+$('mega-nav').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))closeMegaNavigation();});
+$('nav').querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('title',pages[b.dataset.view]?.[1]||b.textContent);b.setAttribute('aria-label',pages[b.dataset.view]?.[1]||b.textContent);});
 $('open-game').onclick=openGame;$('refresh').onclick=refresh;$('theme').onclick=()=>{prefs.settings.theme=prefs.settings.theme==='dark'?'light':'dark';void save();};
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view)setView(v);});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view){closeMegaNavigation();setView(v);}});
 window.addEventListener('resize',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp));
 window.addEventListener('scroll',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp),{capture:true,passive:true});
-if(storage)chrome.storage.onChanged.addListener((c,area)=>{if(area!=='local')return;for(const k of Object.values(K))if(c[k])data[k]=c[k].newValue;if(c[K.prefs])prefs={...prefs,...c[K.prefs].newValue,settings:{...prefs.settings,...c[K.prefs].newValue?.settings}};if(interacting()){pageDirty=true;sourceBar();}else render();});
+if(storage)extensionAPI.storage.onChanged.addListener((c,area)=>{if(area!=='local')return;for(const k of Object.values(K))if(c[k])data[k]=c[k].newValue;if(c[K.prefs])prefs={...prefs,...c[K.prefs].newValue,settings:{...prefs.settings,...c[K.prefs].newValue?.settings}};if(interacting()){pageDirty=true;sourceBar();}else render();});
 (async()=>{await load();view=views[location.hash.slice(1)]?location.hash.slice(1):'raid';render();setInterval(tick,1000);setInterval(()=>{if(!interacting()&&(view==='raid'||view==='loop'||view==='catch'||view==='legendary'||pageDirty)){pageDirty=false;render();}},30000);})();

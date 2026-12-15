@@ -3,13 +3,14 @@ const MegaCommunityUI=(()=>{
  const state={started:false,configured:false,loading:false,error:'',catalog:[],stage:null,items:[],recommendations:null,total:0,page:0,sort:'recommended',query:'',busy:false,sequence:0};
  const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
  async function call(action,values={}){
-  if(typeof chrome==='undefined'||!chrome.runtime?.sendMessage)throw Error('Mở Cộng đồng trong extension Chrome/Edge để kết nối.');
+  const extensionAPI=globalThis.browser||globalThis.chrome;
+  if(!extensionAPI?.runtime?.sendMessage)throw Error('Mở Cộng đồng trong extension Poke catch master để kết nối.');
   if(action==='save'||action==='updateNotes'){
-   const status=await chrome.runtime.sendMessage({type:'megadesk-community',action:'status'});
+   const status=await extensionAPI.runtime.sendMessage({type:'megadesk-community',action:'status'});
    if(!status?.ok||status.data?.apiVersion!==2||status.data?.project!==MegaCommunityConfig.url)
-    throw Error('Extension đang chạy bản nền cũ. Mở chrome://extensions, bấm Tải lại Poke catch master rồi mở lại dashboard. Ghi chú chưa được gửi.');
+    throw Error('Extension đang chạy bản nền cũ. Tải lại tiện ích Poke catch master trong trình duyệt rồi mở lại dashboard. Ghi chú chưa được gửi.');
   }
-  const response=await chrome.runtime.sendMessage({type:'megadesk-community',action,...values});
+  const response=await extensionAPI.runtime.sendMessage({type:'megadesk-community',action,...values});
   if(!response?.ok)throw Error(response?.error||'Không kết nối được cộng đồng. Hãy tải lại extension.');
   return response.data;
  }

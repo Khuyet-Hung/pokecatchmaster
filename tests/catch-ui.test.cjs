@@ -37,7 +37,10 @@ test('Pokédex Loop in Chrome: filters, fresh ownership, stale data and compact 
    await page.setViewportSize(size);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'page fits '+size.width+'px');
    assert.equal(await page.locator('.catch-card').evaluate(el=>el.scrollWidth>el.clientWidth),false,'card fits '+size.width+'px');
-   if(size.width<600)assert.equal(await page.locator('.table-wrap').evaluate(el=>el.scrollWidth>el.clientWidth),true,'comparison remains horizontally scrollable');
+   if(size.width<600){
+    assert.equal(await page.locator('.catch-table').evaluate(el=>el.scrollWidth>el.clientWidth),false,'comparison shows every column without horizontal scrolling');
+    assert.equal(await page.locator('.catch-table tbody tr').first().locator('td').count(),4,'all comparison values remain available');
+   }
   }
   await page.locator('h2').first().click();
   await page.evaluate(()=>{

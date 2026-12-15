@@ -1,10 +1,11 @@
+var extensionAPI=globalThis.browser||globalThis.chrome;
 // Imported by the extension service worker; no game save is sent to Supabase.
-const communityClient=MegaCommunity.createClient({config:MegaCommunityConfig,storage:chrome.storage.local});
+const communityClient=MegaCommunity.createClient({config:MegaCommunityConfig,storage:extensionAPI.storage.local});
 // Keep authentication material out of game content scripts where supported.
-if(chrome.storage.local.setAccessLevel)void chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
-chrome.runtime.onMessage.addListener((message,sender,reply)=>{
+if(extensionAPI.storage.local.setAccessLevel)void extensionAPI.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
+extensionAPI.runtime.onMessage.addListener((message,sender,reply)=>{
  if(message?.type!=='megadesk-community')return;
- if(sender.id!==chrome.runtime.id||String(sender.url||'').split('#')[0]!==chrome.runtime.getURL('dashboard.html')){
+ if(sender.id!==extensionAPI.runtime.id||String(sender.url||'').split('#')[0]!==extensionAPI.runtime.getURL('dashboard.html')){
   reply({ok:false,error:'Chỉ dashboard được phép truy cập cộng đồng.'});return;
  }
  const actions={

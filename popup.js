@@ -1,4 +1,5 @@
 'use strict';
+var extensionAPI=globalThis.browser||globalThis.chrome;
 const G=MegaGame,$=id=>document.getElementById(id);
 const keys=['megadesk_game_player','megadesk_game_model','megadesk_game_status','megadesk_v2'];
 let tab='raid',data={},loaded=false,loadId=0;
@@ -97,9 +98,9 @@ function farmPreview(model,player,prefs,now,when){
 }
 function saveSetting(key,value){
  pendingSettings=pendingSettings.then(async()=>{
-  const current=(await chrome.storage.local.get(keys[3]))[keys[3]]||{};
+  const current=(await extensionAPI.storage.local.get(keys[3]))[keys[3]]||{};
   const next={...current,settings:{...current.settings,[key]:value}};
-  await chrome.storage.local.set({[keys[3]]:next});
+  await extensionAPI.storage.local.set({[keys[3]]:next});
   await load();
  }).catch(()=>{notice('Không lưu được cài đặt. Hãy thử lại.',true);void load().catch(()=>{});});
 }
@@ -152,7 +153,7 @@ function render(){
 }
 async function load(){
  const id=++loadId;
- const next=await chrome.storage.local.get(keys);
+ const next=await extensionAPI.storage.local.get(keys);
  if(id!==loadId)return;
  data=next;
  loaded=true;
@@ -174,20 +175,20 @@ $('connection-help').onclick=()=>{
 $('connection-help').onkeydown=event=>{
  if(event.key==='Escape')$('connection-help').setAttribute('aria-expanded','false');
 };
-$('dashboard').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#'+tab)});
-$('game').onclick=()=>chrome.tabs.create({url:'https://pokecatch-online.app/'});
+$('dashboard').onclick=()=>extensionAPI.tabs.create({url:extensionAPI.runtime.getURL('dashboard.html#'+tab)});
+$('game').onclick=()=>extensionAPI.tabs.create({url:'https://pokecatch-online.app/'});
 $('refresh').onclick=async()=>{
  const button=$('refresh');
  button.disabled=true;
  notice('Đang đồng bộ…');
  try{
-  const result=await chrome.runtime.sendMessage({type:'megadesk-refresh'});
+  const result=await extensionAPI.runtime.sendMessage({type:'megadesk-refresh'});
   await load();
   notice(result?.progress?.message||(result?.error?'Chưa cập nhật được dữ liệu lịch Raid.':result?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!result?.error||result?.progress?.ok===false);
  }catch{notice('Đồng bộ chưa thành công. Hãy thử lại.',true);}
  finally{button.disabled=false;}
 };
 const refreshPopup=()=>void load().catch(()=>notice('Không đọc được dữ liệu Poke catch master.',true));
-chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&keys.some(key=>changes[key]))refreshPopup();});
+extensionAPI.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&keys.some(key=>changes[key]))refreshPopup();});
 refreshPopup();
 setInterval(render,30000);
