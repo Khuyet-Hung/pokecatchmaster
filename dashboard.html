@@ -1,7 +1,9 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poke catch master</title><link rel="icon" type="image/png" sizes="32x32" href="icons/poke-catch-master-32.png"><link rel="stylesheet" href="styles.css"></head>
 <body class="desk">
 <div class="shell">
-<aside class="sidebar">
+<button type="button" id="navigation-backdrop" class="navigation-backdrop" aria-label="Đóng menu điều hướng" tabindex="-1" hidden></button>
+<aside class="sidebar" id="sidebar" aria-label="Menu điều hướng">
+ <div class="sidebar-heading"><strong>Điều hướng</strong><button type="button" id="navigation-close" class="secondary compact" aria-label="Đóng menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
  <a class="brand" href="#raid" title="Poke catch master" aria-label="Poke catch master · Mega Raid"><img src="icons/poke-catch-master-48.png" width="36" height="36" alt=""><strong>PCM</strong></a>
  <nav id="nav" aria-label="Điều hướng Poke catch master">
   <div class="mega-nav" id="mega-nav">
@@ -20,13 +22,14 @@
   <button data-view="collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4-5h10l4 5-9 11zm0 0h18M9 9l3 11 3-11m-6 0 3-5 3 5"/></svg><span>Mega Stones</span></button>
   <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Cài đặt</span></button>
  </nav>
- <div class="sidebar-bottom"><button id="open-game" class="side-action">Mở PokeCatch ↗</button><footer class="app-version" aria-label="Phiên bản 1.2.1">v1.2.1</footer></div>
+ <div class="sidebar-bottom"><button id="open-game" class="side-action">Mở PokeCatch ↗</button><footer class="app-version" aria-label="Phiên bản 1.2.2">v1.2.2</footer></div>
 </aside>
-<main>
+<main id="main-content">
  <header class="topbar">
+  <button type="button" id="navigation-toggle" class="secondary compact" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="page-title"><h1 id="title">Mega Raid</h1><span id="page-help"></span></div>
   <div id="header-stats" class="header-stats" aria-label="Tóm tắt"></div>
-  <div class="topbar-actions"><div id="source-status" class="connection-status"></div><span id="clock"></span><button type="button" class="secondary compact" id="theme" aria-label="Giao diện tối" aria-pressed="false" title="Giao diện tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg></button><button class="secondary compact" id="refresh">Đồng bộ</button></div>
+  <div class="topbar-actions"><div id="source-status" class="connection-status"></div><span id="clock"></span><button type="button" class="secondary compact" id="theme" aria-label="Giao diện tối" aria-pressed="false" title="Giao diện tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg></button><button class="secondary compact" id="refresh" aria-label="Đồng bộ" title="Đồng bộ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 11-1l3 3M4 15l3 3a7 7 0 0 0 11-1"/></svg><span>Đồng bộ</span></button></div>
  </header>
  <div class="content">
   <div id="notice" class="notice" role="status"></div>

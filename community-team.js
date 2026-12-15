@@ -73,9 +73,9 @@ const MegaCommunityTeams=(()=>{
   for(const mon of [...G.R.stones,...G.R.legendary])if(!entries.has(mon.megaId))entries.set(mon.megaId,{id:mon.megaId,baseId:mon.baseId||mon.megaId,name:mon.name,types:mon.types||[],stats:{},mega:true,legendary:G.R.legendary.includes(mon)});
   return [...entries.values()].sort((a,b)=>(a.baseId||a.id)-(b.baseId||b.id)||a.id-b.id);
  }
- const versionBadge=version=>n('small',{class:'community-version',title:'Phiên bản game · chỉ đọc'},version?'Phiên bản: '+version:'Chưa đồng bộ phiên bản');
+ const versionBadge=value=>{const version=G.formatGameVersion(value);return n('small',{class:'community-version',title:'Phiên bản game · chỉ đọc'},version?'Phiên bản: '+version:'Chưa xác định phiên bản');};
  function create(dialog,{stage,save,onSaved}){
-  const version=storedModel()?.build||'',selected=Array(6).fill(null),pokemon=options();
+  const version=G.formatGameVersion(storedModel()?.gameVersion||storedModel()?.build),selected=Array(6).fill(null),pokemon=options();
   let active=Math.max(0,selected.findIndex(member=>!member)),limit=120;const filter={query:'',types:new Set(),form:'',owned:'',regions:new Set()};
   const title=n('input',{required:'',minlength:'3',maxlength:'120',placeholder:'Đặt tên cho đội hình…'});
   const notes=n('textarea',{maxlength:'4000',rows:'2',placeholder:'Cách đánh, kỹ năng hoặc lưu ý khi dùng đội hình…'});

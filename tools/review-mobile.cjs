@@ -24,14 +24,15 @@ const server=http.createServer((req,res)=>{
   },{model,player,dark:variant==='dark',empty:variant==='empty'});
   await page.goto('http://127.0.0.1:'+server.address().port+'/dashboard.html');
   if(process.argv.includes('--menu')){
+   if(width<=940)await page.locator('#navigation-toggle').tap();
    await page.locator('#mega-toggle').tap();
-   await page.screenshot({path:path.join(output,'menu.png')});
+   await page.screenshot({path:path.join(output,'menu.png'),animations:'disabled'});
    await page.keyboard.press('Escape');
   }
   for(const view of ['raid','loop','legendary','guides','catch','community','pokemon','collection','settings']){
    await page.evaluate(view=>location.hash=view,view);
    await page.waitForFunction(view=>document.documentElement.dataset.view===view,view);
-   await page.screenshot({path:path.join(output,view+'.png')});
+   await page.screenshot({path:path.join(output,view+'.png'),animations:'disabled'});
    console.log(view,JSON.stringify(await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,navHeight:document.querySelector('.sidebar').offsetHeight,smallControls:[...document.querySelectorAll('#view button,#view input,#view select')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.height<40}).length}))));
   }
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

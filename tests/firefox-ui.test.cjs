@@ -37,42 +37,72 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   const base='http://127.0.0.1:'+server.address().port;
   await page.goto(base+'/dashboard.html');
   const megaViews=['raid','loop','legendary'];
-  for(const [width,height] of [[320,640],[360,780],[390,844],[650,844],[651,844],[768,844],[844,390],[1366,844]]){
+  async function selectView(view){
+   const drawer=await page.locator('#navigation-toggle').isVisible();
+   if(drawer)await page.locator('#navigation-toggle').tap();
+   if(megaViews.includes(view))await page.locator('#mega-toggle').click();
+   await page.locator(`button[data-view="${view}"]`).click();
+  }
+  for(const [width,height] of [[320,640],[360,780],[390,844],[650,844],[651,844],[768,844],[844,390],[940,844],[941,844],[1366,844]]){
    await page.setViewportSize({width,height});
-   if(width<=650){
-    assert.equal(await page.locator('#mega-toggle').isVisible(),true);
-    assert.equal(await page.locator('#mega-links').isVisible(),false);
-    assert.equal(await page.locator('#mega-links [data-view]').count(),3);
-    assert.equal(await page.locator('#nav>[data-view="collection"]').isVisible(),true);
-    assert.ok(await page.locator('.sidebar').evaluate(el=>el.offsetHeight)<151,'compact phone navigation');
+   assert.equal(await page.locator('#mega-links [data-view]').count(),3);
+   assert.equal(await page.locator('#mega-links').isVisible(),false);
+   if(width<=940){
+    assert.equal(await page.locator('#navigation-toggle').isVisible(),true);
+    assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),true,'closed drawer cannot receive focus');
+    assert.equal(await page.locator('.topbar').evaluate(el=>el.getBoundingClientRect().top),0,'navigation does not take space above content');
    }else{
-    assert.equal(await page.locator('#mega-toggle').isVisible(),false);
-    assert.equal(await page.locator('#mega-links').isVisible(),true);
+    assert.equal(await page.locator('#navigation-toggle').isVisible(),false);
+    assert.equal(await page.locator('#mega-toggle').isVisible(),true,'PC groups Mega too');
+    assert.equal(await page.locator('#nav>[data-view="collection"]').isVisible(),true);
    }
    for(const view of ['raid','loop','legendary','guides','catch','community','pokemon','collection','settings']){
-    if(width<=650&&megaViews.includes(view)){
+    if(width<=940)await page.locator('#navigation-toggle').tap();
+    if(megaViews.includes(view)){
      await page.locator('#mega-toggle').tap();
      assert.equal(await page.locator(`button[data-view="${view}"]`).evaluate(el=>{const rect=el.getBoundingClientRect();return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));}),true,'dropdown renders above content without clipping');
     }
-    if(width<=650)await page.locator(`button[data-view="${view}"]`).tap();
+    if(width<=940)await page.locator(`button[data-view="${view}"]`).tap();
     else await page.locator(`button[data-view="${view}"]`).click();
     await page.waitForFunction(()=>document.getElementById('view').children.length>0);
     assert.equal(await page.locator('#title').textContent(),await page.locator(`button[data-view="${view}"]`).getAttribute('aria-label'));
     assert.equal(await page.locator('#mega-toggle').getAttribute('aria-expanded'),'false');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${view} fits ${width}px`);
     if(width<=650&&['legendary','catch'].includes(view))assert.ok(await page.locator('.table-wrap').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth)),`${view} has no hidden columns at ${width}px`);
-    if(width<=650&&megaViews.includes(view))assert.equal(await page.locator('#mega-toggle').evaluate(el=>el===document.activeElement),true,'focus returns to visible Mega button');
+    if(width<=940){
+     assert.equal(await page.locator('#navigation-toggle').getAttribute('aria-expanded'),'false');
+     assert.equal(await page.locator('#navigation-toggle').evaluate(el=>el===document.activeElement),true,'focus returns to visible menu button');
+     assert.equal(await page.locator('#main-content').evaluate(el=>el.inert),false);
+    }
    }
   }
   await page.setViewportSize({width:390,height:844});
+  await page.locator('#navigation-toggle').tap();
   await page.locator('#mega-toggle').tap();
   await page.screenshot({path:path.join(root,'test-results','firefox-android-mega-menu.png')});
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#mega-toggle').getAttribute('aria-expanded'),'false');
-  assert.equal(await page.locator('#mega-toggle').evaluate(el=>el===document.activeElement),true);
-  await page.locator('#mega-toggle').tap();
-  await page.locator('.sidebar').tap({position:{x:2,y:2}});
-  assert.equal(await page.locator('#mega-toggle').getAttribute('aria-expanded'),'false','outside tap closes menu');
+  assert.equal(await page.locator('#navigation-toggle').evaluate(el=>el===document.activeElement),true);
+  await page.locator('#navigation-toggle').tap();
+  assert.equal(await page.locator('#main-content').evaluate(el=>el.inert),true);
+  await page.locator('#navigation-close').focus();
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.locator('#open-game').evaluate(el=>el===document.activeElement),true,'focus wraps inside drawer');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#navigation-close').evaluate(el=>el===document.activeElement),true);
+  await page.locator('#navigation-backdrop').tap({position:{x:380,y:200}});
+  assert.equal(await page.locator('#navigation-toggle').getAttribute('aria-expanded'),'false','outside tap closes drawer');
+  await page.locator('#navigation-toggle').tap();
+  await page.locator('#navigation-close').tap();
+  assert.equal(await page.locator('#main-content').evaluate(el=>el.inert),false,'close button restores content interaction');
+  await page.locator('#navigation-toggle').tap();
+  await page.setViewportSize({width:1366,height:844});
+  assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),false,'desktop sidebar becomes interactive after resize');
+  assert.equal(await page.locator('#navigation-backdrop').isVisible(),false,'resize clears drawer backdrop');
+  assert.equal(await page.locator('#main-content').evaluate(el=>el.inert),false);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),true,'returning to phone starts with drawer closed');
+  await page.locator('#navigation-toggle').tap();
   await page.locator('#mega-toggle').focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
@@ -92,22 +122,34 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await page.locator('#refresh').click();
   assert.ok(await page.evaluate(()=>testCalls.some(message=>message.type==='megadesk-refresh')));
   assert.ok(await page.evaluate(()=>testCalls.some(message=>message.type==='megadesk-community')));
-  await page.locator('button[data-view="guides"]').click();
+  await selectView('guides');
   await page.locator('.guide-result').first().click();
   assert.equal(await page.locator('#guide-dialog').evaluate(dialog=>dialog.open),true);
   await page.screenshot({path:path.join(root,'test-results','firefox-android-guide.png')});
   await page.locator('.guide-close').click();
-  await page.locator('button[data-view="community"]').click();
+  await selectView('community');
   await page.locator('.community-stage').first().tap();
   await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).tap();
-  for(const [width,height] of [[320,640],[390,844],[844,390]]){
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
    await page.setViewportSize({width,height});
    assert.equal(await page.locator('#community-dialog').evaluate(el=>el.scrollWidth>el.clientWidth),false,'team builder fits '+width+'px');
+   assert.equal(await page.locator('#community-dialog .community-version').textContent(),'Phiên bản: v0.6.249');
+   await page.screenshot({path:path.join(root,'test-results','firefox-version-'+width+'.png')});
    const publish=page.locator('.community-builder-footer>.primary');
    await publish.scrollIntoViewIfNeeded();
    assert.equal(await publish.isVisible(),true,'publish remains reachable');
   }
-  await page.screenshot({path:path.join(root,'test-results','firefox-android-team-builder.png')});
+  await page.getByPlaceholder('Đặt tên cho đội hình…').fill('Firefox version team');
+  await page.getByRole('searchbox',{name:'Tìm Pokémon trong Pokédex'}).fill('#1');
+  await page.locator('.community-dex-mon').first().click();
+  await page.getByRole('button',{name:'Đăng đội hình',exact:true}).click();
+  await page.waitForFunction(()=>testCalls.some(call=>call.action==='save'));
+  assert.equal(await page.evaluate(()=>testCalls.find(call=>call.action==='save').args.p_version),'v0.6.249');
+  await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
+  await page.evaluate(()=>{testValues.megadesk_game_model={...testValues.megadesk_game_model,build:'f62bce8f30',gameVersion:undefined};});
+  await page.locator('#community-dialog').evaluate(el=>el.close());
+  await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
+  assert.equal(await page.locator('#community-dialog .community-version').textContent(),'Phiên bản: v0.6.247');
   await page.locator('#community-dialog').evaluate(el=>el.close());
   await page.setViewportSize({width:320,height:640});
   await page.evaluate(async()=>{for(const key of Object.keys(testValues))delete testValues[key];await load();render();});
@@ -116,6 +158,10 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    await page.waitForFunction(view=>document.documentElement.dataset.view===view,view);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,view+' fits without game data');
   }
+  await page.evaluate(()=>location.hash='community');
+  await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
+  assert.equal(await page.locator('#community-dialog .community-version').textContent(),'Chưa xác định phiên bản');
+  await page.locator('#community-dialog').evaluate(el=>el.close());
   await page.goto(base+'/popup.html');
   for(const width of [320,360,390]){
    await page.setViewportSize({width,height:640});

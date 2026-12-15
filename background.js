@@ -50,7 +50,7 @@ async function refreshModel(force=false){
   }
   const build=G.assetBuild(app),latestBuild=G.assetBuild(bootInfo.app||'')||last.latestBuild||'';
   if(!app){const st={...last,state:'reference',checkedAt:now,error:bootErr||'Mở trang game một lần để extension nhận URL bundle đang dùng.',latestBuild};await extensionAPI.storage.local.set({[K.status]:st});return st;}
-  if(!force&&prev?.build===build&&prev.recognized&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
+  if(!force&&prev?.build===build&&prev.recognized&&typeof prev.gameVersion==='string'&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
    const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await extensionAPI.storage.local.set({[K.status]:st});return st;
   }
   try{
@@ -87,7 +87,7 @@ async function storeObservation(m,sender){
  if(saved?.ok&&saved.capturedAt>capturedAt)return {ok:false,message:'Bỏ qua bản đọc cũ hơn tiến độ đã lưu.'};
  const write={[K.link]:link};if(player.ok||!saved?.ok)write[K.player]=player;
  await extensionAPI.storage.local.set(write);
- if(link.app&&(old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
+ if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
  return {ok:true};
 }
 function syncTimeout(task){

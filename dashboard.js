@@ -20,7 +20,8 @@ let summaryText='';
 let featuredRaidKey='';
 let hideOwnedGuides=false;
 let catchFilter='available';
-const interacting=()=>['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)||!!document.querySelector('.raid-chooser[open],.guide-dialog[open]');
+let navigationOpen=false;
+const interacting=()=>navigationOpen||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)||!!document.querySelector('.raid-chooser[open],.guide-dialog[open]');
 function n(tag,props={},...children){const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(v==null)continue;if(k==='class')e.className=v;else if(k==='checked')e.checked=!!v;else if(k==='value')e.value=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='text')e.textContent=v;else if(k==='style')Object.assign(e.style,v);else e.setAttribute(k,v);}for(const a of children.flat(Infinity))if(a!=null)e.append(a instanceof Node?a:document.createTextNode(String(a)));return e;}
 const div=(cls,...c)=>n('div',{class:cls},...c);
 const btn=(label,fn,cls='secondary')=>n('button',{class:cls,type:'button',onclick:fn},label);
@@ -273,7 +274,7 @@ function sourceBar(){
  const state=connection+(s.state==='stale'?'. Lần cập nhật gần nhất bị lỗi':'')+(newBuild?'. Có phiên bản game mới':'');
  $('source-status').className='connection-status '+(s.state==='stale'?'is-error':live?'is-live':'is-idle');
  $('source-status').replaceChildren(...[
-   help(state+(summaryText?'. '+summaryText:'')+'. Raid: '+(m?.raidConfig?'cấu hình từ game':'công thức tham khảo')+'. Thời tiết: '+(m?.weather&&m.chapters?.length?'đã có dữ liệu':'chưa đủ dữ liệu')+'. Phiên bản: '+(m?.build||s.build||'chưa nhận')+(p?.ok?'. Cập nhật: '+dt(p.capturedAt):'. Mở game để đồng bộ tiến độ.'),s.state==='stale'?'Lỗi đồng bộ':connection),
+   help(state+(summaryText?'. '+summaryText:'')+'. Raid: '+(m?.raidConfig?'cấu hình từ game':'công thức tham khảo')+'. Thời tiết: '+(m?.weather&&m.chapters?.length?'đã có dữ liệu':'chưa đủ dữ liệu')+'. Phiên bản: '+(G.formatGameVersion(m?.gameVersion||m?.build)||'chưa nhận')+(p?.ok?'. Cập nhật: '+dt(p.capturedAt):'. Mở game để đồng bộ tiến độ.'),s.state==='stale'?'Lỗi đồng bộ':connection),
    newBuild?chip('Bản mới','warn'):null,
  ].filter(Boolean));
 }
@@ -316,7 +317,7 @@ function raidFeatured(all=raidEvents()){
 }
 function raidPage(){
  const all=raidEvents(),m=model();
- const caption='Lịch tính từ công thức game. Cần mở khóa Mega Raid; Boss Shiny và tỷ lệ rơi không đảm bảo. Lucario kết thúc sau khi nhận Shiny Lucarionite. '+(m?.raidConfig?'Ngưỡng '+(m.raidConfig.window*100).toFixed(1)+'% · phiên bản '+m.build:'Ngưỡng tham khảo 7,5%; chưa xác minh phiên bản hiện tại.');
+ const caption='Lịch tính từ công thức game. Cần mở khóa Mega Raid; Boss Shiny và tỷ lệ rơi không đảm bảo. Lucario kết thúc sau khi nhận Shiny Lucarionite. '+(m?.raidConfig?'Ngưỡng '+(m.raidConfig.window*100).toFixed(1)+'% · phiên bản '+(G.formatGameVersion(m.gameVersion||m.build)||'chưa xác định'):'Ngưỡng tham khảo 7,5%; chưa xác minh phiên bản hiện tại.');
  return div('',n('div',{id:'featured-raid'},raidFeatured(all)),
  block('Lịch Raid',caption,div('',filters([select([['24','24 giờ'],['48','48 giờ'],['168','7 ngày']],String(hours),v=>rerow('hours',v)),select([['','Mọi vùng'],...Object.values(G.REGIONS).map(v=>[v,v])],region,v=>rerow('region',v)),select([['','Mọi thời tiết'],...new Set(G.raids(m).map(r=>r.weather))].map(x=>Array.isArray(x)?x:[x,x]),weather,v=>rerow('weather',v)),check('Chỉ đã ghim',onlyFav,v=>rerow('favorite',v))]),n('div',{id:'rows'},raidRows()))));
 }
@@ -699,7 +700,7 @@ function settingsPage(){
  const toggle=(k,l,desc)=>{const control=check('',k==='graphics'?graphics():s[k],v=>{s[k]=v;void save();});control.children[0].setAttribute('aria-label',l);return div('field-row',div('field-label',n('strong',{},l),desc?help(desc):null),control);};
  const diagnostic=(label,value)=>div('field-row',n('strong',{},label),chip(String(value)));
  return div('settings-grid',
-  block('Kết nối game','Mở hoặc tải lại game, rồi chờ khoảng 30 giây.',div('settings-form',diagnostic('Tiến độ',gameOpen()?'Đang cập nhật':p?.ok?'Tiến độ đã lưu':'Chưa nhận'),diagnostic('Phiên bản đã đồng bộ',m?.build||'—'),diagnostic('Phiên bản mới',st.latestBuild||'—'),diagnostic('Cấu hình Raid',d.raidConfig?'Có':'Chưa'),diagnostic('Dấu mốc hash',d.hashMarker?'Có':'Chưa'),diagnostic('Định nghĩa Raid nhận diện',d.raidDefinitions||0),diagnostic('Cấu hình thời tiết',d.weather?'Có':'Chưa'),diagnostic('Số Chapter',d.chapters||0),diagnostic('Tên Pokémon',d.names||0),st.error?div('source-warning',muted(st.error)):null,div('inline-actions',btn('Mở game',openGame,'primary'),btn('Đồng bộ',refresh)))),
+  block('Kết nối game','Mở hoặc tải lại game, rồi chờ khoảng 30 giây.',div('settings-form',diagnostic('Tiến độ',gameOpen()?'Đang cập nhật':p?.ok?'Tiến độ đã lưu':'Chưa nhận'),diagnostic('Phiên bản đã đồng bộ',G.formatGameVersion(m?.gameVersion||m?.build)||'—'),diagnostic('Mã build đã đồng bộ',m?.build||'—'),diagnostic('Mã build mới',st.latestBuild||'—'),diagnostic('Cấu hình Raid',d.raidConfig?'Có':'Chưa'),diagnostic('Dấu mốc hash',d.hashMarker?'Có':'Chưa'),diagnostic('Định nghĩa Raid nhận diện',d.raidDefinitions||0),diagnostic('Cấu hình thời tiết',d.weather?'Có':'Chưa'),diagnostic('Số Chapter',d.chapters||0),diagnostic('Tên Pokémon',d.names||0),st.error?div('source-warning',muted(st.error)):null,div('inline-actions',btn('Mở game',openGame,'primary'),btn('Đồng bộ',refresh)))),
   block('Thông báo','Kiểm tra mỗi phút khi trình duyệt hoạt động. Android có thể trì hoãn nhắc giờ khi chạy nền.',div('settings-form',toggle('alerts','Nhắc Mega Raid','Nhắc giờ mở Mega Raid theo lịch.'),field('Báo trước',select([['0','Đúng giờ'],['1','1 phút'],['5','5 phút'],['10','10 phút'],['15','15 phút'],['30','30 phút'],['60','60 phút']],String(s.lead),v=>{s.lead=+v;void save();})),toggle('legendAlerts','Nhắc Legendary','Nhắc theo lịch Boss hằng tuần.'),toggle('favoritesOnly','Chỉ Pokémon đã ghim','Chỉ nhắc các mục tiêu đã ghim.'),toggle('skipOwned','Bỏ qua mục đã sở hữu','Dùng trạng thái sở hữu đã đồng bộ từ game.'),btn('Thử thông báo',async()=>{try{const x=await extensionAPI.runtime.sendMessage({type:'megadesk-test-notification'});notice(x?.ok?'Đã gửi thông báo thử.':x?.error||'Không gửi được.',!x?.ok);}catch(e){notice(e.message,true);}}))),
   block('Giao diện','Tùy chỉnh không ảnh hưởng game.',div('settings-form',toggle('graphics','Ảnh từ game','Hiển thị ảnh Pokémon và vật phẩm từ PokeCatch. Tắt để ngừng tải ảnh.'),field('Ảnh Pokémon',select([['auto','Tự động'],['normal','Normal'],['shiny','Shiny']],s.spriteMode||'auto',v=>{s.spriteMode=v;void save();}),'Cột số lượng Shiny luôn minh họa cá thể Shiny.'),field('Giao diện',select([['light','Sáng'],['dark','Tối']],s.theme,v=>{s.theme=v;void save();})),field('Màu nhấn',n('input',{type:'color',value:s.accent,onchange:e=>{s.accent=e.target.value;void save();}})),field('Múi giờ hiển thị',select([['Asia/Ho_Chi_Minh','Việt Nam UTC+7'],['UTC','UTC'],['local','Giờ máy']],s.timezone,v=>{s.timezone=v;void save();})),btn('Xuất cài đặt',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}));n('a',{href:u,download:'poke-catch-master-preferences.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),500);}))),
   block('Quyền riêng tư & giới hạn','Chỉ hỗ trợ thông tin. Không tự chơi, không đăng nhập game hoặc ghi save.',div('settings-form',n('p',{},'Extension đọc duy nhất save local gachamon-save-v1 để tạo bản tóm tắt; không lưu raw save, token hay tài khoản game. Script game công khai được tải không kèm cookie và phân tích như văn bản; không thực thi.'),n('p',{},'Cộng đồng dùng danh tính Supabase ẩn danh, lưu phiên riêng trong extension trên từng trình duyệt. Chỉ đội hình và nội dung bạn chủ động gửi được chia sẻ; không tự tải dữ liệu game lên cộng đồng. Xóa dữ liệu extension có thể mất quyền sửa bài.'),n('p',{class:'muted'},'Nguồn tham khảo: công thức Raid và dữ kiện chapter/stone được đối chiếu với tài liệu cộng đồng, được ghi rõ nếu chưa đọc được game build. Top Mega là bảng chấm điểm mô phỏng cộng đồng, không phải data trực tiếp; v2 không tự gán xếp hạng đó.'),n('p',{class:'muted'},'Game có thể đổi schema. Mở tab game, tải lại sau khi cập nhật extension; nếu chưa nhận đủ, xem mục chẩn đoán bên trên.'))));
@@ -728,6 +729,45 @@ function closeMegaNavigation(restoreFocus=false){
  toggle.setAttribute('aria-expanded','false');
  if(restoreFocus)toggle.focus({preventScroll:true});
 }
+const navigationMedia=window.matchMedia?.('(max-width:940px)');
+function closeNavigation(restoreFocus=true){
+ navigationOpen=false;
+ document.body.classList.remove('navigation-open');
+ $('main-content').inert=false;
+ $('navigation-backdrop').hidden=true;
+ $('navigation-toggle').setAttribute('aria-expanded','false');
+ $('sidebar').removeAttribute('role');
+ $('sidebar').removeAttribute('aria-modal');
+ if(restoreFocus&&navigationMedia?.matches)$('navigation-toggle').focus({preventScroll:true});
+ $('sidebar').inert=!!navigationMedia?.matches;
+ if(navigationMedia?.matches)$('sidebar').setAttribute('aria-hidden','true');
+ else $('sidebar').removeAttribute('aria-hidden');
+ closeMegaNavigation();
+}
+function openNavigation(){
+ if(!navigationMedia?.matches)return;
+ navigationOpen=true;
+ $('sidebar').inert=false;
+ $('sidebar').removeAttribute('aria-hidden');
+ $('sidebar').setAttribute('role','dialog');
+ $('sidebar').setAttribute('aria-modal','true');
+ $('navigation-toggle').setAttribute('aria-expanded','true');
+ $('navigation-backdrop').hidden=false;
+ document.body.classList.add('navigation-open');
+ $('navigation-close').focus({preventScroll:true});
+ $('main-content').inert=true;
+}
+$('navigation-toggle').addEventListener('click',openNavigation);
+$('navigation-close').addEventListener('click',()=>closeNavigation());
+$('navigation-backdrop').addEventListener('click',()=>closeNavigation());
+if(navigationMedia){
+ closeNavigation(false);
+ navigationMedia.addEventListener('change',()=>{
+  const focusWasInNavigation=$('sidebar').contains(document.activeElement)||document.activeElement===$('navigation-toggle');
+  closeNavigation(false);
+  if(focusWasInNavigation)(navigationMedia.matches?$('navigation-toggle'):$('mega-toggle')).focus({preventScroll:true});
+ });
+}
 $('mega-toggle').addEventListener('click',()=>{
  const toggle=$('mega-toggle');
  toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
@@ -737,15 +777,25 @@ $('nav').addEventListener('click',e=>{
  if(!b)return;
  const fromDropdown=$('mega-toggle').getAttribute('aria-expanded')==='true'&&$('mega-links').contains(b);
  closeMegaNavigation(fromDropdown);setView(b.dataset.view);
+ if(navigationOpen)closeNavigation();
 });
 window.addEventListener('click',e=>{if(!$('mega-nav').contains(e.target))closeMegaNavigation();});
 window.addEventListener('keydown',e=>{
+ if(navigationOpen){
+  if(e.key==='Escape'){closeNavigation();e.preventDefault();return;}
+  if(e.key==='Tab'){
+   const controls=[...$('sidebar').querySelectorAll('a[href],button:not([disabled])')].filter(el=>el.getClientRects().length);
+   const first=controls[0],last=controls.at(-1);
+   if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+   else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+  }
+ }
  if(e.key==='Escape'&&$('mega-toggle').getAttribute('aria-expanded')==='true'){closeMegaNavigation(true);e.preventDefault();}
 });
 $('mega-nav').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))closeMegaNavigation();});
 $('nav').querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('title',pages[b.dataset.view]?.[1]||b.textContent);b.setAttribute('aria-label',pages[b.dataset.view]?.[1]||b.textContent);});
-$('open-game').onclick=openGame;$('refresh').onclick=refresh;$('theme').onclick=()=>{prefs.settings.theme=prefs.settings.theme==='dark'?'light':'dark';void save();};
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view){closeMegaNavigation();setView(v);}});
+$('open-game').onclick=()=>{if(navigationOpen)closeNavigation();openGame();};$('refresh').onclick=refresh;$('theme').onclick=()=>{prefs.settings.theme=prefs.settings.theme==='dark'?'light':'dark';void save();};
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view){if(navigationOpen)closeNavigation();closeMegaNavigation();setView(v);}});
 window.addEventListener('resize',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp));
 window.addEventListener('scroll',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp),{capture:true,passive:true});
 if(storage)extensionAPI.storage.onChanged.addListener((c,area)=>{if(area!=='local')return;for(const k of Object.values(K))if(c[k])data[k]=c[k].newValue;if(c[K.prefs])prefs={...prefs,...c[K.prefs].newValue,settings:{...prefs.settings,...c[K.prefs].newValue?.settings}};if(interacting()){pageDirty=true;sourceBar();}else render();});

@@ -44,7 +44,9 @@ function fixture(target='chrome'){
  const install=()=>{for(const file of ['reference.js','game-model.js','game-sync.js'])vm.runInContext(source(file),tab,{filename:file});};
  const refresh=()=>vm.runInContext('refreshPlayer()',worker);
  const observe=(capturedAt,shiny)=>{worker.payload={capturedAt,player:{ok:true,stones:{beedrillite:{normal:true,shiny}}}};return vm.runInContext("observe(payload,{url:'https://pokecatch-online.app/',frameId:0})",worker);};
- return {values,tabListeners,intervals,events,install,refresh,observe,setRaw:value=>{raw=value;},shiny:()=>{raw=save(true);},failRead:()=>{readError=true;},deny:()=>{denied=true;},legacy:()=>{legacy=true;},hold:promise=>{hold=promise;},injections:()=>injections};
+ return {values,tabListeners,intervals,events,install,refresh,observe,
+ refreshModel:()=>vm.runInContext('refreshModel(false)',worker),
+ setBundle:bundle=>{worker.fetch=async url=>({ok:true,url,headers:{get:()=>null},text:async()=>url.endsWith('/boot.js')?'app.abcdef1234.js':bundle});},setRaw:value=>{raw=value;},shiny:()=>{raw=save(true);},failRead:()=>{readError=true;},deny:()=>{denied=true;},legacy:()=>{legacy=true;},hold:promise=>{hold=promise;},injections:()=>injections};
 }
 test('missing content script is repaired and Shiny stone is synced without any Pokemon or tab reload',async()=>{
  const f=fixture();f.shiny();const result=await f.refresh();
@@ -101,4 +103,18 @@ test('Firefox event page and content script sync through browser APIs without a 
  assert.equal(f.tabListeners.size,1);assert.equal(f.intervals.size,1);
  f.failRead();assert.equal((await f.refresh()).ok,false);
  assert.equal(f.values[playerKey].stones.beedrillite.shiny,true,'failed read preserves last valid summary');
+});
+
+for(const target of ['chrome','firefox'])test(target+': old cached models are reparsed to capture the game version',async()=>{
+ const f=fixture(target),G=require('../game-model.js');
+ const old={build:'abcdef1234',recognized:true,encounterVersion:G.ENCOUNTER_VERSION,mapArt:{version:G.MAP_ART_VERSION},readAt:Date.now()};
+ f.values.megadesk_game_model=old;
+ f.values.megadesk_game_link={app:'https://pokecatch-online.app/bundle/app.abcdef1234.js',at:Date.now()};
+ f.values.megadesk_game_status={checkedAt:Date.now()};
+ f.setBundle('game.CHANGELOG=[{title:"🐛 v0.6.249 · Correctifs"}]; const cfg={MEGA_CHAPTER:{EVENT:.075,GEM:.03,SHINY:.1}};');
+ assert.equal((await f.refreshModel()).state,'ready');
+ assert.equal(f.values.megadesk_game_model.gameVersion,'v0.6.249');
+ assert.equal(f.values.megadesk_game_model.build,old.build,'hash remains the cache identity');
+ f.setBundle('unrecognized bundle');
+ assert.equal((await f.refreshModel()).state,'ready','upgraded model can use cache');
 });

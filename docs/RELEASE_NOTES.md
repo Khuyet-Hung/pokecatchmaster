@@ -1,2 +1,3 @@
-- Rút gọn nút tải gói cài cho từng trình duyệt.
-- Chỉ đính kèm ZIP Chrome/Edge v1.2.1 và XPI Firefox đã ký v1.2.0.
+- Menu điều hướng gọn hơn trên điện thoại, dễ mở và đóng.
+- Hiển thị phiên bản game rõ ràng trong dashboard và khi chia sẻ đội hình.
+- Cải thiện cập nhật dữ liệu phiên bản game sau khi đồng bộ.

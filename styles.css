@@ -193,12 +193,18 @@ html:has(>body.popup){width:380px;max-width:100vw}
 .brand strong{flex:none;font-size:19px;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
 .brand img,.popup-head>img{flex:none}
 .sidebar nav{display:grid;gap:3px}
-.mega-nav,.mega-nav-links{display:contents}
-.sidebar nav #mega-toggle{display:none}
+.mega-nav{min-width:0}
+.mega-nav-links{display:none;margin:4px 0 4px 12px;gap:3px}
+.mega-nav:has(#mega-toggle[aria-expanded=true]) .mega-nav-links{display:grid}
+.sidebar nav #mega-toggle{width:100%}
+#mega-toggle .nav-chevron{width:14px;height:14px;margin-left:auto;transition:transform 150ms}
+#mega-toggle[aria-expanded=true] .nav-chevron{transform:rotate(180deg)}
+.sidebar-heading,.navigation-backdrop,#navigation-toggle{display:none}
 .sidebar nav button{background:transparent;color:var(--sidebar-muted);text-align:left;border:0;min-height:40px;padding:7px 9px;border-radius:var(--radius);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .sidebar nav button:hover,.side-action:hover{background:var(--surface);color:var(--sidebar-text)}
 .sidebar nav button.selected,#theme[aria-pressed=true]{background:var(--accent-wash);color:var(--accent-ink)}
-.sidebar svg,#theme svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sidebar svg,#theme svg,#navigation-toggle svg,#refresh svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#refresh svg{display:none}
 .nav-divider{border-top:1px solid var(--border);margin:8px 4px}
 .sidebar-bottom{margin-top:auto;display:grid}
 .topbar{min-height:60px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding:8px var(--gutter);background:var(--surface);position:sticky;top:0;z-index:30}
@@ -533,12 +539,19 @@ dialog::backdrop{background:#0c2328aa}
  .header-stats{display:none}
 }
 @media(max-width:1000px){.settings-grid{grid-template-columns:1fr}}
-@media(min-width:651px) and (max-width:940px){
- .shell{grid-template-columns:62px minmax(0,1fr)}
- .sidebar{padding:14px 7px;gap:15px}
- .brand{padding:0;justify-content:center}
- .brand strong,.sidebar nav button span,.sidebar-bottom{display:none}
- .sidebar nav button{justify-content:center;padding-inline:0}
+@media(max-width:940px){
+ .shell{display:block}
+ .sidebar{position:fixed;inset:0 auto 0 0;z-index:70;width:min(300px,calc(100vw - 48px));height:100dvh;padding:16px 14px max(16px,env(safe-area-inset-bottom));gap:16px;overscroll-behavior:contain;visibility:hidden;transform:translateX(-100%);transition:transform 220ms cubic-bezier(.2,.8,.2,1),visibility 220ms}
+ .navigation-open{overflow:hidden}
+ .navigation-open .sidebar{visibility:visible;transform:translateX(0)}
+ .navigation-backdrop{display:block;position:fixed;inset:0;z-index:60;border:0;padding:0;background:rgb(12 35 40 / .5);cursor:pointer}
+ .sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .sidebar-heading strong{font-size:16px}
+ .sidebar-heading .compact{width:44px;height:44px;padding:10px}
+ .sidebar .brand{display:none}
+ .sidebar nav button{min-height:48px;padding:10px 12px;font-size:14px}
+ .sidebar .side-action{min-height:44px}
+ #navigation-toggle{display:inline-flex;flex:none;width:44px;height:44px;padding:10px}
 }
 @media(max-width:760px){
  .raid-table{position:relative;overflow:visible;max-height:none;scrollbar-gutter:auto}
@@ -561,23 +574,6 @@ dialog::backdrop{background:#0c2328aa}
 }
 @media(max-width:650px){
  :root{--gutter:12px}
- .shell{display:block}
- .sidebar{position:static;height:auto;overflow:visible;display:block;padding:6px var(--gutter);border-inline-end:0;border-block-end:1px solid var(--border)}
- .brand,.nav-divider,.sidebar-bottom{display:none}
- .sidebar nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
- .sidebar nav>*{grid-column:span 3}
- .sidebar nav>button:is([data-view=pokemon],[data-view=collection],[data-view=settings]){grid-column:span 4}
- .sidebar nav button{gap:5px;padding:5px;min-height:44px;font-size:11px}
- .sidebar nav>button,.sidebar nav #mega-toggle{font-size:12px;flex-direction:column;justify-content:center;gap:4px;line-height:1.35;text-align:center}
- .mega-nav{display:block;min-width:0}
- .sidebar nav #mega-toggle{display:flex;position:relative;width:100%;height:100%}
- #mega-toggle .nav-chevron{position:absolute;right:5px;top:7px;width:14px;height:14px;transition:transform 150ms}
- #mega-toggle[aria-expanded=true] .nav-chevron{transform:rotate(180deg)}
- .sidebar nav{position:relative}
- .mega-nav-links{display:none;position:absolute;inset:calc(100% + 6px) 0 auto;z-index:50;padding:6px;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);max-height:60dvh;overflow:auto}
- .mega-nav:has(#mega-toggle[aria-expanded=true]) .mega-nav-links{display:grid;grid-template-columns:1fr}
- .sidebar .mega-nav-links button{min-height:48px;padding:10px;font-size:13px;flex-direction:row;justify-content:flex-start;text-align:left}
- .sidebar svg{width:15px;height:15px}
  .topbar{min-height:52px;gap:5px}
  h1{font-size:18px}
  .topbar-actions{gap:5px}
@@ -642,7 +638,8 @@ dialog::backdrop{background:#0c2328aa}
  .table-wrap:not(.raid-table){max-height:none}
  .raid-table td:nth-child(2){grid-column:1/-1;padding-right:48px}
 }
-@media(prefers-reduced-motion:reduce){#mega-toggle .nav-chevron{transition:none}}
+@media(max-width:400px){h1{font-size:16px}#refresh span{display:none}#refresh svg{display:block}}
+@media(prefers-reduced-motion:reduce){#mega-toggle .nav-chevron,.sidebar{transition:none}}
 
 /* Community: one six-position layout shared by the picker and reader. */
 .guide-dialog.community-dialog{width:min(1160px,calc(100vw - 28px));max-height:calc(100svh - 32px);padding:20px}

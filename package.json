@@ -1,6 +1,6 @@
 {
   "name": "poke-catch-master",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "One source for Chrome/Edge desktop and Firefox desktop/Android extensions",
   "scripts": {

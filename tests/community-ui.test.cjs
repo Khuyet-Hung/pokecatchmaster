@@ -32,7 +32,7 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
    const team=[{id:25,name:'Pikachu',build:'Level 100 · Thunderbolt',shiny:false}];
    const base={stage_id:'capture:150',nickname:'Guest',difficulty:'Hard',game_version:'v1',notes:'Use Thunderbolt',team,created_at:new Date().toISOString(),updated_at:new Date().toISOString(),rating_count:2,rating_average:4.5,reported:false};
    globalThis.testCommunity={calls:[],failSave:false,posts:[{...base,id:'visitor',title:'Community team',is_owner:false,my_rating:null},{...base,id:'owner',title:'My team',is_owner:true,my_rating:null}]};
-   globalThis.chrome={storage:{local:{get:async()=>({megadesk_v2:{settings:{theme:'dark'}},megadesk_game_player:{ok:true,mons:[{id:25,normal:1,shiny:0,level:100,rank:5,team:1},{id:71501,normal:0,shiny:1,level:100,rank:5,team:0}],dexCount:2},megadesk_game_model:{build:'test-build-2026',names:{25:'Pikachu',150:'Mewtwo'},chapters:[]}}),set:async()=>{}},onChanged:{addListener(){}}},runtime:{async sendMessage(message){
+   globalThis.chrome={storage:{local:{get:async()=>({megadesk_v2:{settings:{theme:'dark'}},megadesk_game_player:{ok:true,mons:[{id:25,normal:1,shiny:0,level:100,rank:5,team:1},{id:71501,normal:0,shiny:1,level:100,rank:5,team:0}],dexCount:2},megadesk_game_model:{build:'test-build-2026',gameVersion:'v0.6.249',names:{25:'Pikachu',150:'Mewtwo'},chapters:[]}}),set:async()=>{}},onChanged:{addListener(){}}},runtime:{async sendMessage(message){
     const state=globalThis.testCommunity;state.calls.push(message);
     if(message.action==='status')return {ok:true,data:{configured:true,apiVersion:state.oldWorker?1:2,project:state.oldProject||'https://cnhaarufkfrlfkhidfib.supabase.co'}};
     if(message.action==='catalog')return {ok:true,data:stages};
@@ -134,7 +134,7 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
   assert.equal(await page.getByLabel('Độ khó / điều kiện',{exact:true}).count(),0);
   assert.equal(await page.getByLabel('Ghi chú hướng dẫn',{exact:true}).count(),0);
   assert.equal(await page.locator('#community-dialog input').count(),2,'only title and Pokédex search are text inputs');
-  await page.locator('#community-dialog .community-version').getByText('Phiên bản: test-build-2026').waitFor();
+  await page.locator('#community-dialog .community-version').getByText('Phiên bản: v0.6.249').waitFor();
   await page.getByLabel('Ghi chú',{exact:true}).fill('Ghi chú thử nghiệm');
   const dexSearch=page.getByRole('searchbox',{name:'Tìm Pokémon trong Pokédex'});
   await dexSearch.fill('Pikachu');
@@ -229,7 +229,7 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
   assert.deepEqual(saved.args.p_team.map(member=>member.slot),[1,6]);
   assert.equal(saved.args.p_team[1].id,71501);assert.equal(saved.args.p_team[1].shiny,true);
   assert.equal(saved.args.p_notes,'Ghi chú thử nghiệm');
-  assert.equal(saved.args.p_nickname,'');assert.equal(saved.args.p_difficulty,'');assert.equal(saved.args.p_version,'test-build-2026');
+  assert.equal(saved.args.p_nickname,'');assert.equal(saved.args.p_difficulty,'');assert.equal(saved.args.p_version,'v0.6.249');
   assert.deepEqual(Object.keys(saved.args.p_team[0]).sort(),['build','id','name','shiny','slot']);
   await capture('community-desktop.png');
   await page.setViewportSize({width:390,height:844});

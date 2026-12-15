@@ -54,6 +54,12 @@ Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ
 
 ## Lịch sử cập nhật
 
+### v1.2.2
+
+- Menu điều hướng gọn hơn trên điện thoại, dễ mở và đóng.
+- Hiển thị phiên bản game rõ ràng trong dashboard và khi chia sẻ đội hình.
+- Cải thiện cập nhật dữ liệu phiên bản game sau khi đồng bộ.
+
 ### v1.2.1
 
 - Chuẩn bị phiên bản để phát hành công khai trên kho Firefox.

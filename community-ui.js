@@ -220,7 +220,7 @@ const MegaCommunityUI=(()=>{
   if(!dialog.open)dialog.showModal();
  }
  function editPost(){
-  const version=storedModel()?.build||'';
+  const version=G.formatGameVersion(storedModel()?.gameVersion||storedModel()?.build);
   MegaCommunityTeams.create(dialogFrame('Chia sẻ đội hình',version),{stage:state.stage,save:args=>call('save',{args}),onSaved:async()=>{await loadPosts();notice('Đã chia sẻ đội hình.');}});
  }
  return {page};

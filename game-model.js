@@ -24,6 +24,18 @@ function allowedAsset(url,kind='app'){
  }catch{return false;}
 }
 function assetBuild(url){return allowedAsset(url,'app')?new URL(url).pathname.match(/app\.([a-z0-9]+)\.js/i)[1]:'';}
+// Historical community posts stored the asset hash instead of the game version.
+// Verified against the first CHANGELOG entry in the public f62bce8f30 bundle.
+function formatGameVersion(value){
+ if(value==='f62bce8f30')return 'v0.6.247';
+ return typeof value==='string'&&/^v?\d+\.\d+\.\d+$/.test(value)?'v'+value.replace(/^v/,''):'';
+}
+function parseGameVersion(source){
+ // CONFIG.VERSION reads CHANGELOG[0].title. Read only that bounded header, never execute it.
+ const header=/\bCHANGELOG\s*=\s*\[\s*\{([^{}]{0,512}?)\btitle\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/.exec(source);
+ const title=header?decodeString(header[2]):'';
+ return formatGameVersion(/v(\d+(?:\.\d+)+)/.exec(title||'')?.[1]);
+}
 function findBootAssets(boot,origin='https://pokecatch-online.app'){
  if(typeof boot!=='string'||boot.length>2_000_000||!ORIGINS.includes(origin))return {};
  const result={};for(const [kind,p] of [['app',/\bapp\.[a-z0-9]{6,32}\.js\b/i],['lang',/\blang-en\.[a-z0-9]{6,32}\.js\b/i]]){
@@ -272,7 +284,7 @@ function parsePublicBundle(source,lang='',scriptUrl=''){
  const raidOverrides={};
  for(const d of defs)raidOverrides[d.key]={megaId:d.mega,...(typeof d.weather==='string'?{weather:d.weather}:{}),...(finite(d.gem,0,1)?{dropRate:d.gem}:{}),...(typeof d.shiny==='boolean'?{shinyOnly:d.shiny}:{})};
  const recognized=Boolean(config||wc||chapters.length||Object.keys(names).length);
- return {build:versions,readAt:Date.now(),recognized,encounterVersion:ENCOUNTER_VERSION,conditionIcons,habitats,encounters,evolutions,pokemon,mapArt:{...parseMapArt(source,translate),version:MAP_ART_VERSION},raidConfig:config?{window:config.EVENT,drop:config.GEM,shiny:config.SHINY,hashMarker:source.includes('mraid:')}:null,raidOverrides,weather:wc,chapters,roamingWeather:roamer,names,
+ return {build:versions,gameVersion:parseGameVersion(source),readAt:Date.now(),recognized,encounterVersion:ENCOUNTER_VERSION,conditionIcons,habitats,encounters,evolutions,pokemon,mapArt:{...parseMapArt(source,translate),version:MAP_ART_VERSION},raidConfig:config?{window:config.EVENT,drop:config.GEM,shiny:config.SHINY,hashMarker:source.includes('mraid:')}:null,raidOverrides,weather:wc,chapters,roamingWeather:roamer,names,
   diagnostics:{raidConfig:!!config,hashMarker:source.includes('mraid:'),raidDefinitions:defs.length,weather:!!wc,chapters:chapters.length,names:Object.keys(names).length}};
 }
 
@@ -684,6 +696,6 @@ function farmEmptyMessage(player){
  if(!states.includes(false))return 'Bạn đã có đủ đá Normal và Shiny trong Map Loop.';
  return 'Hiện chưa có điểm farm đủ điều kiện cho các đá còn thiếu.';
 }
-const api={R,HOUR,DAY,ORIGINS,REGIONS,WEATHER,MAP_ART_VERSION,ENCOUNTER_VERSION,gameSeason,catchRecommendations,allowedAsset,assetBuild,findBootAssets,literal,parsePublicBundle,mapArtFor,clockHash,isRaidOpen,raids,makeRaidEvents,forecastWeather,matchRoute,checkCondition,nextConditionTime,activeConditionEnd,kalosFarmUnlocked,farmRecommendations,farmEmptyMessage,legendWeeks,phase,parsePlayer,nameOf,pokemonRegion,stoneEvidence,stoneOwnership};
+const api={R,HOUR,DAY,ORIGINS,REGIONS,WEATHER,MAP_ART_VERSION,ENCOUNTER_VERSION,gameSeason,catchRecommendations,allowedAsset,assetBuild,formatGameVersion,parseGameVersion,findBootAssets,literal,parsePublicBundle,mapArtFor,clockHash,isRaidOpen,raids,makeRaidEvents,forecastWeather,matchRoute,checkCondition,nextConditionTime,activeConditionEnd,kalosFarmUnlocked,farmRecommendations,farmEmptyMessage,legendWeeks,phase,parsePlayer,nameOf,pokemonRegion,stoneEvidence,stoneOwnership};
 root.MegaGame=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

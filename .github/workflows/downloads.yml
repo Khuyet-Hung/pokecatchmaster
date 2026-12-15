@@ -1,4 +1,4 @@
-name: Build and publish downloads
+name: Build release packages
 
 on:
   push:
@@ -16,8 +16,6 @@ jobs:
   release:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,22 +29,3 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run lint:firefox
-      - name: Prepare download names
-        shell: bash
-        run: |
-          version=$(node -p "require('./manifest.json').version")
-          mkdir -p downloads
-          cp "releases/chrome/poke-catch-master-${version}-chrome.zip" downloads/poke-catch-master-chrome.zip
-          curl --fail --location --retry 3 \
-            https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi \
-            --output downloads/poke-catch-master-1.2.0-firefox-signed.xpi
-          echo "c67ec21bf2750c8d371a4058e45b37219356e7de5b16b186a498fc8c1448d098  downloads/poke-catch-master-1.2.0-firefox-signed.xpi" | sha256sum --check
-      - name: Publish release with installation files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
-        run: |
-          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          version=$(node -p "require('./manifest.json').version")
-          gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "Poke catch master ${version}" --notes-file docs/RELEASE_NOTES.md --latest
