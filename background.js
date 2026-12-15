@@ -1,4 +1,5 @@
 importScripts('reference.js','game-model.js','core.js');
+importScripts('supabase-config.js','community.js','community-worker.js');
 'use strict';
 // Refresh the toolbar icon when the worker loads, including after an extension reload.
 void chrome.action.setIcon({path:{16:'icons/poke-catch-master-16.png',32:'icons/poke-catch-master-32.png',48:'icons/poke-catch-master-48.png',128:'icons/poke-catch-master-128.png'}}).catch(error=>console.warn('PCM toolbar icon:',error.message));
@@ -45,7 +46,7 @@ async function refreshModel(force=false){
   }
   const build=G.assetBuild(app),latestBuild=G.assetBuild(bootInfo.app||'')||last.latestBuild||'';
   if(!app){const st={...last,state:'reference',checkedAt:now,error:bootErr||'Mở trang game một lần để extension nhận URL bundle đang dùng.',latestBuild};await chrome.storage.local.set({[K.status]:st});return st;}
-  if(!force&&prev?.build===build&&prev.recognized&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
+  if(!force&&prev?.build===build&&prev.recognized&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
    const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await chrome.storage.local.set({[K.status]:st});return st;
   }
   try{
@@ -63,29 +64,53 @@ async function refreshModel(force=false){
  })();
  try{return await refreshing;}finally{refreshing=null;}
 }
-async function observe(m,sender){
+let observations=Promise.resolve();
+function observe(m,sender){
+ const task=observations.then(()=>storeObservation(m,sender));
+ observations=task.catch(()=>{});
+ return task;
+}
+async function storeObservation(m,sender){
  let origin;try{origin=new URL(sender.url||sender.tab?.url||'').origin;}catch{}
  if(!G.ORIGINS.includes(origin)||sender.frameId!==0)return {ok:false};
- const player=m.player&&typeof m.player.ok==='boolean'?m.player:{ok:false,status:'Không có tóm tắt save.'};player.capturedAt=Date.now();player.origin=origin;
+ const capturedAt=Number(m.capturedAt);
+ if(!Number.isFinite(capturedAt)||capturedAt<=0||capturedAt>Date.now()+5000)return {ok:false,message:'Thời điểm đọc tiến độ không hợp lệ.'};
+ const player={...(m.player&&typeof m.player.ok==='boolean'?m.player:{ok:false,status:'Không có tóm tắt save.'}),capturedAt,origin};
  const old=await chrome.storage.local.get([K.link,K.model,K.player,K.status]);
  const prevLink=old[K.link]||{},link={app:G.allowedAsset(m.app,'app')?m.app:prevLink.app||'',lang:G.allowedAsset(m.lang,'lang')?m.lang:prevLink.lang||'',at:Date.now(),origin};
  // Avoid overwriting valid data from an active game tab with an empty startup/redirect tab.
  const saved=old[K.player];
- const write={[K.link]:link};if(player.ok||!saved?.ok||Date.now()-(saved.capturedAt||0)>3*60000)write[K.player]=player;
+ if(saved?.ok&&saved.capturedAt>capturedAt)return {ok:false,message:'Bỏ qua bản đọc cũ hơn tiến độ đã lưu.'};
+ const write={[K.link]:link};if(player.ok||!saved?.ok)write[K.player]=player;
  await chrome.storage.local.set(write);
- if(link.app&&(old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
+ if(link.app&&(old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
  return {ok:true};
+}
+function syncTimeout(task){
+ let timer;
+ return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tab game chưa phản hồi.')),8000);})]).finally(()=>clearTimeout(timer));
 }
 async function refreshPlayer(){
  const tabs=await chrome.tabs.query({url:G.ORIGINS.map(origin=>origin+'/*')});
+ let detail='';
  for(const tab of tabs.sort((a,b)=>Number(b.active)-Number(a.active)||(b.lastAccessed||0)-(a.lastAccessed||0))){
+  const startedAt=Date.now(),requestId=crypto.randomUUID();
+  const read=()=>syncTimeout(chrome.tabs.sendMessage(tab.id,{type:'megadesk-read-progress',requestId},{frameId:0}));
+  const fresh=result=>result?.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
   try{
-   const result=await chrome.tabs.sendMessage(tab.id,{type:'megadesk-read-progress'},{frameId:0});
-   if(result?.ok)return {ok:true};
-  }catch{ /* A game tab opened before the extension update may need a reload. */ }
+   let result;
+   try{result=await read();}catch{ /* Restore the reader below without reloading the game. */ }
+   if(!fresh(result)){
+    await syncTimeout(chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},world:'ISOLATED',files:['reference.js','game-model.js','game-sync.js']}));
+    result=await read();
+   }
+   if(fresh(result)&&result.ok)return {ok:true,capturedAt:result.capturedAt};
+   detail=fresh(result)?result.message||'Không đọc được save hiện tại.':'Không nhận được bản đọc mới từ game.';
+  }catch(e){detail=e.message;}
  }
- return {ok:false,message:tabs.length?'Tải lại tab PokeCatch để đồng bộ tiến độ.':'Mở PokeCatch để đồng bộ tiến độ.'};
+ return {ok:false,message:tabs.length?'Chưa lấy được tiến độ mới. Đang hiển thị bản lưu trước đó. '+detail:'Mở PokeCatch để đồng bộ tiến độ. Đang hiển thị bản lưu trước đó nếu có.'};
 }
+
 let checking=false;
 async function checkAlerts(){
  if(checking)return;checking=true;

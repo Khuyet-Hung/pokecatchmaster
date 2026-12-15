@@ -140,7 +140,7 @@ function render(){
  $('connection-tip').hidden=live||!loaded;
  if(live)$('connection-help').setAttribute('aria-expanded','false');
  for(const target of ['raid','loop','settings'])$('popup-'+target).setAttribute('aria-pressed',String(tab===target));
- $('dashboard').textContent={raid:'Mở lịch Raid',loop:'Mở Map Loop',settings:'Mở cài đặt đầy đủ'}[tab];
+ $('dashboard').textContent={raid:'Mở Mega Raid',loop:'Mở Mega Loop',settings:'Mở cài đặt đầy đủ'}[tab];
  if(!loaded)return;
  if(tab==='settings'){
   const layout=JSON.stringify([settings.theme,settings.alerts,settings.lead]);
@@ -183,7 +183,7 @@ $('refresh').onclick=async()=>{
  try{
   const result=await chrome.runtime.sendMessage({type:'megadesk-refresh'});
   await load();
-  notice(result?.progress?.message||(result?.error?'Chưa cập nhật được dữ liệu lịch Raid.':result?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!result?.error);
+  notice(result?.progress?.message||(result?.error?'Chưa cập nhật được dữ liệu lịch Raid.':result?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!result?.error||result?.progress?.ok===false);
  }catch{notice('Đồng bộ chưa thành công. Hãy thử lại.',true);}
  finally{button.disabled=false;}
 };

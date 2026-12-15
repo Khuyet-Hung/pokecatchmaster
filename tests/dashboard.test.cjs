@@ -17,10 +17,10 @@ class SimNode{
  get textContent(){return this._text+this.children.map(c=>c?.textContent||'').join(' ');}
 }
 const nodes=new Map();
-const doc={createElement:t=>new SimNode(t),createTextNode:s=>{const e=new SimNode();e.textContent=s;return e;},getElementById:id=>{if(!nodes.has(id))nodes.set(id,new SimNode('div'));return nodes.get(id);},documentElement:new SimNode('html'),querySelector:()=>null,querySelectorAll:()=>[],activeElement:null};
-const context={document:doc,Node:SimNode,window:{addEventListener(){},open(){}},location:{hash:''},console,Intl,Date,URL,Blob,setTimeout:()=>0,setInterval:()=>0,structuredClone};
+const doc={createElement:t=>new SimNode(t),createElementNS:(_,t)=>new SimNode(t),createTextNode:s=>{const e=new SimNode();e.textContent=s;return e;},getElementById:id=>{if(!nodes.has(id))nodes.set(id,new SimNode('div'));return nodes.get(id);},documentElement:new SimNode('html'),querySelector:()=>null,querySelectorAll:()=>[],activeElement:null};
+const context={document:doc,Node:SimNode,window:{addEventListener(){},open(){}},location:{hash:''},console,Intl,Date,URL,Blob,setTimeout:()=>0,setInterval:()=>0,queueMicrotask:()=>{},structuredClone};
 vm.createContext(context);
-for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','guide-reference.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),context,{filename:f});
+for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','guide-reference.js','pokedex-reference.js','community-team.js','community-ui.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),context,{filename:f});
 context.fixture={model,player};
 vm.runInContext("data[K.model]=fixture.model; data[K.player]=fixture.player; data[K.status]={build:fixture.model.build,state:'ready',diagnostics:fixture.model.diagnostics}; for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' not rendered');} ",context);
 vm.runInContext("data={};for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' missing empty state');}",context);
@@ -395,6 +395,37 @@ vm.runInContext(`
  }
 `,context);
 console.log('PASS — guide region and ownership filters, combined search and missing sync');
+context.catchFixture=require('./catch.test.cjs');
+vm.runInContext(`{
+ const original=data;
+ try{
+  data={[K.model]:catchFixture.fixture,[K.player]:catchFixture.player};
+  const artworkModel=structuredClone(catchFixture.fixture);
+  artworkModel.conditionIcons={rain:'🌧️',night:'🌙',autumn:'🍂'};
+  artworkModel.mapArt={version:G.MAP_ART_VERSION,scenes:{1:'assets/bg/scenes/field.webp'}};
+  for(const chapter of artworkModel.chapters){chapter.name='Map '+chapter.index;chapter.gym={sprite:'brock'};for(const route of chapter.routes)route.scene=1;}
+  data[K.model]=artworkModel;
+  const page=catchPage(),cards=walk(page).filter(n=>n.className==='farm-card catch-card');
+  if(cards.length!==3||!page.textContent.includes('So sánh các map đã mở'))throw Error('catch recommendations missing');
+  if(!page.textContent.includes('Rain')||!page.textContent.includes('Gặp tối đa'))throw Error('catch weather or rate missing');
+  if(page.textContent.includes('Chapter ')||page.textContent.includes('Thời tiết theo route')||page.textContent.includes('Xếp hạng theo'))throw Error('catch implementation hints remain');
+  if(!walk(page).some(node=>node.className==='game-condition-icon'&&node.textContent==='🌧️'))throw Error('source game icons missing');
+  if(walk(page).some(node=>node.tagName==='SVG')||page.textContent.includes('Trong nhà'))throw Error('custom icons or indoor condition remain');
+  if(cards.some(card=>!walk(card).some(node=>node.className==='map-backdrop')||!walk(card).some(node=>node.className==='map-gym')))throw Error('all top three maps need backgrounds and leaders');
+  const conditions=catchMapConditions(G.catchRecommendations(artworkModel,catchFixture.player).maps[0]);
+  if(walk(conditions).filter(node=>node.attrs['data-condition']==='rain').length!==1)throw Error('duplicate map weather');
+  catchFilter='pending';
+  const pending=catchPage();if(!pending.textContent.includes('Chờ điều kiện')||!pending.textContent.includes('Khi đủ điều kiện'))throw Error('pending targets missing');
+  catchFilter='all';if(!catchPage().textContent.includes('Đang đủ điều kiện'))throw Error('all filter hides current targets');
+  catchFilter='available';
+  cards[0].listeners.toggle({currentTarget:{isConnected:true,open:true}});
+  if(!walk(catchPage()).some(n=>n.className==='farm-card catch-card'&&'open' in n.attrs))throw Error('catch expansion lost on refresh');
+  data[K.status]={build:'new-build'};
+  if(!catchPage().textContent.includes('Cần đồng bộ'))throw Error('stale bundle used for catch ranking');
+  data={};if(!catchPage().textContent.includes('đồng bộ'))throw Error('catch missing sync not explained');
+ }finally{data=original;catchFilter='available';expandedFarmMaps.clear();}
+}`,context);
+console.log('PASS — catch top three cards, comparison, weather hints, expansion and stale/empty state');
 const popupNodes=new Map(),opened=[];
 const popupContext={
  MegaGame:{...require('../game-model.js'),makeRaidEvents:()=>[]},
