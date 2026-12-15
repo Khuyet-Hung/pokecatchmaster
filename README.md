@@ -2,16 +2,12 @@
 
 ## Cài đặt
 
-Mở [trang tải bản build mới nhất](https://github.com/Khuyet-Hung/pokecatchmaster/releases/latest), chọn tệp trong **Assets** theo trình duyệt. Không chọn **Source code (zip/tar.gz)**.
-
 | Môi trường | Gói cài đặt |
 | --- | --- |
-| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge mới nhất](https://github.com/Khuyet-Hung/pokecatchmaster/releases/latest/download/poke-catch-master-chrome.zip) |
-| Firefox trên PC | Cần **XPI đã ký**; xem tài sản tải xuống tại [Releases](https://github.com/Khuyet-Hung/pokecatchmaster/releases) |
-| Firefox trên Android | Dùng cùng tệp XPI Firefox đã ký ở trên |
+| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.1](https://github.com/Khuyet-Hung/pokecatchmaster/releases/latest/download/poke-catch-master-chrome.zip) |
+| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi) |
+| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi) |
 | iPhone / iPad | Chưa có bản cài hỗ trợ |
-
-**Lưu ý:** link bản build mới nhất chỉ hoạt động sau khi workflow phát hành thành công lần đầu. Gói Firefox tự động có hậu tố `unsigned.xpi` **chưa được Mozilla ký**, không cài trực tiếp được trên Firefox thông thường hoặc Android. Chỉ làm theo hướng dẫn Firefox bên dưới khi có tệp `signed.xpi` đã được tải lên Release. Xem [quy trình phát hành](docs/GITHUB_RELEASES.md).
 
 ### Chrome / Edge trên PC
 
@@ -28,7 +24,7 @@ Mở [trang tải bản build mới nhất](https://github.com/Khuyet-Hung/pokec
 
 ### Firefox trên PC
 
-1. Tải tệp **XPI Firefox đã ký**. Giữ nguyên tệp, **không giải nén**.
+1. Tải tệp **XPI Firefox v1.2.0 đã ký**. Giữ nguyên tệp, **không giải nén**.
 2. Nhập **about:addons** vào thanh địa chỉ Firefox.
 3. Bấm **bánh răng ⚙️ → Cài đặt tiện ích từ tập tin / Install Add-on From File**.
 4. Chọn tệp **.xpi** vừa tải → bấm **Thêm / Add** và xác nhận quyền.

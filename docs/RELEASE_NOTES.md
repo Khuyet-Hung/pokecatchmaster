@@ -1,0 +1,2 @@
+- Rút gọn nút tải gói cài cho từng trình duyệt.
+- Chỉ đính kèm ZIP Chrome/Edge v1.2.1 và XPI Firefox đã ký v1.2.0.

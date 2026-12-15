@@ -1,21 +1,21 @@
 # Build và tải gói trên GitHub
 
-Workflow `.github/workflows/downloads.yml` chạy khi push vào `main` (nhánh mặc định hiện tại), hoặc chạy thủ công bằng **Actions → Build and publish downloads → Run workflow** trên nhánh mặc định. Nếu đổi tên nhánh mặc định, sửa bộ lọc `branches` trong workflow.
+Workflow `.github/workflows/downloads.yml` chạy khi push vào `main`, hoặc chạy thủ công trên nhánh mặc định bằng **Actions → Build and publish downloads → Run workflow**. Nếu đổi nhánh mặc định, sửa bộ lọc `branches`.
 
-Workflow dùng Node 22, `npm ci`, cài engine Playwright Firefox, chạy `npm test`, `npm run build` và `npm run lint:firefox` (warnings-as-errors). Chỉ khi tất cả đạt mới tạo GitHub Release cho đúng commit. Không cần commit `dist/` hay `releases/`.
+Workflow dùng Node 22, `npm ci`, cài Playwright Firefox/Chromium, chạy `npm test`, `npm run build` và `npm run lint:firefox` với warnings-as-errors. Chỉ khi tất cả đạt mới tạo Release cho commit đó. Không commit `dist/` hay `releases/`. Job cần quyền `contents: write` từ `GITHUB_TOKEN` tích hợp.
 
-Mỗi lần chạy tạo tag riêng `build-<run number>-<attempt>` để giữ dấu vết commit, kèm ZIP Chrome, XPI Firefox **chưa ký**, hướng dẫn và SHA256SUMS. Tên asset cố định cho phép README dùng `/releases/latest/download/poke-catch-master-chrome.zip`. Bản build mới được đặt là latest; nếu kiểm tra thất bại, bản tải trước đó vẫn còn. Đây là bản build tự động từ source, không phải chứng nhận phát hành hay chữ ký Mozilla.
+Mỗi lần chạy tạo tag `build-<run number>-<attempt>`, đặt làm latest và đính kèm đúng hai gói cài: ZIP Chrome/Edge từ source hiện tại, XPI Firefox v1.2.0 đã ký từ release `build-1-1`. Workflow kiểm tra SHA256 của XPI trước khi đăng; không đưa checksum hay hướng dẫn TXT vào Assets. Hai mục Source code (zip/tar.gz) do GitHub tự thêm, không thể xóa qua API quản lý asset.
 
-GitHub Actions phải được bật; job phát hành cần quyền `contents: write` từ `GITHUB_TOKEN` tích hợp. Chính sách tổ chức/repository có thể chặn quyền này. Không cần thêm PAT hay khóa Mozilla cho luồng build chưa ký.
+README dùng link trực tiếp: ZIP qua `/releases/latest/download/poke-catch-master-chrome.zip`, Firefox qua link cố định đến XPI đã ký. Khi tăng phiên bản Chrome, cập nhật nhãn phiên bản trong README. Nội dung release lấy từ `docs/RELEASE_NOTES.md`; cập nhật danh sách thay đổi trước khi push.
 
-## Firefox đã ký
+## Cập nhật Firefox
 
-Build không tạo chữ ký Mozilla. Gửi gói Firefox để Mozilla ký theo quy trình hiện có trong [FIREFOX_ANDROID.md](FIREFOX_ANDROID.md). Khi có XPI đã ký, tải nó lên **Assets** của một Release và đặt tên rõ phiên bản, ví dụ `poke-catch-master-1.2.1-firefox-signed.xpi`. Sau đó thay dòng Firefox trong bảng cài đặt README bằng link `/releases/download/<tag>/<tên-tệp-signed.xpi>` cụ thể; không dùng `latest` cho XPI đã ký vì bản build tự động tiếp theo có thể chưa được ký.
+Build tạo XPI **chưa ký**, không tự ký qua Mozilla. Hiện gói cài Firefox vẫn là **v1.2.0 đã ký**, tách biệt với phiên bản source/Chrome v1.2.1. Tệp đã ký được đăng nguyên trạng, không sửa manifest bên trong.
 
-Tệp `releases/firefox/*-signed.xpi` chỉ tồn tại local chưa phải asset trên GitHub. Không tải file có hậu tố `unsigned` rồi đổi tên thành `signed`. Nếu repository bật immutable releases, đính kèm XPI vào một release mới theo quy trình draft rồi publish.
+Khi có XPI đã ký mới theo [FIREFOX_ANDROID.md](FIREFOX_ANDROID.md), tải lên một Release, rồi cập nhật URL, tên tệp và SHA256 trong workflow; cập nhật hai link Firefox trong README và phiên bản trong hướng dẫn cài. Không xóa asset đã ký ở `build-1-1` trong khi workflow và README còn tham chiếu tới nó.
 
-## Xác minh lần triển khai đầu
+## Xác minh
 
-Sau khi push cấu hình, xem Actions chạy thành công rồi mở Releases: kiểm tra commit, tên asset, tải ZIP và xác nhận `manifest.json` nằm ở gốc sau giải nén. Link tải trực tiếp chỉ hoạt động sau lần phát hành thành công đầu tiên. Người dùng repository public tải asset mà không phải mở Actions hay đăng nhập để lấy artifact.
+Sau khi push, kiểm tra Actions thành công; tải thử hai link trong README. ZIP phải có `manifest.json` ở gốc. Firefox phải giữ nguyên chữ ký và manifest của phiên bản đã ký. Không gọi gói unsigned là signed.
 
-Tham khảo: [GitHub: liên kết tải Release](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases).
+Tham khảo: [GitHub: liên kết tải Release](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases), [giới hạn ẩn Source code](https://github.com/orgs/community/discussions/6003).

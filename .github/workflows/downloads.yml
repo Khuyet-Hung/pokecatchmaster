@@ -37,15 +37,10 @@ jobs:
           version=$(node -p "require('./manifest.json').version")
           mkdir -p downloads
           cp "releases/chrome/poke-catch-master-${version}-chrome.zip" downloads/poke-catch-master-chrome.zip
-          cp "releases/firefox/poke-catch-master-${version}-firefox-unsigned.xpi" downloads/poke-catch-master-firefox-unsigned.xpi
-          cat > downloads/CAI_DAT.txt <<EOF
-          Poke catch master ${version}
-          Commit: ${GITHUB_SHA}
-          Chrome/Edge PC: giai nen poke-catch-master-chrome.zip, bat Developer mode va Load unpacked.
-          Firefox: firefox-unsigned.xpi CHUA DUOC MOZILLA KY; khong cai truc tiep tren Firefox thong thuong/Android.
-          Can XPI da ky de cai lau dai. Xem README tren GitHub.
-          EOF
-          (cd downloads && sha256sum *.zip *.xpi > SHA256SUMS.txt)
+          curl --fail --location --retry 3 \
+            https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/build-1-1/poke-catch-master-1.2.0-firefox-signed.xpi \
+            --output downloads/poke-catch-master-1.2.0-firefox-signed.xpi
+          echo "c67ec21bf2750c8d371a4058e45b37219356e7de5b16b186a498fc8c1448d098  downloads/poke-catch-master-1.2.0-firefox-signed.xpi" | sha256sum --check
       - name: Publish release with installation files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,13 +49,4 @@ jobs:
         run: |
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           version=$(node -p "require('./manifest.json').version")
-          cat > release-notes.md <<EOF
-          Goi build tu dong ${version}, commit ${GITHUB_SHA}.
-
-          - **Chrome / Edge PC:** tai **poke-catch-master-chrome.zip**, giai nen va Load unpacked.
-          - **Firefox PC / Android:** XPI dinh kem **chua duoc Mozilla ky**, khong phai goi cai cho Firefox thong thuong. Can XPI da ky rieng.
-          - Huong dan: https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/README.md
-
-          Chon tep trong **Assets** ben duoi. **Source code (zip/tar.gz)** la ma nguon, khong phai goi cai dat.
-          EOF
-          gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "Poke catch master ${version} · build ${GITHUB_RUN_NUMBER}" --notes-file release-notes.md --latest
+          gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "Poke catch master ${version}" --notes-file docs/RELEASE_NOTES.md --latest
