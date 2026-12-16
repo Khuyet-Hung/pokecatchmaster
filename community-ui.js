@@ -1,6 +1,7 @@
 /* Dashboard community view. Shared DOM helpers are defined in dashboard.js. */
 const MegaCommunityUI=(()=>{
  const state={started:false,configured:false,loading:false,error:'',catalog:[],stage:null,items:[],recommendations:null,total:0,page:0,sort:'recommended',query:'',busy:false,sequence:0};
+ const versionRequests=new Map();
  const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
  async function call(action,values={}){
   const extensionAPI=globalThis.browser||globalThis.chrome;
@@ -51,11 +52,12 @@ const MegaCommunityUI=(()=>{
   if(state.sort==='recommended'&&state.recommendations)
    state.items=MegaCommunityTeams.recommend(state.recommendations).slice(state.page*20,(state.page+1)*20);
  }
- async function mutate(action,values,button){
-  if(state.busy)return;state.busy=true;if(button)button.disabled=true;
-  try{await call(action,values);await loadPosts();notice(action==='report'?'Đã gửi báo cáo để quản trị viên xem xét.':'Đã lưu thay đổi.');}
+ async function removePost(id){
+  if(state.busy)return;state.busy=true;
+  $('community-dialog').close();
+  try{await call('remove',{id});await loadPosts();notice('Đã lưu thay đổi.');}
   catch(error){notice(error.message,true);}
-  finally{state.busy=false;if(button)button.disabled=false;}
+  finally{state.busy=false;}
  }
  function choose(stage){state.stage=stage;state.page=0;state.items=[];state.recommendations=null;void loadPosts();}
  const encounterLabel=stage=>({capture:'Thu phục',roaming:'Legendary lang thang',world_boss:'World Boss',mega_legendary:'Mega Legendary'}[stage.encounter_type]||'Legendary');
@@ -79,11 +81,30 @@ const MegaCommunityUI=(()=>{
   return n('span',{class:'community-rating'+(!post.rating_count?' is-unrated':''),'aria-label':post.rating_count?Number(post.rating_average).toFixed(1)+' trên 5 sao, '+post.rating_count+' đánh giá':'Chưa có đánh giá'},starIcon(),
    post.rating_count?n('strong',{},Number(post.rating_average).toFixed(1).replace('.',',')):null,n('span',{},post.rating_count?post.rating_count+' đánh giá':'Chưa có đánh giá'));
  }
+ function gameVersion(value){
+  const version=G.formatGameVersion(value);
+  if(version||!G.isGameBuild(value))return Promise.resolve(version);
+  if(!versionRequests.has(value)){
+   const request=G.loadGameBuildVersion(value,storage,storedModel()).catch(()=> '').then(result=>{
+    if(!result)setTimeout(()=>versionRequests.delete(value),60_000);
+    return result;
+   });
+   versionRequests.set(value,request);
+  }
+  return versionRequests.get(value);
+ }
+ function versionBadge(value){
+  const version=G.formatGameVersion(value);
+  const pending=!version&&G.isGameBuild(value),unknown='Chưa xác định phiên bản';
+  const badge=n('small',{class:'community-version',title:'Phiên bản game · chỉ đọc'},version?'Phiên bản: '+version:pending?'Đang tra phiên bản…':unknown);
+  if(pending)void gameVersion(value).then(result=>{badge.textContent=result?'Phiên bản: '+result:unknown;});
+  return badge;
+ }
  function postCard(post){
   const open=()=>openPost(post);
   return n('article',{class:'community-post',role:'button',tabindex:'0','aria-label':post.title,'aria-haspopup':'dialog',onclick:open,onkeydown:event=>{
    if(event.target===event.currentTarget&&['Enter',' '].includes(event.key)){event.preventDefault();open();}
-  }},div('community-post-head',n('h3',{},post.title),MegaCommunityTeams.versionBadge(post.game_version)),
+  }},div('community-post-head',n('h3',{},post.title),versionBadge(post.game_version)),
    MegaCommunityTeams.strip(post.team,{compact:true,passive:true}),
    div('community-post-footer',ratingBadge(post),post.is_owner?chip('Bài của bạn'):null,muted(postDate(post.created_at))),
    post.my_rating?n('span',{class:'community-my-rating'},starIcon(),n('span',{},'Bạn đã đánh giá '+post.my_rating+'/5')):null);
@@ -126,7 +147,7 @@ const MegaCommunityUI=(()=>{
  function dialogFrame(title,version,flag){
   const dialog=$('community-dialog');
   MegaCommunityTeams.hideTooltip();dialog.onclose=MegaCommunityTeams.hideTooltip;
-  const badge=MegaCommunityTeams.versionBadge(version);
+  const badge=versionBadge(version);
   dialog.replaceChildren(div('guide-dialog-header',n('h2',{id:'community-title'},title),flag?div('community-dialog-meta',badge,flag):badge,btn('Đóng',()=>dialog.close(),'secondary compact')));
   return dialog;
  }
@@ -135,11 +156,29 @@ const MegaCommunityUI=(()=>{
   const flag=n('button',{type:'button',class:'community-flag',title:label,'aria-label':label},uiIcon('M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0'));
   flag.disabled=post.reported;
   const dialog=dialogFrame(post.title,post.game_version,flag);
-  const run=async(action,values,button)=>{if(state.busy)return;dialog.close();await mutate(action,values,button);};
   if(!post.reported){
    const reason=select([['spam','Spam / quảng cáo'],['incorrect','Thông tin sai'],['offensive','Nội dung không phù hợp'],['other','Lý do khác']],'spam',()=>{});
    reason.setAttribute('aria-label','Lý do báo cáo');
-   const panel=div('community-report',field('Lý do báo cáo',reason),btn('Gửi báo cáo',()=>{void run('report',{id:post.id,reason:reason.value});}));
+   const error=n('p',{role:'alert',class:'community-form-error'});
+   const submit=btn('Gửi báo cáo',async()=>{
+    if(state.busy)return;
+    state.busy=true;submit.disabled=true;reason.disabled=true;flag.disabled=true;
+    submit.textContent='Đang gửi…';error.textContent='';
+    try{
+     await call('report',{id:post.id,reason:reason.value});
+     post.reported=true;
+     if(dialog.open&&dialog.contains(panel))dialog.close();
+     await loadPosts();
+     notice('Đã gửi báo cáo để quản trị viên xem xét.');
+    }catch(failure){
+     if(dialog.open&&dialog.contains(panel))error.textContent=failure.message;
+     else notice(failure.message,true);
+    }finally{
+     state.busy=false;submit.disabled=false;reason.disabled=false;flag.disabled=post.reported;
+     submit.textContent='Gửi báo cáo';
+    }
+   },'secondary');
+   const panel=div('community-report',field('Lý do báo cáo',reason),submit,error);
    panel.id='community-report';panel.hidden=true;dialog.append(panel);
    flag.setAttribute('aria-controls',panel.id);flag.setAttribute('aria-expanded','false');
    flag.onclick=()=>{
@@ -182,7 +221,7 @@ const MegaCommunityUI=(()=>{
     const confirm=div('community-confirm',
      div('community-confirm-message',uiIcon('M12 3 2 21h20L12 3ZM12 9v5M12 17h.01'),
       div('community-confirm-copy',n('h4',{id:'community-delete-title'},'Xóa đội hình này?'),n('p',{},'Đội hình và các đánh giá sẽ bị xóa vĩnh viễn.'))),
-     div('community-confirm-actions',cancel,btn('Xác nhận xóa',()=>{void run('remove',{id:post.id});},'community-confirm-delete')));
+     div('community-confirm-actions',cancel,btn('Xác nhận xóa',()=>{void removePost(post.id);},'community-confirm-delete')));
     confirm.setAttribute('role','group');confirm.setAttribute('aria-labelledby','community-delete-title');
     ownerActions.replaceChildren(confirm);cancel.focus();
    });
@@ -220,8 +259,8 @@ const MegaCommunityUI=(()=>{
   if(!dialog.open)dialog.showModal();
  }
  function editPost(){
-  const version=G.formatGameVersion(storedModel()?.gameVersion||storedModel()?.build);
-  MegaCommunityTeams.create(dialogFrame('Chia sẻ đội hình',version),{stage:state.stage,save:args=>call('save',{args}),onSaved:async()=>{await loadPosts();notice('Đã chia sẻ đội hình.');}});
+  const model=storedModel(),value=model?.gameVersion||model?.build;
+  MegaCommunityTeams.create(dialogFrame('Chia sẻ đội hình',value),{stage:state.stage,version:gameVersion(value),save:args=>call('save',{args}),onSaved:async()=>{await loadPosts();notice('Đã chia sẻ đội hình.');}});
  }
  return {page};
 })();

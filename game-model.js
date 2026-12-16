@@ -24,10 +24,8 @@ function allowedAsset(url,kind='app'){
  }catch{return false;}
 }
 function assetBuild(url){return allowedAsset(url,'app')?new URL(url).pathname.match(/app\.([a-z0-9]+)\.js/i)[1]:'';}
-// Historical community posts stored the asset hash instead of the game version.
-// Verified against the first CHANGELOG entry in the public f62bce8f30 bundle.
+function isGameBuild(value){return typeof value==='string'&&/^[a-z0-9]{6,32}$/i.test(value);}
 function formatGameVersion(value){
- if(value==='f62bce8f30')return 'v0.6.247';
  return typeof value==='string'&&/^v?\d+\.\d+\.\d+$/.test(value)?'v'+value.replace(/^v/,''):'';
 }
 function parseGameVersion(source){
@@ -35,6 +33,34 @@ function parseGameVersion(source){
  const header=/\bCHANGELOG\s*=\s*\[\s*\{([^{}]{0,512}?)\btitle\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/.exec(source);
  const title=header?decodeString(header[2]):'';
  return formatGameVersion(/v(\d+(?:\.\d+)+)/.exec(title||'')?.[1]);
+}
+async function publicText(url,kind,max=MAX_SOURCE){
+ if(!allowedAsset(url,kind))throw Error('URL tài nguyên ngoài phạm vi cho phép.');
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000);
+ try{
+  const r=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-cache',signal:ctl.signal});
+  if(!r.ok||!allowedAsset(r.url,kind))throw Error('Không đọc được '+kind+' (HTTP '+r.status+').');
+  const len=Number(r.headers.get('content-length'));if(len>max)throw Error('Tài nguyên lớn quá giới hạn.');
+  if(!r.body){const t=await r.text();if(t.length>max)throw Error('Tài nguyên lớn quá giới hạn.');return t;}
+  const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,text='';
+  while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>max){await reader.cancel();throw Error('Tài nguyên lớn quá giới hạn.');}text+=decoder.decode(x.value,{stream:true});}
+  return text+decoder.decode();
+ }finally{clearTimeout(timer);}
+}
+async function loadGameBuildVersion(build,storage,model){
+ if(!isGameBuild(build))return '';
+ const key='megadesk_game_version:'+build;
+ const data=await storage?.get([key]).catch(()=>({}));
+ let version=formatGameVersion(data?.[key]?.version);
+ if(version)return version;
+ if(model?.build===build)version=formatGameVersion(model.gameVersion);
+ for(const origin of ORIGINS){
+  if(version)break;
+  const source=await publicText(origin+'/bundle/app.'+build+'.js','app').catch(()=> '');
+  version=parseGameVersion(source);
+ }
+ if(version)await storage?.set({[key]:{version}}).catch(()=>{});
+ return version;
 }
 function findBootAssets(boot,origin='https://pokecatch-online.app'){
  if(typeof boot!=='string'||boot.length>2_000_000||!ORIGINS.includes(origin))return {};
@@ -406,7 +432,7 @@ function farmRecommendations(model,player,now=Date.now(),records=R.loop){
    const condition=checkCondition(model,loc,now,player);
    if(!condition.known||!condition.available)continue;
    const key=[loc.chapter,slug(loc.region),slug(loc.place)].join(':');
-   if(!maps.has(key))maps.set(key,{loc,targets:new Map(),spotExamined:false,until:null,weatherLimited:false});
+   if(!maps.has(key))maps.set(key,{loc,targets:new Map(),missingCount:0,spotExamined:false,until:null,weatherLimited:false});
    const map=maps.get(key);
    if(record.kind==='spot'){
     // The game tests the first eligible Team Spot at a location before its cooldown.
@@ -420,10 +446,11 @@ function farmRecommendations(model,player,now=Date.now(),records=R.loop){
    const cond=loc.condition||'any';
    if(cond!=='any'&&cond!=='day'&&cond!=='night')map.weatherLimited=true;
    map.targets.set(record.key,{record,missing});
+   map.missingCount+=missing.length;
   }
  }
- return [...maps.values()].filter(map=>map.targets.size).sort((a,b)=>
-  b.targets.size-a.targets.size||
+ return [...maps.values()].filter(map=>map.missingCount).sort((a,b)=>
+  b.missingCount-a.missingCount||
   (b.until??Infinity)-(a.until??Infinity)||
   a.loc.chapter-b.loc.chapter||a.loc.place.localeCompare(b.loc.place)
  ).slice(0,3);
@@ -696,6 +723,6 @@ function farmEmptyMessage(player){
  if(!states.includes(false))return 'Bạn đã có đủ đá Normal và Shiny trong Map Loop.';
  return 'Hiện chưa có điểm farm đủ điều kiện cho các đá còn thiếu.';
 }
-const api={R,HOUR,DAY,ORIGINS,REGIONS,WEATHER,MAP_ART_VERSION,ENCOUNTER_VERSION,gameSeason,catchRecommendations,allowedAsset,assetBuild,formatGameVersion,parseGameVersion,findBootAssets,literal,parsePublicBundle,mapArtFor,clockHash,isRaidOpen,raids,makeRaidEvents,forecastWeather,matchRoute,checkCondition,nextConditionTime,activeConditionEnd,kalosFarmUnlocked,farmRecommendations,farmEmptyMessage,legendWeeks,phase,parsePlayer,nameOf,pokemonRegion,stoneEvidence,stoneOwnership};
+const api={R,HOUR,DAY,ORIGINS,REGIONS,WEATHER,MAP_ART_VERSION,ENCOUNTER_VERSION,gameSeason,catchRecommendations,allowedAsset,assetBuild,isGameBuild,formatGameVersion,parseGameVersion,publicText,loadGameBuildVersion,findBootAssets,literal,parsePublicBundle,mapArtFor,clockHash,isRaidOpen,raids,makeRaidEvents,forecastWeather,matchRoute,checkCondition,nextConditionTime,activeConditionEnd,kalosFarmUnlocked,farmRecommendations,farmEmptyMessage,legendWeeks,phase,parsePlayer,nameOf,pokemonRegion,stoneEvidence,stoneOwnership};
 root.MegaGame=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

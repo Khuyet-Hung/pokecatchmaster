@@ -5,8 +5,8 @@ const source=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const playerKey='megadesk_game_player';
 const save=shiny=>JSON.stringify({adv:{unlocked:101},mons:[],team:[],dex:{},mega:{g:{beedrillite:[1,0]},s:shiny?{beedrillite:[1,0]}:{}}});
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
-function fixture(target='chrome'){
- const values={},listeners=[],tabListeners=new Set(),intervals=new Set(),events=new Map();
+function fixture(target='chrome',values={}){
+ const listeners=[],tabListeners=new Set(),intervals=new Set(),events=new Map();
  let raw=save(false),injections=0,readError=false,denied=false,legacy=false,request=0,hold;
  const hook=()=>({addListener(){}});
  const runtime={id:'own-extension',onMessage:{addListener:fn=>listeners.push(fn)},onInstalled:hook(),onStartup:hook(),getURL:file=>'chrome-extension://own-extension/'+file};
@@ -45,9 +45,41 @@ function fixture(target='chrome'){
  const refresh=()=>vm.runInContext('refreshPlayer()',worker);
  const observe=(capturedAt,shiny)=>{worker.payload={capturedAt,player:{ok:true,stones:{beedrillite:{normal:true,shiny}}}};return vm.runInContext("observe(payload,{url:'https://pokecatch-online.app/',frameId:0})",worker);};
  return {values,tabListeners,intervals,events,install,refresh,observe,
+ gameVersion:build=>vm.runInContext('(build,model)=>G.loadGameBuildVersion(build,extensionAPI.storage.local,model)',worker)(build,values.megadesk_game_model),
+ setFetch:fetch=>{worker.fetch=fetch;},
  refreshModel:()=>vm.runInContext('refreshModel(false)',worker),
  setBundle:bundle=>{worker.fetch=async url=>({ok:true,url,headers:{get:()=>null},text:async()=>url.endsWith('/boot.js')?'app.abcdef1234.js':bundle});},setRaw:value=>{raw=value;},shiny:()=>{raw=save(true);},failRead:()=>{readError=true;},deny:()=>{denied=true;},legacy:()=>{legacy=true;},hold:promise=>{hold=promise;},injections:()=>injections};
 }
+test('historical build lookup recovers from an old failure entry and reuses its persistent cache',async()=>{
+ const f=fixture('firefox'),requests=[];
+ const bundle='CHANGELOG=[{title:"🐛 v0.6.25 · Correctifs",md:"after v0.6.249"}]';
+ f.values.megadesk_game_model={build:'currentbuild',gameVersion:'v0.6.99'};
+ f.values['megadesk_game_version:ef06dd7a47']={retryAfter:Date.now()+3600000};
+ f.setFetch(async(url,options)=>{
+  requests.push(url);
+  assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+  return {ok:true,url,headers:{get:()=>null},text:async()=>bundle};
+ });
+ assert.equal(await f.gameVersion('ef06dd7a47'),'v0.6.25');
+ assert.equal(await f.gameVersion('ef06dd7a47'),'v0.6.25');
+ assert.deepEqual(requests,['https://pokecatch-online.app/bundle/app.ef06dd7a47.js']);
+ const restarted=fixture('firefox',f.values);
+ restarted.setFetch(async()=>{throw Error('A cached build should not need the network');});
+ assert.equal(await restarted.gameVersion('ef06dd7a47'),'v0.6.25');
+ assert.equal(await restarted.gameVersion('currentbuild'),'v0.6.99');
+});
+test('unavailable historical builds stay unknown without persisting the failure',async()=>{
+ const f=fixture('firefox'),requests=[];
+ f.setFetch(async url=>{requests.push(url);return {ok:false,status:404,url};});
+ assert.equal(await f.gameVersion('../abcdef'),'');
+ assert.deepEqual(requests,[]);
+ assert.equal(await f.gameVersion('deadbeef01'),'');
+ assert.equal(f.values['megadesk_game_version:deadbeef01'],undefined);
+ assert.deepEqual(requests,[
+  'https://pokecatch-online.app/bundle/app.deadbeef01.js',
+  'https://pokecatch-online.netlify.app/bundle/app.deadbeef01.js'
+ ]);
+});
 test('missing content script is repaired and Shiny stone is synced without any Pokemon or tab reload',async()=>{
  const f=fixture();f.shiny();const result=await f.refresh();
  assert.equal(result.ok,true);assert.equal(f.injections(),1);

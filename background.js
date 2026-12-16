@@ -21,19 +21,6 @@ async function ensureAlarms(){
   if(!await extensionAPI.alarms.get(name))await extensionAPI.alarms.create(name,{periodInMinutes:period});
  }
 }
-async function publicText(url,kind,max=14_000_000){
- if(!G.allowedAsset(url,kind))throw Error('URL tài nguyên ngoài phạm vi cho phép.');
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000);
- try{
-  const r=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-cache',signal:ctl.signal});
-  if(!r.ok||!G.allowedAsset(r.url,kind))throw Error('Không đọc được '+kind+' (HTTP '+r.status+').');
-  const len=Number(r.headers.get('content-length'));if(len>max)throw Error('Tài nguyên lớn quá giới hạn.');
-  if(!r.body){const t=await r.text();if(t.length>max)throw Error('Tài nguyên lớn quá giới hạn.');return t;}
-  const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,text='';
-  while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>max){await reader.cancel();throw Error('Tài nguyên lớn quá giới hạn.');}text+=decoder.decode(x.value,{stream:true});}
-  return text+decoder.decode();
- }finally{clearTimeout(timer);}
-}
 let refreshing;
 async function refreshModel(force=false){
  if(refreshing)return refreshing;
@@ -44,7 +31,7 @@ async function refreshModel(force=false){
   let bootInfo={},bootErr='';
   // Latest boot only when not just seeing a tab, on forced refresh, or 30 minutes have elapsed.
   if(force||!app||now-(last.checkedAt||0)>29*60000){
-   try{const boot=await publicText('https://pokecatch-online.app/boot.js','boot',2000000);bootInfo=G.findBootAssets(boot);}
+   try{const boot=await G.publicText('https://pokecatch-online.app/boot.js','boot',2000000);bootInfo=G.findBootAssets(boot);}
    catch(e){bootErr=e.message;}
    if(!app||now-(link.at||0)>2*60000){app=bootInfo.app||app;lang=bootInfo.lang||lang;}
   }
@@ -54,8 +41,8 @@ async function refreshModel(force=false){
    const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await extensionAPI.storage.local.set({[K.status]:st});return st;
   }
   try{
-   const srcPromise=publicText(app,'app');
-   const langPromise=lang?publicText(lang,'lang').catch(()=> ''):Promise.resolve('');
+  const srcPromise=G.publicText(app,'app');
+  const langPromise=lang?G.publicText(lang,'lang').catch(()=> ''):Promise.resolve('');
    const [src,language]=await Promise.all([srcPromise,langPromise]);
    const model=G.parsePublicBundle(src,language,app);
    if(!model.recognized)throw Error('Đã tải bundle nhưng không nhận diện được schema dữ liệu công khai.');

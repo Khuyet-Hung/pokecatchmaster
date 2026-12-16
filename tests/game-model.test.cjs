@@ -30,7 +30,9 @@ assert.equal(G.parseGameVersion("x.CHANGELOG = [{title: 'v0.6.250', md: 'v9.9.9'
 assert.equal(G.parseGameVersion('const unrelated="v9.9.9"; CHANGELOG=[{title:"No version",md:"v1.2.3"}]'),'');
 assert.equal(G.parseGameVersion('CHANGELOG=[{title:dangerousCall()},{title:"v1.2.3"}]'),'');
 assert.equal(G.parseGameVersion('const version="v0.6.249"'),'');
-assert.equal(G.formatGameVersion('f62bce8f30'),'v0.6.247');
+assert.equal(G.formatGameVersion('ef06dd7a47'),'');
+assert.equal(G.isGameBuild('ef06dd7a47'),true);
+assert.equal(G.isGameBuild('../bundle/app.ef06dd7a47.js'),false);
 assert.equal(G.formatGameVersion('unknownhash'),'');
 assert.equal(G.formatGameVersion('0.6.249'),'v0.6.249');
 assert.equal(model.diagnostics.raidConfig,true);assert.equal(model.raidConfig.window,.075);assert.equal(model.diagnostics.hashMarker,true);assert.equal(model.diagnostics.raidDefinitions,1);

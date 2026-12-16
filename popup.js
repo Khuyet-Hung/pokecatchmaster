@@ -91,7 +91,7 @@ function farmPreview(model,player,prefs,now,when){
  const maps=G.farmRecommendations(model,player,now);
  return maps.length?maps.slice(0,2).map(map=>{
   const art=prefs.settings?.graphics!==false?mapImages(model,map.loc):{};
-  return row(map.targets.size+' loại đá còn thiếu',megaMapTitle(map.loc,model),
+  return row(map.missingCount+' đá còn thiếu',megaMapTitle(map.loc,model),
    map.until!=null?'Treo đến '+when(map.until):map.weatherLimited?'Chưa thấy đổi thời tiết trong 7 ngày':'Mọi giờ',
    {background:art.background,avatar:art.leader});
  }):[node('p',G.farmEmptyMessage(player),'popup-empty')];

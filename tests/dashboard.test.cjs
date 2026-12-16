@@ -191,11 +191,11 @@ vm.runInContext(`
   const recommendations=farmHighlights(now);
   const cards=walk(recommendations).filter(e=>e.className==='farm-card');
   const forest=cards.find(card=>card.textContent.includes('Viridian Forest'));
-  if(cards.length!==3||!forest||!forest.textContent.includes('2 loại đá còn thiếu')||
+  if(cards.length!==3||!forest||!forest.textContent.includes('3 đá còn thiếu')||
      !forest.textContent.includes('Treo đến ')||!forest.textContent.includes('Thiếu Shiny'))throw Error('farm shortlist missing visible route, count, colour or end time');
   const [summary,detail]=forest.children;
   if(forest.tagName!=='DETAILS'||'open' in forest.attrs||summary.tagName!=='SUMMARY'||summary.textContent.includes('Viridian Forest'))throw Error('recommendation should start collapsed with the route only in details');
-  if(!detail.textContent.includes('1%')||!detail.textContent.includes('Đang đủ điều kiện farm 2')||
+  if(!detail.textContent.includes('1%')||!detail.textContent.includes('Đang đủ điều kiện farm 3')||
      !walk(detail).some(e=>e.tagName==='IMG'&&e.attrs.src.includes('/assets/pokemon/')))throw Error('expanded recommendation missing a rate, reason or Pokemon sprite');
   forest.listeners.toggle({currentTarget:{isConnected:true,open:true}});
   const reopened=walk(farmHighlights(now)).find(e=>e.className==='farm-card'&&e.textContent.includes('Viridian Forest')&&'open' in e.attrs);

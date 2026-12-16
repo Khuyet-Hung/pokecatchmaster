@@ -2,7 +2,7 @@
 
 ## Phone dashboard navigation and layout
 
-Mode: Operate. Preserve the teal palette, existing content and desktop sidebar. Mega Raid, Mega Loop and Mega Legendary share a collapsed Mega disclosure on all screen sizes; Mega Stones remains a separate destination. The active Mega page highlights the group. On desktop, expanding Mega reveals three indented links in the sidebar; selection collapses the group and returns focus to its trigger.
+Mega Raid, Mega Loop and Mega Legendary share a Mega group that starts collapsed. Mega Stones has its own navigation item. The active Mega page highlights the group. Once expanded, Mega stays open while switching pages and when reopening the phone drawer. Use the Mega button to collapse the group.
 
 At widths up to 940px, including phone landscape, a 44px menu button in the topbar opens a left drawer up to 300px wide. The drawer slides over the page with a dim backdrop and its own vertical scrolling. Selecting a page, pressing Escape, tapping the backdrop or the close button dismisses it and returns focus to the menu button. Background content is inert, page scrolling is locked, and keyboard focus stays inside while open; the closed drawer is inert and hidden from assistive technology. Crossing the desktop breakpoint clears drawer state and restores interaction. Reduced motion disables the slide transition.
 

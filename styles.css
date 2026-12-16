@@ -79,6 +79,7 @@
 .community-flag:hover,.community-flag[aria-expanded=true]{color:var(--warn)}
 .community-flag:disabled svg{fill:currentColor}
 .community-report{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.community-report [role=alert]{flex-basis:100%;margin:0}
 .community-report .field{flex:1 1 200px;min-width:0;margin:0}
 .community-confirm{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;padding:4px 0}
 .community-confirm-message{display:flex;align-items:flex-start;gap:10px;min-width:0}
@@ -150,8 +151,13 @@ body:has(.guide-dialog[open]){overflow:hidden}
 .guide-controls button{min-height:36px;padding:8px 12px;border-radius:7px;font-size:12px}
 .guide-controls button:disabled{visibility:hidden}
 @media(max-width:360px){.guide-dialog{padding:14px}.guide-step-card{padding:18px 12px 12px}.guide-pokemon-row{gap:10px}.guide-place{padding:6px;font-size:10px}.guide-step-content h3{font-size:17px}}
-html:has(>body.popup){width:380px;max-width:100vw}
-.popup{width:380px;max-width:100vw;padding:12px 14px;background:var(--surface);font-size:13px}
+/* Desktop browser popups size their viewport from the content. */
+html:has(>body.popup){width:420px}
+.popup{width:100%;padding:12px 14px;background:var(--surface);font-size:13px}
+@media(pointer:coarse){
+ html:has(>body.popup){width:100%;max-width:420px}
+ .popup-tabs button,.popup .popup-primary,.popup .popup-actions .link-btn{min-height:44px}
+}
 .popup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .popup-head strong{flex:none;white-space:nowrap;font-size:16px;line-height:1.2;letter-spacing:-.025em}
 .popup-connection-wrap{margin-left:auto;position:relative}
@@ -180,7 +186,7 @@ html:has(>body.popup){width:380px;max-width:100vw}
 .popup-setting{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px;color:var(--text);font-weight:600}
 .popup-setting>select{max-width:140px;padding:3px 7px;font-size:11px}
 .popup-primary{width:100%;min-height:34px;padding:6px 10px}
-.popup-actions{display:flex;justify-content:space-between;gap:8px;padding-top:5px}
+.popup-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding-top:5px}
 .popup-actions .link-btn{color:var(--accent-ink);font-size:12px;min-height:28px}
 .popup-notice{margin-top:6px;color:var(--muted);font-size:11px}
 .popup-notice.is-error{color:var(--danger)}
@@ -206,7 +212,8 @@ html:has(>body.popup){width:380px;max-width:100vw}
 .sidebar svg,#theme svg,#navigation-toggle svg,#refresh svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #refresh svg{display:none}
 .nav-divider{border-top:1px solid var(--border);margin:8px 4px}
-.sidebar-bottom{margin-top:auto;display:grid}
+.sidebar-bottom{margin-top:auto;display:grid;gap:4px}
+.sidebar-bottom>a{display:flex;align-items:center}
 .topbar{min-height:60px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding:8px var(--gutter);background:var(--surface);position:sticky;top:0;z-index:30}
 .topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
 #clock{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -488,6 +495,8 @@ dialog::backdrop{background:#0c2328aa}
 .data-card .fact-list li{padding:3px 0}
 .data-card .fact-list li+li{border-top:1px solid var(--border)}
 .count-pills{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.raid-boss-cell .count-pills{margin-top:4px}
+.raid-boss-cell .ownership-chip{display:inline-block;font-size:11px;white-space:normal}
 .pill-btn{padding:5px 8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;cursor:pointer}
 .pill-btn.on{color:var(--accent-ink);border-color:var(--accent-ink)}
 .source-warning{color:var(--warn);padding:6px 0}

@@ -1,3 +1,3 @@
-- Menu điều hướng gọn hơn trên điện thoại, dễ mở và đóng.
-- Hiển thị phiên bản game rõ ràng trong dashboard và khi chia sẻ đội hình.
-- Cải thiện cập nhật dữ liệu phiên bản game sau khi đồng bộ.
+- Mega Raid hiện trạng thái đá Normal và Shiny. Bảng chỉ cập nhật các dòng thay đổi, đồng hồ vẫn chạy mỗi giây.
+- Mega Loop tính riêng đá Normal và Shiny còn thiếu. Nhóm Mega giữ trạng thái mở khi chuyển mục.
+- Tự tra và lưu phiên bản game của bài đội hình cũ. Thêm nút báo lỗi và cải thiện gửi báo cáo đội hình.

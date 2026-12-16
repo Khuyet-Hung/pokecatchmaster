@@ -53,12 +53,17 @@ Nguồn chính là danh sách gợi ý theo boss và dữ liệu chiến đấu 
 
 `node tools/build-community-starter.cjs` tạo bộ dữ liệu. `node tools/verify-community-starter.cjs` chỉ đọc để kiểm tra toàn bộ 76 boss trên server. File thay thế có tính phá hủy và chỉ chạy khi muốn thay toàn bộ dữ liệu. Các file `community-demo.sql` / `remove-community-demo.sql` và generator cũ chỉ còn là fixture lịch sử cho kiểm thử, không nằm trong thiết lập hiện hành.
 
-## Quản trị report
+## Tiếp nhận và xử lý báo cáo
+
+- **Lỗi web hoặc tiện ích.** Nút **Báo lỗi web** mở mẫu trên GitHub Issues. Người báo đăng nhập GitHub, điền trang gặp lỗi, các bước tái hiện, kết quả và phiên bản trình duyệt/tiện ích rồi tự gửi. Issue công khai, nên che thông tin cá nhân trong ảnh đính kèm. Người quản trị kiểm tra báo cáo trùng, tái hiện lỗi, yêu cầu thêm thông tin khi cần và đóng issue sau khi xác nhận bản sửa. Nếu lỗi thuộc game gốc, ghi kết quả kiểm tra và hướng người báo tới kênh hỗ trợ của game.
+- **Đội hình cộng đồng.** Người dùng mở đội hình, bấm biểu tượng cờ và chọn lý do. Báo cáo vào Supabase để quản trị viên xem riêng. Đối chiếu boss và phiên bản game trước khi xử lý báo cáo sai thông tin. Giữ công khai bài hợp lệ. Với spam, nội dung không phù hợp hoặc sai lệch đã xác minh, chuyển bài sang `hidden`. Có thể khôi phục bài bằng `published`. Ghi quyết định theo ID bài trong nhật ký quản trị riêng để phân biệt báo cáo đã duyệt. Bài bị báo cáo vẫn công khai trong lúc chờ duyệt.
+
+### Duyệt báo cáo đội hình trong Supabase
 
 Schema `community_private` không cấp quyền cho client và các bảng bật RLS. Chỉ RPC được cấp quyền thực thi; danh sách công khai chỉ trả tổng điểm và trạng thái của chính người gọi, không trả ID tác giả/người đánh giá hoặc danh sách report. Dùng SQL Editor với quyền chủ project để duyệt:
 
 ```sql
-select p.id, p.title, p.stage_id, p.status,
+select p.id, p.title, p.stage_id, p.game_version, p.status,
        count(*) as report_count,
        array_agg(distinct r.reason) as reasons,
        max(r.created_at) as last_report

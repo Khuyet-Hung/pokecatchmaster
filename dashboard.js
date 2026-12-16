@@ -225,11 +225,12 @@ function metric(label,value,caption){return n('span',{class:'header-stat',title:
 function headerMetrics(...items){$('header-stats').replaceChildren(...items);summaryText=items.map(e=>e.textContent).join(' · ');return null;}
 function block(title,desc,body,extra){return div('panel',div('panel-head',div('panel-title',n('h2',{},title),desc?help(desc):null),extra),body);}
 function empty(title,desc,action){return div('empty',n('h3',{},title),n('p',{},desc),action||btn('Mở game',openGame,'primary'));}
+function tableRow(headers,cells,props){return n('tr',{...props,role:'row'},cells.map((cell,index)=>n('td',{role:'cell','data-label':headers[index]},cell)));}
 function table(headers,rows,rowProps=[],className=''){
  return n('div',{class:('table-wrap '+className).trim(),tabindex:'0',role:'region','aria-label':'Danh sách kết quả'},
   n('table',{role:'table'},
    n('thead',{role:'rowgroup'},n('tr',{role:'row'},headers.map(text=>n('th',{scope:'col',role:'columnheader'},text)))),
-   n('tbody',{role:'rowgroup'},rows.map((cells,i)=>n('tr',{...rowProps[i],role:'row'},cells.map((cell,index)=>n('td',{role:'cell','data-label':headers[index]},cell)))))));
+   n('tbody',{role:'rowgroup'},rows.map((cells,i)=>tableRow(headers,cells,rowProps[i])))));
 }
 function select(values,current,onchange){const e=n('select',{'aria-label':values[0]?.[1]||'Chọn',onchange:ev=>onchange(ev.target.value)},values.map(([v,t])=>n('option',{value:v},t)));e.value=String(current);return e;}
 const check=(label,checked,change)=>n('label',{class:'check-row'},n('input',{type:'checkbox',checked,onchange:e=>change(e.target.checked)}),n('span',{},label));
@@ -250,7 +251,7 @@ function stoneMechanic(x){
  if(x.sources?.length&&!x.sources.includes('chapter_raid'))return state+' Xem cách lấy đá theo từng màu bên dưới.';
  return state+' Với Mega Raid, đá rơi theo màu Boss; màu đã có không được đổi thành màu còn thiếu.';
 }
-function stoneStatuses(x){
+function stoneStatuses(x,showState=false){
  const found=evidence(x),owned=isOwned(x);
  const status=(color,label)=>{
   const value=owned[color];
@@ -258,7 +259,7 @@ function stoneStatuses(x){
   if(value===false)state='Chưa có';
   if(value===true)state=x.group==='legendary'?'Đã sở hữu':found['stone'+label]?'Trong túi':'Đã tiến hóa';
   const style=value===true?'active':value===null?'is-unknown':'';
-  return n('span',{class:'chip ownership-chip '+style},label,n('span',{class:'sr-only'},' · '+state));
+  return n('span',{class:'chip ownership-chip '+style},label,n('span',{class:showState?null:'sr-only'},' · '+state));
  };
  return div('count-pills',status('normal','Normal'),status('shiny','Shiny'));
 }
@@ -267,7 +268,7 @@ function filters(items=[],placeholder='Tìm Pokémon, đá, map…'){
  return div('filters',n('input',{type:'search',placeholder,value:q,'aria-label':'Tìm kiếm',oninput:e=>{q=e.target.value;renderRows();}}),...items);
 }
 function rerow(k,v){switch(k){case'region':region=v;break;case'weather':weather=v;break;case'group':group=v;break;case'pokemon':pokemonFilter=v;break;case'favorite':onlyFav=v;break;case'hours':hours=Number(v);break;}renderRows();}
-function renderRows(){const e=$('rows');if(!e)return;const funcs={raid:raidRows,loop:loopRows,pokemon:pokemonRows,collection:collectionRows,guides:guideRows};e.replaceChildren(funcs[view]?.()||div(''));}
+function renderRows(){const e=$('rows');if(!e)return;if(view==='raid'){raidRows(e);return;}const funcs={loop:loopRows,pokemon:pokemonRows,collection:collectionRows,guides:guideRows};e.replaceChildren(funcs[view]?.()||div(''));}
 function sourceBar(){
  const p=player(),m=model(),s=status();const live=gameOpen(),newBuild=s.latestBuild&&storedModel()?.build&&s.latestBuild!==storedModel().build;
  const connection=live?'Đang đồng bộ':p?.ok?'Tiến độ đã lưu':'Chưa kết nối game';
@@ -278,19 +279,59 @@ function sourceBar(){
    newBuild?chip('Bản mới','warn'):null,
  ].filter(Boolean));
 }
-function raidEvents(){const now=Date.now();return [...G.makeRaidEvents(model(),now,168),...(prefs.manual||[])].filter(e=>e.end>now).sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name));}
-function raidRows(){
- const now=Date.now(),events=raidEvents().filter(e=>e.start<now+hours*G.HOUR&&match(e)&&(!region||e.region===region)&&(!weather||e.weather===weather)&&(!onlyFav||favor(e)));
- if(!events.length)return empty('Không có khung Raid phù hợp','Hãy thử đổi bộ lọc hoặc khoảng thời gian.',btn('Bỏ lọc',()=>{q=region=weather='';onlyFav=false;render();}));
+function raidEvents(now=Date.now()){return [...G.makeRaidEvents(model(),now,168),...(prefs.manual||[])].filter(e=>e.end>now).sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name));}
+const raidHeaders=['Giờ mở','Boss / Mega Stone','Vị trí','Thời tiết / tỷ lệ rơi','Trạng thái','Ghim'];
+const raidRowSignatures=new WeakMap(),raidFeaturedSignatures=new WeakMap();
+function raidBossCell(event,stone){
+ return div('raid-boss-cell',identity(event,stoneLabel(event.stone)),stone?stoneStatuses(stone,true):null);
+}
+function raidEventPresentation(event){
+ const loc=locationFromRaid(event),catalogue=storedModel();
+ return [event,graphics(),prefs.settings.spriteMode,prefs.settings.timezone,mapTitle(loc),
+  graphics()?G.mapArtFor(catalogue,loc):null,catalogue?.mapArt?.version];
+}
+function raidRows(container=null,now=Date.now(),all=raidEvents(now)){
+ const events=all.filter(e=>e.start<now+hours*G.HOUR&&match(e)&&(!region||e.region===region)&&(!weather||e.weather===weather)&&(!onlyFav||favor(e)));
+ const current=container?.firstElementChild;
+ if(!events.length){
+  if(current?.classList.contains('raid-empty'))return current;
+  const message=div('raid-empty',empty('Không có khung Raid phù hợp','Hãy thử đổi bộ lọc hoặc khoảng thời gian.',btn('Bỏ lọc',()=>{q=region=weather='';onlyFav=false;render();})));
+  container?.replaceChildren(message);
+  return message;
+ }
  const upcoming=new Set(events.filter(e=>e.start>now).slice(0,3)),nextStart=[...upcoming][0]?.start;
- return table(['Giờ mở','Boss / Mega Stone','Vị trí','Thời tiết / tỷ lệ rơi','Trạng thái','Ghim'],events.map(e=>[
-  raidTime(e),
-  identity(e,stoneLabel(e.stone)),
-  raidMap(e),
-  div('',e.weather?wx(e.weather):muted('—'),n('span',{class:'cell-sub'},e.rate!=null?(e.shinyOnly?'Shiny · ': '')+(e.rate*100).toFixed(1)+'% / trận thắng':'Lịch tự thêm')),
-  div('',chip(e.start<=now?'Đang mở':upcoming.has(e)?(e.start===nextStart?'Tiếp theo':'Sắp tới'):'Sắp mở',e.start<=now?'active':upcoming.has(e)?'upcoming':''),div('cell-sub',timerNode(e.start<=now?e.end:e.start))),
-  fav(e)
- ]),events.map(e=>({class:e.start<=now?'raid-live':upcoming.has(e)?'raid-upcoming'+(e.start===nextStart?' raid-next':''):''})),'raid-table');
+ const schedule=current?.classList.contains('raid-table')?current:table(raidHeaders,[],[],'raid-table');
+ const body=schedule.children[0].children[1],previous=new Map();
+ for(const row of body.children){
+  const signature=raidRowSignatures.get(row);
+  if(!previous.has(signature))previous.set(signature,[]);
+  previous.get(signature).push(row);
+ }
+ const rows=events.map(e=>{
+  const active=e.start<=now,next=upcoming.has(e),first=next&&e.start===nextStart;
+  const label=active?'Đang mở':first?'Tiếp theo':next?'Sắp tới':'Sắp mở';
+  const stone=e.key?e:G.R.raid.find(raid=>raid.stone===e.stone);
+  const found=stone?evidence(stone):null;
+  const signature=JSON.stringify([raidEventPresentation(e),label,favor(e),stone?isOwned(stone):null,found?.stoneNormal,found?.stoneShiny]);
+  const existing=previous.get(signature)?.shift();
+  if(existing)return existing;
+  const row=tableRow(raidHeaders,[
+   raidTime(e),raidBossCell(e,stone),raidMap(e),
+   div('',e.weather?wx(e.weather):muted('—'),n('span',{class:'cell-sub'},e.rate!=null?(e.shinyOnly?'Shiny · ': '')+(e.rate*100).toFixed(1)+'% / trận thắng':'Lịch tự thêm')),
+   div('',chip(label,active?'active':next?'upcoming':''),div('cell-sub',timerNode(active?e.end:e.start))),fav(e)
+  ],{class:active?'raid-live':first?'raid-upcoming raid-next':next?'raid-upcoming':''});
+  raidRowSignatures.set(row,signature);
+  return row;
+ });
+ if(schedule===current){
+  const keep=new Set(rows);
+  for(const row of [...body.children])if(!keep.has(row))row.remove();
+  rows.forEach((row,index)=>{if(body.children[index]!==row)body.insertBefore(row,body.children[index]??null);});
+ }else{
+  body.append(...rows);
+  container?.replaceChildren(schedule);
+ }
+ return schedule;
 }
 const raidKey=e=>JSON.stringify([e.name,e.start,e.end,e.megaId??e.id??null]);
 function featuredRaids(all,now=Date.now()){
@@ -304,22 +345,32 @@ function selectFeaturedRaid(key){
  featuredRaidKey=key;$('featured-raid').replaceChildren(raidFeatured());
  $('featured-raid').querySelector?.('summary')?.focus();
 }
-function raidFeatured(all=raidEvents()){
- const {choices,target}=featuredRaids(all),ongoing=target&&target.start<=Date.now();
- const label=ongoing?'Đang mở':target?.start===all.find(e=>e.start>Date.now())?.start?'Tiếp theo':'Đã chọn';
+function raidFeatured(all=raidEvents(),now=Date.now(),current=null){
+ const {choices,target}=featuredRaids(all,now),ongoing=target&&target.start<=now;
+ const label=ongoing?'Đang mở':target?.start===all.find(e=>e.start>now)?.start?'Tiếp theo':'Đã chọn';
+ const signature=JSON.stringify([featuredRaidKey,label,choices.map(raidEventPresentation)]);
+ if(current&&raidFeaturedSignatures.get(current)===signature)return current;
  const heading=div('raid-feature-heading',n('h2',{title:target?.name||''},target?.name||'Đang chờ dữ liệu'),choices.length>1?n('span',{class:'raid-choice-count'},choices.length+' Boss cùng giờ',n('span',{class:'raid-chevron','aria-hidden':'true'},'⌄')):null);
  const content=[div('hero-identity',target?sprite(target,64):null,div('hero-copy',heading,target?raidMap(target):n('p',{},'Không có Raid phù hợp.'),target?.weather?div('hero-weather',wx(target.weather)):null)),target?div('hero-sub',chip(label,ongoing?'active':'upcoming'),div('hero-timer',timerNode(ongoing?target.end:target.start)),ongoing?'Kết thúc sau':'Bắt đầu sau'):null];
- if(choices.length<2)return div('hero raid-feature-single',content);
+ if(choices.length<2){const hero=div('hero raid-feature-single',content);raidFeaturedSignatures.set(hero,signature);return hero;}
  const summary=n('summary',{class:'hero raid-feature-toggle','aria-label':'Chọn Boss cùng giờ. Đang chọn '+target.name},content);
  const details=n('details',{class:'raid-chooser',onkeydown:e=>{if(e.key==='Escape'){e.currentTarget.open=false;summary.focus();}}},summary,
   div('raid-choice-list',choices.map(e=>n('button',{type:'button',class:'raid-choice'+(raidKey(e)===featuredRaidKey?' selected':''),'aria-pressed':String(raidKey(e)===featuredRaidKey),onclick:()=>selectFeaturedRaid(raidKey(e))},identity(e,stoneLabel(e.stone),48),div('raid-choice-meta',raidTime(e),e.weather?wx(e.weather):null),n('span',{class:'raid-choice-check','aria-hidden':'true'},raidKey(e)===featuredRaidKey?'✓':'')))));
+ raidFeaturedSignatures.set(details,signature);
  return details;
 }
+function raidCaption(m){
+ return 'Lịch tính từ công thức game. Cần mở khóa Mega Raid; Boss Shiny và tỷ lệ rơi không đảm bảo. Lucario kết thúc sau khi nhận Shiny Lucarionite. '+(m?.raidConfig?'Ngưỡng '+(m.raidConfig.window*100).toFixed(1)+'% · phiên bản '+(G.formatGameVersion(m.gameVersion||m.build)||'chưa xác định'):'Ngưỡng tham khảo 7,5%; chưa xác minh phiên bản hiện tại.');
+}
+function raidWeatherSelect(options){
+ const field=select([['','Mọi thời tiết'],...options.map(value=>[value,value])],weather,v=>rerow('weather',v));
+ field.id='raid-weather';
+ return field;
+}
 function raidPage(){
- const all=raidEvents(),m=model();
- const caption='Lịch tính từ công thức game. Cần mở khóa Mega Raid; Boss Shiny và tỷ lệ rơi không đảm bảo. Lucario kết thúc sau khi nhận Shiny Lucarionite. '+(m?.raidConfig?'Ngưỡng '+(m.raidConfig.window*100).toFixed(1)+'% · phiên bản '+(G.formatGameVersion(m.gameVersion||m.build)||'chưa xác định'):'Ngưỡng tham khảo 7,5%; chưa xác minh phiên bản hiện tại.');
- return div('',n('div',{id:'featured-raid'},raidFeatured(all)),
- block('Lịch Raid',caption,div('',filters([select([['24','24 giờ'],['48','48 giờ'],['168','7 ngày']],String(hours),v=>rerow('hours',v)),select([['','Mọi vùng'],...Object.values(G.REGIONS).map(v=>[v,v])],region,v=>rerow('region',v)),select([['','Mọi thời tiết'],...new Set(G.raids(m).map(r=>r.weather))].map(x=>Array.isArray(x)?x:[x,x]),weather,v=>rerow('weather',v)),check('Chỉ đã ghim',onlyFav,v=>rerow('favorite',v))]),n('div',{id:'rows'},raidRows()))));
+ const now=Date.now(),all=raidEvents(now),m=model();
+ return div('',n('div',{id:'featured-raid'},raidFeatured(all,now)),
+ block('Lịch Raid',raidCaption(m),div('',filters([select([['24','24 giờ'],['48','48 giờ'],['168','7 ngày']],String(hours),v=>rerow('hours',v)),select([['','Mọi vùng'],...Object.values(G.REGIONS).map(v=>[v,v])],region,v=>rerow('region',v)),raidWeatherSelect([...new Set(G.raids(m).map(r=>r.weather))]),check('Chỉ đã ghim',onlyFav,v=>rerow('favorite',v))]),n('div',{id:'rows'},raidRows(null,now,all)))));
 }
 const expandedLoopCards=new Set();
 function loopRows(){
@@ -368,7 +419,7 @@ function nodeLine(loc,c,nextAt=null,now=Date.now(),cardKey=''){
 const expandedFarmMaps=new Set();
 function farmRecommendationCard(map,now){
  const key=JSON.stringify([map.loc.region,map.loc.chapter,map.loc.place]);
- const count=map.targets.size+' loại đá còn thiếu';
+ const count=map.missingCount+' đá còn thiếu';
  const end=map.until!=null?'Treo đến '+dt(map.until,dateOnly(map.until)!==dateOnly(now))
   :map.weatherLimited?'Chưa thấy đổi trong 7 ngày':'Mọi giờ';
  const summary=n('summary',{class:'farm-summary'},
@@ -392,14 +443,14 @@ function farmRecommendationCard(map,now){
   }
  },summary,div('farm-detail',
   n('strong',{class:'farm-route'},map.loc.place),
-  n('p',{class:'farm-reason'},'Đang đủ điều kiện farm '+map.targets.size+' loại đá còn thiếu tại điểm này. Khi bằng số đá, điểm còn đủ điều kiện lâu hơn được xếp trước.'),
+  n('p',{class:'farm-reason'},'Đang đủ điều kiện farm '+count+' tại điểm này. Khi bằng số đá, điểm còn đủ điều kiện lâu hơn được xếp trước.'),
   div('farm-rate-label','Tỷ lệ rơi tham khảo mỗi lượt đủ điều kiện'),
   n('ul',{class:'farm-stones'},stones),
   sharedCharizard?n('p',{class:'farm-reason'},'Charizardite X và Y dùng chung một lượt xét rơi.'):null));
 }
 function farmHighlights(now=Date.now()){
  const p=player(),maps=G.farmRecommendations(model(),p,now);
- const explanation='Xếp theo số loại đá còn thiếu có thể farm tại cùng một điểm, rồi theo thời gian còn lại. Team Spot dùng đội hình và lượt chờ đã đồng bộ. Bảng không tính Friend Safari.';
+ const explanation='Xếp theo số đá còn thiếu có thể farm tại cùng một điểm. Mỗi bản Normal và Shiny tính một đá. Khi bằng số đá, ưu tiên điểm còn đủ điều kiện lâu hơn. Team Spot dùng đội hình và lượt chờ đã đồng bộ. Bảng không tính Friend Safari.';
  if(!maps.length)return block('Nên treo máy lúc này',explanation,div('farm-empty',G.farmEmptyMessage(p)));
  return block('Nên treo máy lúc này',explanation,div('farm-grid',maps.map(map=>farmRecommendationCard(map,now))));
 }
@@ -706,11 +757,14 @@ function settingsPage(){
   block('Quyền riêng tư & giới hạn','Chỉ hỗ trợ thông tin. Không tự chơi, không đăng nhập game hoặc ghi save.',div('settings-form',n('p',{},'Extension đọc duy nhất save local gachamon-save-v1 để tạo bản tóm tắt; không lưu raw save, token hay tài khoản game. Script game công khai được tải không kèm cookie và phân tích như văn bản; không thực thi.'),n('p',{},'Cộng đồng dùng danh tính Supabase ẩn danh, lưu phiên riêng trong extension trên từng trình duyệt. Chỉ đội hình và nội dung bạn chủ động gửi được chia sẻ; không tự tải dữ liệu game lên cộng đồng. Xóa dữ liệu extension có thể mất quyền sửa bài.'),n('p',{class:'muted'},'Nguồn tham khảo: công thức Raid và dữ kiện chapter/stone được đối chiếu với tài liệu cộng đồng, được ghi rõ nếu chưa đọc được game build. Top Mega là bảng chấm điểm mô phỏng cộng đồng, không phải data trực tiếp; v2 không tự gán xếp hạng đó.'),n('p',{class:'muted'},'Game có thể đổi schema. Mở tab game, tải lại sau khi cập nhật extension; nếu chưa nhận đủ, xem mục chẩn đoán bên trên.'))));
 }
 const views={raid:raidPage,loop:loopPage,catch:catchPage,legendary:legendPage,guides:guidesPage,community:MegaCommunityUI.page,pokemon:pokemonPage,collection:collectionPage,settings:settingsPage};
-function render(){
+function applyAppearance(){
  document.documentElement.dataset.theme=prefs.settings.theme;document.documentElement.style.setProperty('--accent',prefs.settings.accent);
+ $('theme').setAttribute('aria-pressed',String(prefs.settings.theme==='dark'));
+}
+function render(){
+ applyAppearance();
  document.documentElement.dataset.view=view;
  const a=pages[view];$('title').textContent=a[1];$('page-help').replaceChildren(help(a[2]));
- $('theme').setAttribute('aria-pressed',String(prefs.settings.theme==='dark'));
  $('nav').querySelectorAll('[data-view]').forEach(b=>{
   const selected=b.dataset.view===view;
   b.classList.toggle('selected',selected);
@@ -719,16 +773,24 @@ function render(){
  $('mega-toggle').classList.toggle('selected',['raid','loop','legendary'].includes(view));
  headerMetrics();$('view').replaceChildren(views[view]());sourceBar();tick();
 }
-function setView(v){if(!views[v])return;if($('guide-dialog').open)$('guide-dialog').close();if($('community-dialog').open)$('community-dialog').close();view=v;q=region=weather='';onlyFav=false;hideOwnedGuides=false;hours=24;group='all';pokemonFilter='all';if(location.hash!=='#'+v)location.hash=v;notice();render();}
-async function save(r=true){if(storage)await extensionAPI.storage.local.set({[K.prefs]:prefs});if(r)render();}
-function openGame(){if(storage)extensionAPI.tabs.create({url:'https://pokecatch-online.app/'});else window.open('https://pokecatch-online.app/','_blank','noopener');}
-async function refresh(){const b=$('refresh');b.disabled=true;notice('Đang đồng bộ dữ liệu game…');try{if(!storage)throw Error('Hãy chạy trong extension.');const r=await extensionAPI.runtime.sendMessage({type:'megadesk-refresh'});await load();render();notice(r?.progress?.message||r?.error||(r?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!r?.error||r?.progress?.ok===false);}catch(e){notice(e.message,true);}finally{b.disabled=false;}}
-async function load(){if(storage){data=await extensionAPI.storage.local.get(Object.values(K));const p=data[K.prefs];if(p)prefs={...prefs,...p,settings:{...prefs.settings,...p.settings}};}}
-function closeMegaNavigation(restoreFocus=false){
- const toggle=$('mega-toggle');
- toggle.setAttribute('aria-expanded','false');
- if(restoreFocus)toggle.focus({preventScroll:true});
+function refreshDashboard(){
+ const featured=view==='raid'?$('featured-raid'):null;
+ if(!featured?.firstElementChild){render();return;}
+ const now=Date.now(),all=raidEvents(now),m=model();
+ const current=featured.firstElementChild,next=raidFeatured(all,now,current);
+ if(next!==current)featured.replaceChildren(next);
+ raidRows($('rows'),now,all);
+ const caption=raidCaption(m),tip=$('view').querySelector('.panel-title .help-tip');
+ if(tip&&tip.getAttribute('aria-label')!==caption)tip.replaceWith(help(caption));
+ const field=$('raid-weather'),options=[...new Set(G.raids(m).map(r=>r.weather))];
+ if(JSON.stringify([...field.options].slice(1).map(option=>option.value))!==JSON.stringify(options))field.replaceWith(raidWeatherSelect(options));
+ applyAppearance();sourceBar();tick();
 }
+function setView(v){if(!views[v])return;if($('guide-dialog').open)$('guide-dialog').close();if($('community-dialog').open)$('community-dialog').close();view=v;q=region=weather='';onlyFav=false;hideOwnedGuides=false;hours=24;group='all';pokemonFilter='all';if(location.hash!=='#'+v)location.hash=v;notice();render();}
+async function save(r=true){if(storage)await extensionAPI.storage.local.set({[K.prefs]:prefs});if(r)refreshDashboard();}
+function openGame(){if(storage)extensionAPI.tabs.create({url:'https://pokecatch-online.app/'});else window.open('https://pokecatch-online.app/','_blank','noopener');}
+async function refresh(){const b=$('refresh');b.disabled=true;notice('Đang đồng bộ dữ liệu game…');try{if(!storage)throw Error('Hãy chạy trong extension.');const r=await extensionAPI.runtime.sendMessage({type:'megadesk-refresh'});await load();refreshDashboard();notice(r?.progress?.message||r?.error||(r?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!r?.error||r?.progress?.ok===false);}catch(e){notice(e.message,true);}finally{b.disabled=false;}}
+async function load(){if(storage){data=await extensionAPI.storage.local.get(Object.values(K));const p=data[K.prefs];if(p)prefs={...prefs,...p,settings:{...prefs.settings,...p.settings}};}}
 const navigationMedia=window.matchMedia?.('(max-width:940px)');
 function closeNavigation(restoreFocus=true){
  navigationOpen=false;
@@ -742,7 +804,6 @@ function closeNavigation(restoreFocus=true){
  $('sidebar').inert=!!navigationMedia?.matches;
  if(navigationMedia?.matches)$('sidebar').setAttribute('aria-hidden','true');
  else $('sidebar').removeAttribute('aria-hidden');
- closeMegaNavigation();
 }
 function openNavigation(){
  if(!navigationMedia?.matches)return;
@@ -775,11 +836,9 @@ $('mega-toggle').addEventListener('click',()=>{
 $('nav').addEventListener('click',e=>{
  const b=e.target.closest('button[data-view]');
  if(!b)return;
- const fromDropdown=$('mega-toggle').getAttribute('aria-expanded')==='true'&&$('mega-links').contains(b);
- closeMegaNavigation(fromDropdown);setView(b.dataset.view);
+ setView(b.dataset.view);
  if(navigationOpen)closeNavigation();
 });
-window.addEventListener('click',e=>{if(!$('mega-nav').contains(e.target))closeMegaNavigation();});
 window.addEventListener('keydown',e=>{
  if(navigationOpen){
   if(e.key==='Escape'){closeNavigation();e.preventDefault();return;}
@@ -790,13 +849,22 @@ window.addEventListener('keydown',e=>{
    else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
   }
  }
- if(e.key==='Escape'&&$('mega-toggle').getAttribute('aria-expanded')==='true'){closeMegaNavigation(true);e.preventDefault();}
+ const toggle=$('mega-toggle');
+ if(e.key==='Escape'&&$('mega-nav').contains(document.activeElement)&&toggle.getAttribute('aria-expanded')==='true'){
+  toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});e.preventDefault();
+ }
 });
-$('mega-nav').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))closeMegaNavigation();});
 $('nav').querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('title',pages[b.dataset.view]?.[1]||b.textContent);b.setAttribute('aria-label',pages[b.dataset.view]?.[1]||b.textContent);});
 $('open-game').onclick=()=>{if(navigationOpen)closeNavigation();openGame();};$('refresh').onclick=refresh;$('theme').onclick=()=>{prefs.settings.theme=prefs.settings.theme==='dark'?'light':'dark';void save();};
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view){if(navigationOpen)closeNavigation();closeMegaNavigation();setView(v);}});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]&&v!==view){if(navigationOpen)closeNavigation();setView(v);}});
 window.addEventListener('resize',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp));
 window.addEventListener('scroll',()=>document.querySelectorAll('.help-tip:hover,.help-tip:focus').forEach(positionHelp),{capture:true,passive:true});
-if(storage)extensionAPI.storage.onChanged.addListener((c,area)=>{if(area!=='local')return;for(const k of Object.values(K))if(c[k])data[k]=c[k].newValue;if(c[K.prefs])prefs={...prefs,...c[K.prefs].newValue,settings:{...prefs.settings,...c[K.prefs].newValue?.settings}};if(interacting()){pageDirty=true;sourceBar();}else render();});
-(async()=>{await load();view=views[location.hash.slice(1)]?location.hash.slice(1):'raid';render();setInterval(tick,1000);setInterval(()=>{if(!interacting()&&(view==='raid'||view==='loop'||view==='catch'||view==='legendary'||pageDirty)){pageDirty=false;render();}},30000);})();
+if(storage)extensionAPI.storage.onChanged.addListener((c,area)=>{
+ if(area!=='local')return;
+ const changed=Object.values(K).filter(k=>c[k]);
+ if(!changed.length)return;
+ for(const k of changed)data[k]=c[k].newValue;
+ if(c[K.prefs])prefs={...prefs,...c[K.prefs].newValue,settings:{...prefs.settings,...c[K.prefs].newValue?.settings}};
+ if(interacting()){pageDirty=true;sourceBar();}else refreshDashboard();
+});
+(async()=>{await load();view=views[location.hash.slice(1)]?location.hash.slice(1):'raid';render();setInterval(tick,1000);setInterval(()=>{if(!interacting()&&(view==='raid'||view==='loop'||view==='catch'||view==='legendary'||pageDirty)){pageDirty=false;refreshDashboard();}},30000);})();

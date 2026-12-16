@@ -73,9 +73,8 @@ const MegaCommunityTeams=(()=>{
   for(const mon of [...G.R.stones,...G.R.legendary])if(!entries.has(mon.megaId))entries.set(mon.megaId,{id:mon.megaId,baseId:mon.baseId||mon.megaId,name:mon.name,types:mon.types||[],stats:{},mega:true,legendary:G.R.legendary.includes(mon)});
   return [...entries.values()].sort((a,b)=>(a.baseId||a.id)-(b.baseId||b.id)||a.id-b.id);
  }
- const versionBadge=value=>{const version=G.formatGameVersion(value);return n('small',{class:'community-version',title:'Phiên bản game · chỉ đọc'},version?'Phiên bản: '+version:'Chưa xác định phiên bản');};
- function create(dialog,{stage,save,onSaved}){
-  const version=G.formatGameVersion(storedModel()?.gameVersion||storedModel()?.build),selected=Array(6).fill(null),pokemon=options();
+ function create(dialog,{stage,version,save,onSaved}){
+  const selected=Array(6).fill(null),pokemon=options();
   let active=Math.max(0,selected.findIndex(member=>!member)),limit=120;const filter={query:'',types:new Set(),form:'',owned:'',regions:new Set()};
   const title=n('input',{required:'',minlength:'3',maxlength:'120',placeholder:'Đặt tên cho đội hình…'});
   const notes=n('textarea',{maxlength:'4000',rows:'2',placeholder:'Cách đánh, kỹ năng hoặc lưu ý khi dùng đội hình…'});
@@ -142,7 +141,7 @@ const MegaCommunityTeams=(()=>{
     const team=selected.map((member,index)=>member?{id:member.id,name:member.name,shiny:member.shiny,build:member.build||'',slot:index+1}:null).filter(Boolean);
     if(!team.length)throw Error('Chọn ít nhất một Pokémon.');submit.disabled=true;
     if(new Set(team.map(mon=>mon.id+':'+mon.shiny)).size!==team.length)throw Error('Mỗi Pokémon cùng dạng thường/Shiny chỉ được thêm một lần.');
-    await save({p_id:null,p_stage:stage.id,p_title:title.value.trim(),p_nickname:'',p_difficulty:'',p_version:version,p_notes:notes.value.trim(),p_team:team});
+    await save({p_id:null,p_stage:stage.id,p_title:title.value.trim(),p_nickname:'',p_difficulty:'',p_version:await version,p_notes:notes.value.trim(),p_team:team});
     dialog.close();await onSaved();
    }catch(failure){error.textContent=failure.message;}finally{submit.disabled=selected.every(member=>!member);}
   }},field('Tiêu đề',title),field('Ghi chú',notes),div('community-builder-heading',n('strong',{},stage.name),counter),slotArea,
@@ -153,5 +152,5 @@ const MegaCommunityTeams=(()=>{
   dialog.append(form);refreshSlots();refreshPicker();if(!dialog.open)dialog.showModal();
  }
  window.addEventListener('scroll',hideTooltip,{capture:true,passive:true});window.addEventListener('resize',hideTooltip);
- return {strip,versionBadge,create,hideTooltip,ownedCount,recommend};
+ return {strip,create,hideTooltip,ownedCount,recommend};
 })();
