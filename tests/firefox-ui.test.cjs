@@ -188,6 +188,11 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   const resourceCards=page.locator('.resource-card');
   async function assertResourceIcon(scope,asset){
    const icon=scope.locator('img[src="https://pokecatch-online.app/assets/'+asset+'"]');
+   await icon.scrollIntoViewIfNeeded();
+   const image=await icon.elementHandle();
+   try{
+    await page.waitForFunction(node=>node.complete&&node.naturalWidth>0,image,{timeout:5000});
+   }finally{await image.dispose();}
    await icon.evaluate(image=>image.decode());
    assert.equal(await icon.getAttribute('alt'),'');
    return icon;
