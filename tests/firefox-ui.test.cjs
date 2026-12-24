@@ -187,44 +187,49 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   const berry=page.getByLabel('Berry',{exact:true});
   const resourceCards=page.locator('.resource-card');
   async function assertResourceIcon(scope,asset){
-   const icon=scope.locator('img[src="https://pokecatch-online.app/assets/'+asset+'"]');
-   await icon.scrollIntoViewIfNeeded();
-   const image=await icon.elementHandle();
-   try{
-    await page.waitForFunction(node=>node.complete&&node.naturalWidth>0,image,{timeout:5000});
-   }finally{await image.dispose();}
-   await icon.evaluate(image=>image.decode());
+   const selector='img[src="https://pokecatch-online.app/assets/'+asset+'"]';
+   // The dashboard can replace the image while the resource view refreshes.
+   const loaded=await page.waitForFunction(async ({scope,selector})=>{
+    const image=document.querySelector(scope)?.querySelector(selector);
+    if(!image)return false;
+    if(!image.complete)image.scrollIntoView({block:'nearest'});
+    if(!image.complete||!image.naturalWidth)return false;
+    try{await image.decode();}catch{return false;}
+    return image.isConnected;
+   },{scope,selector},{timeout:5000});
+   await loaded.dispose();
+   const icon=page.locator(scope).first().locator(selector);
    assert.equal(await icon.getAttribute('alt'),'');
    return icon;
   }
   await setResources(13);
   assert.equal(await resourceCards.getByRole('heading',{name:'After the League'}).count(),0);
   assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Victory Road');
-  const moneyIcon=await assertResourceIcon(resourceCards.first(),'ui/coin-spin-frames.png');
+  const moneyIcon=await assertResourceIcon('.resource-card','ui/coin-spin-frames.png');
   assert.ok(await moneyIcon.evaluate(image=>image.clientWidth===6*image.parentElement.clientWidth&&
    getComputedStyle(image.parentElement).overflow==='hidden'));
   await goal.selectOption('xp');
   assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Liên đoàn Kanto');
-  await assertResourceIcon(resourceCards.first(),'ui/vs-seeker.png');
+  await assertResourceIcon('.resource-card','ui/vs-seeker.png');
   await setResources(101);
   for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
    await page.setViewportSize({width,height});
    assert.ok(await goal.evaluate(el=>el.getBoundingClientRect().height>=44),`farm goal touch target at ${width}px`);
    await goal.selectOption('mixed');
    assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Giant Chasm');
-   await assertResourceIcon(resourceCards.first(),'items/exp-candy-big.png');
+   await assertResourceIcon('.resource-card','items/exp-candy-big.png');
    await goal.selectOption('berry');
    assert.ok(await berry.evaluate(el=>el.getBoundingClientRect().height>=44),`berry touch target at ${width}px`);
    await berry.selectOption('belue-berry');
    assert.equal(await resourceCards.count(),0);
    assert.match(await page.locator('.resource-shop').textContent(),/250 BP.*Từ tầng 75/);
-   await assertResourceIcon(page.locator('.resource-shop h3'),'items/belue-berry.png');
-   await assertResourceIcon(page.locator('.resource-shop p'),'items/point-card.png');
+   await assertResourceIcon('.resource-shop h3','items/belue-berry.png');
+   await assertResourceIcon('.resource-shop p','items/point-card.png');
    await berry.selectOption('starf-berry');
    assert.equal(await resourceCards.count(),2);
    assert.match(await resourceCards.first().textContent(),/0,028/);
-   await assertResourceIcon(page.locator('.resource-select').filter({has:berry}),'items/starf-berry.png');
-   await assertResourceIcon(resourceCards.first(),'items/starf-berry.png');
+   await assertResourceIcon('.resource-select:has(#resource-berry)','items/starf-berry.png');
+   await assertResourceIcon('.resource-card','items/starf-berry.png');
    assert.doesNotMatch(await page.locator('.resource-results').textContent(),/\bnull\b/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    if(width===390||width===1366)await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-resource-loops-'+width+'.png')});
