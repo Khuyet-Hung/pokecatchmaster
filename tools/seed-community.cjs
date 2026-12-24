@@ -2,7 +2,7 @@
 // node tools/seed-community.cjs --live --reference
 // node tools/seed-community.cjs > supabase/migrations/202612150004_capture_catalog.sql
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const G=require('../game-model.js'),{buildCaptureCatalog}=require('./community-catalog.cjs');
+const G=require('../extension/game-model.js'),{buildCaptureCatalog}=require('./community-catalog.cjs');
 const quote=value=>"'"+String(value??'').replace(/'/g,"''")+"'";
 async function main(){
  let reference;
@@ -13,11 +13,11 @@ async function main(){
   const [app,lang]=await Promise.all([get(boot.app),get(boot.lang)]),model=G.parsePublicBundle(app,lang,boot.app);
   reference={build:model.build,captures:buildCaptureCatalog(app,lang,model)};
  }else{
-  const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../community-reference.js'),'utf8'),context);reference=context.MegaCommunityReference;
+  const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'community-reference.js'),'utf8'),context);reference=context.MegaCommunityReference;
  }
  if(process.argv.includes('--reference')){
   if(!process.argv.includes('--live'))throw Error('Cần --live để cập nhật dữ liệu tham khảo.');
-  fs.writeFileSync(path.join(__dirname,'../community-reference.js'),'// Minimal capture-boss reference from public game build '+reference.build+'. No game code is executed.\n'+
+  fs.writeFileSync(path.join(__dirname,'community-reference.js'),'// Minimal capture-boss reference from public game build '+reference.build+'. No game code is executed.\n'+
    '(function(root){root.MegaCommunityReference='+JSON.stringify(reference,null,2)+';if(typeof module!=="undefined")module.exports=root.MegaCommunityReference;})(globalThis);\n');
   console.log('Updated '+reference.captures.length+' capture bosses.');return;
  }

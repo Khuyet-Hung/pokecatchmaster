@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const G = require('../game-model.js');
+const G = require('../extension/game-model.js');
 const beedrill = G.R.loop.find(record => record.key === 'beedrillite');
 const now = new Date(2026, 11, 15, 12).getTime();
 function sync(g, s) {

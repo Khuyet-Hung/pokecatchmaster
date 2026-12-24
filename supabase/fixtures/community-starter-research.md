@@ -6,7 +6,7 @@ Prepared for the user's request to replace all previous community content with 1
 
 - Official game bootstrap, https://pokecatch-online.app/boot.js
 - Official game build f62bce8f30, https://pokecatch-online.app/bundle/app.f62bce8f30.js
-- Local boss catalogue, community-reference.js, and Pokédex snapshot, pokedex-reference.js, from that same build.
+- Local boss catalogue, tools/community-reference.js, and Pokédex snapshot, extension/pokedex-reference.js, from that same build.
 
 Only public data literals were read. The browser game's code was not executed by the generator. Other Pokémon games' competitive sets, items and abilities were not imported.
 

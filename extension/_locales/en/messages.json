@@ -1,0 +1,2604 @@
+{
+  "underground_analyzing": {
+    "message": "Analyzing Underground teams…"
+  },
+  "underground_analysis_failed": {
+    "message": "Unable to analyze Underground teams."
+  },
+  "underground_teams": {
+    "message": "Underground team suggestions"
+  },
+  "underground_optimize_reward": {
+    "message": "Prioritize rewards"
+  },
+  "underground_optimize_time": {
+    "message": "Prioritize time"
+  },
+  "underground_cave": {
+    "message": "Cave"
+  },
+  "underground_unassigned": {
+    "message": "No team assigned to this cave."
+  },
+  "underground_sync_needed": {
+    "message": "Sync Underground data"
+  },
+  "underground_sync_detail": {
+    "message": "Open the game tab and select Sync to get today's cave and Pokémon data."
+  },
+  "underground_start_floor": {
+    "message": "Suggested start floor"
+  },
+  "underground_start_hint": {
+    "message": "Estimated from team strength, loot per trip, duration and unlocked floors."
+  },
+  "underground_no_available": {
+    "message": "No caves are currently available to dispatch."
+  },
+  "underground_base_stats": {
+    "message": "Base stats"
+  },
+  "underground_few_pokemon": {
+    "message": "At least 3 available Pokémon with known stats are needed to suggest a team."
+  },
+  "underground_badge_required": {
+    "message": "The Forest Badge in Sinnoh unlocks Underground in the game."
+  },
+  "underground_estimate": {
+    "message": "Assign distinct Pokémon across available caves and remaining trips to maximize estimated loot."
+  },
+  "underground_other_caves": {
+    "message": "Other caves"
+  },
+  "underground_caves_unconfirmed": {
+    "message": "Open Underground in the game and select Sync to update the displayed caves."
+  },
+  "underground_cave_flooded": {
+    "message": "Flooded"
+  },
+  "underground_cave_volcanic": {
+    "message": "Volcanic"
+  },
+  "underground_cave_crystal": {
+    "message": "Crystal"
+  },
+  "underground_cave_dark": {
+    "message": "Shadowy"
+  },
+  "underground_cave_ancient": {
+    "message": "Ancient"
+  },
+  "underground_cave_galleries": {
+    "message": "Tunnels"
+  },
+  "open_the_game_page_once_so_the": {
+    "message": "Open the game page once so the extension can find the active game bundle."
+  },
+  "the_bundle_was_downloaded_but_its_public": {
+    "message": "The bundle was downloaded, but its public data format was not recognized."
+  },
+  "invalid_progress_timestamp": {
+    "message": "Invalid progress timestamp."
+  },
+  "no_save_summary_found": {
+    "message": "No save summary found."
+  },
+  "ignored_a_reading_older_than_the_saved": {
+    "message": "Ignored a reading older than the saved progress."
+  },
+  "the_game_tab_has_not_responded": {
+    "message": "The game tab has not responded."
+  },
+  "could_not_read_the_current_save": {
+    "message": "Could not read the current save."
+  },
+  "no_fresh_reading_received_from_the_game": {
+    "message": "No fresh reading received from the game."
+  },
+  "could_not_read_new_progress_showing_previously": {
+    "message": "Could not read new progress. Showing previously saved progress. "
+  },
+  "open_pokecatch_to_sync_progress_the_last": {
+    "message": "Open PokeCatch to sync progress. The last saved progress is shown when available."
+  },
+  "mega_raid_is_open": {
+    "message": "Mega Raid is open"
+  },
+  "poke_catch_master_mega_raid_schedule": {
+    "message": "Poke catch master · Mega Raid schedule"
+  },
+  "poke_catch_master_test": {
+    "message": "Poke catch master · Test"
+  },
+  "extension_notifications_are_working": {
+    "message": "Extension notifications are working."
+  },
+  "only_the_dashboard_can_access_community": {
+    "message": "Only the dashboard can access Community."
+  },
+  "invalid_action": {
+    "message": "Invalid action."
+  },
+  "use_a_public_supabase_key": {
+    "message": "Use a public Supabase key."
+  },
+  "the_supabase_key_must_be_a_publishable": {
+    "message": "The Supabase key must be a publishable or anon key."
+  },
+  "supabase_is_missing_the_community_schema_run": {
+    "message": "Supabase is missing the Community schema. Run the migrations in the supabase directory."
+  },
+  "anonymous_sign_ins_are_disabled_in_supabase": {
+    "message": "Anonymous Sign-ins are disabled in Supabase."
+  },
+  "too_many_requests_try_again_shortly": {
+    "message": "Too many requests. Try again shortly."
+  },
+  "could_not_connect_to_community_http": {
+    "message": "Could not connect to Community (HTTP "
+  },
+  "the_community_connection_timed_out_try_again": {
+    "message": "The Community connection timed out. Try again."
+  },
+  "your_community_identity_belongs_to_a_different": {
+    "message": "Your Community identity belongs to a different Supabase project. Check the configuration."
+  },
+  "could_not_start_an_anonymous_session_check": {
+    "message": "Could not start an anonymous session. Check Anonymous Sign-ins in Supabase."
+  },
+  "the_asset_url_is_outside_the_allowed": {
+    "message": "The asset URL is outside the allowed scope."
+  },
+  "could_not_read": {
+    "message": "Could not read "
+  },
+  "the_resource_exceeds_the_size_limit": {
+    "message": "The resource exceeds the size limit."
+  },
+  "the_data_exceeds_the_size_limit": {
+    "message": "The data exceeds the size limit."
+  },
+  "the_game_bundle_is_empty_or_exceeds": {
+    "message": "The game bundle is empty or exceeds the size limit."
+  },
+  "this_bundle_url_is_not_allowed": {
+    "message": "This bundle URL is not allowed."
+  },
+  "game_configuration_schedule_calculated_from_the_formula": {
+    "message": "Game configuration; schedule calculated from the formula"
+  },
+  "reference_formula_no_live_configuration_available": {
+    "message": "Reference formula; no live configuration available"
+  },
+  "missing_weather_or_route_configuration": {
+    "message": "Missing weather or route configuration"
+  },
+  "fixed_route_weather": {
+    "message": "Fixed route weather"
+  },
+  "no_climate_data": {
+    "message": "No climate data"
+  },
+  "fixed_chapter_weather": {
+    "message": "Fixed chapter weather"
+  },
+  "roamer_active": {
+    "message": "Roamer active"
+  },
+  "based_on_the_time": {
+    "message": "Based on the time"
+  },
+  "any_time_subject_to_encounter_counts": {
+    "message": "Any time (subject to encounter counts)"
+  },
+  "no_matching_route_in_the_bundle": {
+    "message": " · no matching route in the bundle"
+  },
+  "current": {
+    "message": " · current: "
+  },
+  "open_or_reload_pokecatch_to_sync_your": {
+    "message": "Open or reload PokeCatch to sync your Pokémon and progress."
+  },
+  "unlocked_maps_are_unknown_sync_the_game": {
+    "message": "Unlocked maps are unknown. Sync the game again."
+  },
+  "the_map_encounter_table_needs_syncing_reload": {
+    "message": "The map encounter table needs syncing. Reload the extension, then click Sync."
+  },
+  "the_local_save_is_missing_or_exceeds": {
+    "message": "The local save is missing or exceeds the size limit."
+  },
+  "could_not_parse_the_save_json": {
+    "message": "Could not parse the save JSON."
+  },
+  "unsupported_save_format_adv_mons_dex_team": {
+    "message": "Unsupported save format (adv, mons, dex, team)."
+  },
+  "empty": {
+    "message": "empty"
+  },
+  "array": {
+    "message": "array("
+  },
+  "table": {
+    "message": "table("
+  },
+  "local_save_read": {
+    "message": "Local save read"
+  },
+  "open_pokecatch_to_sync_your_progress_and": {
+    "message": "Open PokeCatch to sync your progress and Mega Stone inventory."
+  },
+  "complete_the_kalos_league_to_unlock_mega": {
+    "message": "Complete the Kalos League to unlock Mega Stone farming."
+  },
+  "no_fresh_reading_from_the_game_tab": {
+    "message": "No fresh reading from the game tab."
+  },
+  "mega_stone_data_is_incomplete_detected_normal": {
+    "message": "Mega Stone data is incomplete. Detected Normal "
+  },
+  "and_shiny": {
+    "message": " and Shiny "
+  },
+  "stone_inventory_format": {
+    "message": ". Stone inventory format: "
+  },
+  "you_own_all_normal_and_shiny_stones": {
+    "message": "You own all Normal and Shiny stones in Map Loop."
+  },
+  "no_eligible_farming_spots_for_the_remaining": {
+    "message": "No eligible farming spots for the remaining stones right now."
+  },
+  "the_extension_does_not_have_access_to": {
+    "message": "The extension does not have access to this tab's save."
+  },
+  "connection_to_the_extension_lost": {
+    "message": "Connection to the extension lost."
+  },
+  "language": {
+    "message": "Language"
+  },
+  "tieng_viet": {
+    "message": "Tiếng Việt"
+  },
+  "english": {
+    "message": "English"
+  },
+  "close_navigation_menu": {
+    "message": "Close navigation menu"
+  },
+  "navigation_menu": {
+    "message": "Navigation menu"
+  },
+  "navigation": {
+    "message": "Navigation"
+  },
+  "close_menu": {
+    "message": "Close menu"
+  },
+  "poke_catch_master_navigation": {
+    "message": "Poke catch master navigation"
+  },
+  "mega_sections": {
+    "message": "Mega sections"
+  },
+  "open_pokecatch": {
+    "message": "Open PokeCatch ↗"
+  },
+  "report_a_web_issue": {
+    "message": "Report a web issue ↗"
+  },
+  "version_1_2_4": {
+    "message": "Version 1.2.4"
+  },
+  "open_navigation_menu": {
+    "message": "Open navigation menu"
+  },
+  "summary": {
+    "message": "Summary"
+  },
+  "dark_appearance": {
+    "message": "Dark appearance"
+  },
+  "open_pokecatch_using_the_button_below_and": {
+    "message": "Open PokeCatch using the button below and wait about 30 seconds. If the game is still disconnected, reload the game tab and click Sync."
+  },
+  "quick_view": {
+    "message": "Quick view"
+  },
+  "pin": {
+    "message": "Pin"
+  },
+  "remind_before": {
+    "message": "Remind before"
+  },
+  "raid": {
+    "message": "Raid: "
+  },
+  "weather": {
+    "message": "Weather: "
+  },
+  "invalid_team": {
+    "message": "Invalid team."
+  },
+  "choose_1_to_6_pokemon": {
+    "message": "Choose 1 to 6 Pokémon."
+  },
+  "invalid_pokemon_details": {
+    "message": "Invalid Pokémon details."
+  },
+  "each_slot_can_contain_only_one_pokemon": {
+    "message": "Each slot can contain only one Pokémon."
+  },
+  "a_published_team_cannot_be_edited_you": {
+    "message": "A published team cannot be edited. You can delete it and publish a new one."
+  },
+  "notes_can_contain_up_to_4_000": {
+    "message": "Notes can contain up to 4,000 characters."
+  },
+  "you_do_not_have_permission_to_edit": {
+    "message": "You do not have permission to edit this team’s notes."
+  },
+  "this_lineup_already_exists_for_this_boss": {
+    "message": "This lineup already exists for this boss. Changing its title or Pokémon order does not make a new team."
+  },
+  "mega_raid_in_1_min": {
+    "message": "Mega Raid in $MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "guide_to_1_at_2": {
+    "message": "Guide to $POKEMON$ at $LOCATION$",
+    "placeholders": {
+      "pokemon": {
+        "content": "$1",
+        "example": "Regigigas"
+      },
+      "location": {
+        "content": "$2",
+        "example": "Snowpoint Temple"
+      }
+    }
+  },
+  "current_team": {
+    "message": "Current team"
+  },
+  "7_day_schedule_check_mega_raid_requirements": {
+    "message": "7-day schedule. Check Mega Raid requirements in the game; the actual schedule and rewards may vary."
+  },
+  "mega_stone_farming_locations_and_their_time": {
+    "message": "Mega Stone farming locations and their time and weather requirements."
+  },
+  "top_3_unlocked_maps_with_the_most": {
+    "message": "Top 3 unlocked maps with the most missing Pokémon you can encounter. Open the chapter weather panel in-game to confirm weather-dependent encounters."
+  },
+  "weekly_boss_rotation_resets_on_tuesday_paris": {
+    "message": "Legendary Mega Raids run from Tuesday 00:00 to Wednesday 00:00, Paris time."
+  },
+  "guides": {
+    "message": "Guides"
+  },
+  "search_by_pokemon_or_location_then_open": {
+    "message": "Search by Pokémon or location, then open the guide."
+  },
+  "top_teams": {
+    "message": "Top teams"
+  },
+  "find_teams_for_catching_legendary_pokemon_share": {
+    "message": "Find teams for catching Legendary Pokémon, share strategies and rate teams from 1 to 5 stars."
+  },
+  "teams_and_pokemon_synced_from_the_game": {
+    "message": "Teams and Pokémon synced from the game, including Normal and Shiny variants."
+  },
+  "track_your_mega_stones_and_owned_mega": {
+    "message": "Track your Mega Stones and owned Mega forms."
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "game_connection_appearance_and_notifications": {
+    "message": "Game connection, appearance and notifications."
+  },
+  "personal_schedule": {
+    "message": "Personal schedule"
+  },
+  "chapter_pokemon": {
+    "message": "Chapter Pokémon"
+  },
+  "device_time": {
+    "message": "Device time"
+  },
+  "open_game": {
+    "message": "Open game"
+  },
+  "results": {
+    "message": "Results"
+  },
+  "select": {
+    "message": "Select"
+  },
+  "unpin": {
+    "message": "Unpin "
+  },
+  "unpin_2": {
+    "message": "Unpin"
+  },
+  "legendary_raids_award_the_mega_form_directly": {
+    "message": "Legendary Raids award the Mega form directly. Normal and Shiny ownership comes from your synced Pokémon."
+  },
+  "you_have_both_normal_and_shiny_stones": {
+    "message": "You have both Normal and Shiny stones."
+  },
+  "you_have_the_normal_stone_but_still": {
+    "message": "You have the Normal stone but still need the Shiny stone."
+  },
+  "you_have_the_shiny_stone_but_still": {
+    "message": "You have the Shiny stone but still need the Normal stone."
+  },
+  "no_normal_or_shiny_stone_recorded": {
+    "message": "No Normal or Shiny stone recorded."
+  },
+  "ownership_is_uncertain_open_pokecatch_to_sync": {
+    "message": "Ownership is uncertain. Open PokeCatch to sync your Mega Stone inventory."
+  },
+  "this_raid_only_drops_shiny_stones": {
+    "message": " This Raid only drops Shiny stones."
+  },
+  "you_have_both_variants_so_this_stone": {
+    "message": "You have both variants, so this stone is excluded from the drop roll."
+  },
+  "the_next_drop_of_this_stone_is": {
+    "message": "The next drop of this stone is guaranteed to be Shiny."
+  },
+  "the_next_drop_of_this_stone_is_2": {
+    "message": "The next drop of this stone is guaranteed to be Normal."
+  },
+  "when_this_stone_drops_90_normal_10": {
+    "message": "When this stone drops: 90% Normal, 10% Shiny."
+  },
+  "applies_to_regular_farming_and_team_spots": {
+    "message": " Applies to regular farming and Team Spots. The next battle may still drop nothing."
+  },
+  "see_how_to_obtain_each_variant_below": {
+    "message": " See how to obtain each variant below."
+  },
+  "in_a_mega_raid_the_stone_matches": {
+    "message": " In a Mega Raid, the stone matches the boss variant. Owning it does not change the drop to the missing variant."
+  },
+  "unknown": {
+    "message": "Unknown"
+  },
+  "not_owned": {
+    "message": "Not owned"
+  },
+  "owned": {
+    "message": "Owned"
+  },
+  "in_inventory": {
+    "message": "In inventory"
+  },
+  "evolved": {
+    "message": "Evolved"
+  },
+  "search_pokemon_stones_or_maps": {
+    "message": "Search Pokémon, stones or maps…"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "syncing": {
+    "message": "Syncing"
+  },
+  "progress_saved": {
+    "message": "Progress saved"
+  },
+  "game_disconnected": {
+    "message": "Game disconnected"
+  },
+  "the_last_update_failed": {
+    "message": ". The last update failed"
+  },
+  "a_new_game_version_is_available": {
+    "message": ". A new game version is available"
+  },
+  "game_configuration": {
+    "message": "game configuration"
+  },
+  "reference_formula": {
+    "message": "reference formula"
+  },
+  "weather_2": {
+    "message": ". Weather: "
+  },
+  "data_available": {
+    "message": "data available"
+  },
+  "data_incomplete": {
+    "message": "data incomplete"
+  },
+  "version": {
+    "message": ". Version: "
+  },
+  "not_received": {
+    "message": "not received"
+  },
+  "updated": {
+    "message": ". Updated: "
+  },
+  "open_the_game_to_sync_progress": {
+    "message": ". Open the game to sync progress."
+  },
+  "sync_error": {
+    "message": "Sync error"
+  },
+  "new_build": {
+    "message": "New build"
+  },
+  "opens_at": {
+    "message": "Opens at"
+  },
+  "location": {
+    "message": "Location"
+  },
+  "weather_drop_rate": {
+    "message": "Weather / drop rate"
+  },
+  "status": {
+    "message": "Status"
+  },
+  "no_matching_raid_times": {
+    "message": "No matching Raid times"
+  },
+  "try_a_different_filter_or_time_range": {
+    "message": "Try a different filter or time range."
+  },
+  "clear_filters": {
+    "message": "Clear filters"
+  },
+  "open_now": {
+    "message": "Open now"
+  },
+  "next": {
+    "message": "Next"
+  },
+  "upcoming": {
+    "message": "Upcoming"
+  },
+  "opening_soon": {
+    "message": "Opening soon"
+  },
+  "per_win": {
+    "message": "% per win"
+  },
+  "manual_schedule": {
+    "message": "Manual schedule"
+  },
+  "selected": {
+    "message": "Selected"
+  },
+  "waiting_for_data": {
+    "message": "Waiting for data"
+  },
+  "bosses_at_the_same_time": {
+    "message": " bosses at the same time"
+  },
+  "no_matching_raids": {
+    "message": "No matching Raids."
+  },
+  "ends_in": {
+    "message": "Ends in"
+  },
+  "starts_in": {
+    "message": "Starts in"
+  },
+  "choose_a_boss_at_this_time_selected": {
+    "message": "Choose a boss at this time. Selected: "
+  },
+  "schedule_calculated_from_the_game_formula_mega": {
+    "message": "Schedule calculated from the game formula. Mega Raids must be unlocked. Shiny bosses and drops are not guaranteed. Lucario stops appearing once you earn Shiny Lucarionite. "
+  },
+  "threshold": {
+    "message": "Threshold "
+  },
+  "version_2": {
+    "message": "% · version "
+  },
+  "unknown_2": {
+    "message": "unknown"
+  },
+  "reference_threshold_7_5_the_current_version": {
+    "message": "Reference threshold: 7.5%. The current version is unverified."
+  },
+  "all_weather": {
+    "message": "All weather"
+  },
+  "raid_schedule": {
+    "message": "Raid schedule"
+  },
+  "24_hours": {
+    "message": "24 hours"
+  },
+  "48_hours": {
+    "message": "48 hours"
+  },
+  "7_days": {
+    "message": "7 days"
+  },
+  "all_regions": {
+    "message": "All regions"
+  },
+  "pinned_only": {
+    "message": "Pinned only"
+  },
+  "no_matches": {
+    "message": "No matches"
+  },
+  "change_your_search_or_filters": {
+    "message": "Change your search or filters."
+  },
+  "farming_locations": {
+    "message": "Farming locations"
+  },
+  "show": {
+    "message": "Show "
+  },
+  "more_locations": {
+    "message": " more locations"
+  },
+  "show_less": {
+    "message": "Show less"
+  },
+  "required_team": {
+    "message": "Required team: "
+  },
+  "stone_drops": {
+    "message": "Stone drops: "
+  },
+  "estimated_rate_per_eligible_attempt_actual_drops": {
+    "message": "Estimated rate per eligible attempt. Actual drops depend on encounters and unlock requirements."
+  },
+  "ownership": {
+    "message": "Ownership"
+  },
+  "any_time": {
+    "message": "Any time"
+  },
+  "depends_on_the_encounter_and_unlock_requirements": {
+    "message": "Depends on the encounter and unlock requirements."
+  },
+  "unknown_3": {
+    "message": "Unknown"
+  },
+  "on_time": {
+    "message": "On time"
+  },
+  "correct_weather": {
+    "message": "Correct weather"
+  },
+  "from": {
+    "message": "From "
+  },
+  "conditions_unmet": {
+    "message": "Conditions unmet"
+  },
+  "device_time_2": {
+    "message": " device time."
+  },
+  "requires": {
+    "message": "Requires "
+  },
+  "no_weather_data_for_this_location": {
+    "message": ". No weather data for this location."
+  },
+  "current_2": {
+    "message": ". Current: "
+  },
+  "no": {
+    "message": " No "
+  },
+  "expected_in_the_next_7_days": {
+    "message": " expected in the next 7 days."
+  },
+  "missing_stones": {
+    "message": " missing stones"
+  },
+  "farm_until": {
+    "message": "Farm until "
+  },
+  "no_change_expected_in_7_days": {
+    "message": "No change expected in 7 days"
+  },
+  "team": {
+    "message": "Team: "
+  },
+  "shared_rolls": {
+    "message": " shared rolls"
+  },
+  "missing": {
+    "message": "Missing "
+  },
+  "currently_eligible_to_farm": {
+    "message": "Currently eligible to farm "
+  },
+  "here_ties_favor_the_spot_that_stays": {
+    "message": " here. Ties favor the spot that stays eligible longer."
+  },
+  "estimated_drop_rate_per_eligible_attempt": {
+    "message": "Estimated drop rate per eligible attempt"
+  },
+  "charizardite_x_and_y_share_a_drop": {
+    "message": "Charizardite X and Y share a drop roll."
+  },
+  "ranks_spots_by_how_many_missing_stones": {
+    "message": "Ranks spots by how many missing stones can be farmed there. Normal and Shiny each count as one. Ties favor spots that stay eligible longer. Team Spots use the synced team and wait count. Friend Safari is excluded."
+  },
+  "best_spots_to_farm_now": {
+    "message": "Best spots to farm now"
+  },
+  "22_farming_targets": {
+    "message": "22 farming targets"
+  },
+  "locations_and_rates_are_estimates_day_and": {
+    "message": "Locations and rates are estimates. Day and night update automatically. Weather appears when data is available. Check Safari requirements in-game."
+  },
+  "next_week_s_boss": {
+    "message": "Next boss"
+  },
+  "mega_legendary_bosses": {
+    "message": "Mega Legendary bosses"
+  },
+  "other_mega_legendary_bosses": {
+    "message": "Other Mega Legendary bosses"
+  },
+  "legendary_awaiting_announcement": {
+    "message": "Awaiting announcement"
+  },
+  "time": {
+    "message": "Time"
+  },
+  "location_2": {
+    "message": "Location"
+  },
+  "type": {
+    "message": "Type"
+  },
+  "base_pokemon": {
+    "message": "Base Pokémon"
+  },
+  "to": {
+    "message": " to "
+  },
+  "not_recorded": {
+    "message": "Not recorded"
+  },
+  "not_synced": {
+    "message": "Not synced"
+  },
+  "no_progress_data": {
+    "message": "No progress data"
+  },
+  "open_or_reload_the_game_to_sync": {
+    "message": "Open or reload the game to sync your Pokémon."
+  },
+  "no_matching_pokemon": {
+    "message": "No matching Pokémon"
+  },
+  "try_another_filter": {
+    "message": "Try another filter."
+  },
+  "clear_filters_2": {
+    "message": "Clear filters"
+  },
+  "other": {
+    "message": "Other"
+  },
+  "species": {
+    "message": " species"
+  },
+  "max_level": {
+    "message": "Max level "
+  },
+  "max_rank": {
+    "message": "Max rank "
+  },
+  "in_team": {
+    "message": "In team"
+  },
+  "day": {
+    "message": "Day"
+  },
+  "night": {
+    "message": "Night"
+  },
+  "morning": {
+    "message": "Morning"
+  },
+  "spring": {
+    "message": "Spring"
+  },
+  "summer": {
+    "message": "Summer"
+  },
+  "autumn": {
+    "message": "Autumn"
+  },
+  "winter": {
+    "message": "Winter"
+  },
+  "indoors": {
+    "message": "Indoors"
+  },
+  "special_mission": {
+    "message": "Special mission"
+  },
+  "no_pokemon_awaiting_conditions": {
+    "message": "No Pokémon awaiting conditions."
+  },
+  "no_matching_pokemon_2": {
+    "message": "No matching Pokémon."
+  },
+  "or": {
+    "message": "or"
+  },
+  "conditions_met": {
+    "message": "Conditions met"
+  },
+  "waiting_for_conditions": {
+    "message": "Waiting for conditions"
+  },
+  "up_to": {
+    "message": "Up to "
+  },
+  "rate_unknown": {
+    "message": "Rate unknown"
+  },
+  "when_eligible": {
+    "message": "When eligible"
+  },
+  "not_enough_data_for_map_recommendations": {
+    "message": "Not enough data for map recommendations"
+  },
+  "sync": {
+    "message": "Sync"
+  },
+  "species_available_now": {
+    "message": " species available now"
+  },
+  "missing_species_on_this_map": {
+    "message": " missing species on this map"
+  },
+  "available_now": {
+    "message": "Available now"
+  },
+  "conditions_unmet_2": {
+    "message": "Conditions unmet"
+  },
+  "all_missing_pokemon": {
+    "message": "All missing Pokémon"
+  },
+  "pokemon_to_show": {
+    "message": "Pokémon to show"
+  },
+  "top_3_maps_to_farm_now": {
+    "message": "Top 3 maps to farm now"
+  },
+  "no_suitable_maps_right_now": {
+    "message": "No suitable maps right now"
+  },
+  "check_again_when_the_time_phase_or": {
+    "message": "Check again when the time phase or weather changes."
+  },
+  "show_2": {
+    "message": "Show"
+  },
+  "compare_unlocked_maps": {
+    "message": "Compare unlocked maps"
+  },
+  "total_missing_species": {
+    "message": "Total missing species"
+  },
+  "current_conditions": {
+    "message": "Current conditions"
+  },
+  "you_have_all_pokemon_in_the_available": {
+    "message": "You have all Pokémon in the available encounter tables."
+  },
+  "pokemon_synced_from_your_team_pc_day": {
+    "message": "Pokémon synced from your team, PC, Day Care and Underground"
+  },
+  "total_shiny_pokemon_synced": {
+    "message": "Total Shiny Pokémon synced"
+  },
+  "number_of_registered_pokedex_species": {
+    "message": "Number of registered Pokédex species"
+  },
+  "pokemon_collection": {
+    "message": "Pokémon collection"
+  },
+  "updated_2": {
+    "message": "Updated "
+  },
+  "unlock_level": {
+    "message": " · unlock level "
+  },
+  "sync_while_the_game_is_open": {
+    "message": "Sync while the game is open"
+  },
+  "all": {
+    "message": "All"
+  },
+  "has_shiny": {
+    "message": "Has Shiny"
+  },
+  "search_by_name_or_id": {
+    "message": "Search by name or ID…"
+  },
+  "ch_86_at_sycamore_s_lab_choose": {
+    "message": "Ch. 86 · At Sycamore's lab, choose Bulbasaur and win the battle."
+  },
+  "ch_86_at_sycamore_s_lab_choose_2": {
+    "message": "Ch. 86 · At Sycamore's lab, choose Charmander and collect the X stone."
+  },
+  "ch_86_at_sycamore_s_lab_choose_3": {
+    "message": "Ch. 86 · At Sycamore's lab, choose Charmander and collect the Y stone."
+  },
+  "ch_86_at_sycamore_s_lab_choose_4": {
+    "message": "Ch. 86 · At Sycamore's lab, choose Squirtle and win the battle."
+  },
+  "ch_87_at_connecting_cave_defeat_mega": {
+    "message": "Ch. 87 · At Connecting Cave, defeat Mega Mawile."
+  },
+  "ch_90_at_the_tower_of_mastery": {
+    "message": "Ch. 90 · At the Tower of Mastery, defeat Korrina."
+  },
+  "ch_96_at_victory_road_defeat_mega": {
+    "message": "Ch. 96 · At Victory Road, defeat Mega Tyranitar."
+  },
+  "play_coin_pusher_after_the_kalos_league": {
+    "message": "Play Coin Pusher after the Kalos League. The stone appears on the 2,000th valid coin drop. Push it into the prize slot to collect it."
+  },
+  "hatch_a_kangaskhan_of_the_variant_that": {
+    "message": "Hatch a Kangaskhan of the variant that matches the stone."
+  },
+  "own_a_final_form_gardevoir_at_rank": {
+    "message": "Own a final-form Gardevoir at Rank 5, matching the stone variant."
+  },
+  "own_a_final_form_salamence_at_rank": {
+    "message": "Own a final-form Salamence at Rank 5, matching the stone variant."
+  },
+  "own_a_final_form_garchomp_at_rank": {
+    "message": "Own a final-form Garchomp at Rank 5, matching the stone variant."
+  },
+  "reach_floor_165_for_normal_or_floor": {
+    "message": "Reach floor 165 for Normal or floor 200 for Shiny."
+  },
+  "place_a_matching_audino_in_day_care": {
+    "message": "Place a matching Audino in Day Care and hatch 25 eggs after the Kalos League."
+  },
+  "obtain_the_mega_form_directly_from_a": {
+    "message": "Obtain the Mega form directly from a Legendary Raid."
+  },
+  "per_win_2": {
+    "message": "% per win"
+  },
+  "team_2": {
+    "message": " · Team: "
+  },
+  "story": {
+    "message": "Story"
+  },
+  "after_the_kalos_league_open_a_supreme": {
+    "message": "After the Kalos League, open a Supreme Geode on floor 150 or higher. The three missing stones in this group share a 10% drop roll."
+  },
+  "no_known_source_for_this_stone_variant": {
+    "message": "No known source for this stone variant."
+  },
+  "notes": {
+    "message": "Notes…"
+  },
+  "notes_for": {
+    "message": "Notes for "
+  },
+  "encounter_location": {
+    "message": "Encounter location"
+  },
+  "how_to_get_it": {
+    "message": "How to get it · "
+  },
+  "no_matching_stones": {
+    "message": "No matching stones"
+  },
+  "try_another_filter_2": {
+    "message": "Try another filter."
+  },
+  "owned_2": {
+    "message": "Owned"
+  },
+  "confirmed": {
+    "message": " confirmed"
+  },
+  "mega_stone_collection": {
+    "message": "Mega Stone collection"
+  },
+  "select_a_slot_to_see_how_to": {
+    "message": "Select a slot to see how to obtain it and your progress for each variant."
+  },
+  "all_sources": {
+    "message": "All sources"
+  },
+  "search_mega_stones_or_pokemon": {
+    "message": "Search Mega Stones or Pokémon…"
+  },
+  "no_guides_found": {
+    "message": "No guides found"
+  },
+  "try_changing_your_search_or_filters": {
+    "message": "Try changing your search or filters."
+  },
+  "sync_your_pokemon_to_identify_completed_guides": {
+    "message": "Sync your Pokémon to identify completed guides."
+  },
+  "guide_to": {
+    "message": "Guide to "
+  },
+  "at": {
+    "message": " at "
+  },
+  "steps": {
+    "message": " steps"
+  },
+  "all_regions_2": {
+    "message": "All regions"
+  },
+  "hide_owned": {
+    "message": "Hide owned"
+  },
+  "search_pokemon_or_map_names": {
+    "message": "Search Pokémon or map names…"
+  },
+  "related_pokemon": {
+    "message": "Related Pokémon"
+  },
+  "close_guide": {
+    "message": "Close guide"
+  },
+  "back": {
+    "message": "← Back"
+  },
+  "next_2": {
+    "message": "Next →"
+  },
+  "step": {
+    "message": "Step "
+  },
+  "start_over": {
+    "message": "Start over ↺"
+  },
+  "catch": {
+    "message": "Catch "
+  },
+  "guide_steps_for": {
+    "message": "Guide steps for "
+  },
+  "game_connection": {
+    "message": "Game connection"
+  },
+  "open_or_reload_the_game_then_wait": {
+    "message": "Open or reload the game, then wait about 30 seconds."
+  },
+  "progress": {
+    "message": "Progress"
+  },
+  "updating": {
+    "message": "Updating"
+  },
+  "not_received_2": {
+    "message": "Not received"
+  },
+  "synced_version": {
+    "message": "Synced version"
+  },
+  "synced_build": {
+    "message": "Synced build"
+  },
+  "new_build_2": {
+    "message": "New build"
+  },
+  "raid_configuration": {
+    "message": "Raid configuration"
+  },
+  "yes": {
+    "message": "Yes"
+  },
+  "no_2": {
+    "message": "No"
+  },
+  "hash_marker": {
+    "message": "Hash marker"
+  },
+  "raid_definitions_found": {
+    "message": "Raid definitions found"
+  },
+  "weather_configuration": {
+    "message": "Weather configuration"
+  },
+  "chapter_count": {
+    "message": "Chapter count"
+  },
+  "pokemon_names": {
+    "message": "Pokémon names"
+  },
+  "notifications": {
+    "message": "Notifications"
+  },
+  "checks_every_minute_while_the_browser_is": {
+    "message": "Checks every minute while the browser is active. Android may delay reminders in the background."
+  },
+  "mega_raid_reminders": {
+    "message": "Mega Raid reminders"
+  },
+  "remind_me_when_a_mega_raid_is": {
+    "message": "Remind me when a Mega Raid is scheduled to open."
+  },
+  "remind_before_2": {
+    "message": "Remind before"
+  },
+  "1_minute": {
+    "message": "1 minute"
+  },
+  "5_minutes": {
+    "message": "5 minutes"
+  },
+  "10_minutes": {
+    "message": "10 minutes"
+  },
+  "15_minutes": {
+    "message": "15 minutes"
+  },
+  "30_minutes": {
+    "message": "30 minutes"
+  },
+  "60_minutes": {
+    "message": "60 minutes"
+  },
+  "legendary_reminders": {
+    "message": "Legendary reminders"
+  },
+  "remind_me_when_the_weekly_boss_changes": {
+    "message": "Remind me when the weekly boss changes."
+  },
+  "pinned_pokemon_only": {
+    "message": "Pinned Pokémon only"
+  },
+  "only_send_reminders_for_pinned_targets": {
+    "message": "Only send reminders for pinned targets."
+  },
+  "skip_owned_targets": {
+    "message": "Skip owned targets"
+  },
+  "use_ownership_data_synced_from_the_game": {
+    "message": "Use ownership data synced from the game."
+  },
+  "test_notification": {
+    "message": "Test notification"
+  },
+  "test_notification_sent": {
+    "message": "Test notification sent."
+  },
+  "unable_to_send": {
+    "message": "Unable to send."
+  },
+  "appearance": {
+    "message": "Appearance"
+  },
+  "these_settings_only_affect_the_extension": {
+    "message": "These settings only affect the extension."
+  },
+  "game_images": {
+    "message": "Game images"
+  },
+  "show_pokemon_and_item_images_from_pokecatch": {
+    "message": "Show Pokémon and item images from PokeCatch. Turn off to stop loading images."
+  },
+  "pokemon_images": {
+    "message": "Pokémon images"
+  },
+  "automatic": {
+    "message": "Automatic"
+  },
+  "the_shiny_count_column_always_shows_a": {
+    "message": "The Shiny count column always shows a Shiny sprite."
+  },
+  "light": {
+    "message": "Light"
+  },
+  "dark": {
+    "message": "Dark"
+  },
+  "accent_color": {
+    "message": "Accent color"
+  },
+  "display_time_zone": {
+    "message": "Display time zone"
+  },
+  "vietnam_utc_7": {
+    "message": "Vietnam UTC+7"
+  },
+  "export_settings": {
+    "message": "Export settings"
+  },
+  "privacy_limits": {
+    "message": "Privacy & limits"
+  },
+  "provides_information_only_it_does_not_play": {
+    "message": "Provides information only. It does not play, sign into the game or change your save."
+  },
+  "the_extension_reads_only_the_local_gachamon": {
+    "message": "The extension reads only the local gachamon-save-v1 save to create a summary. It does not store raw saves, tokens or game accounts. Public game scripts are downloaded without cookies and parsed as text without running them."
+  },
+  "community_uses_an_anonymous_supabase_identity_stored": {
+    "message": "Community uses an anonymous Supabase identity stored separately in the extension on each browser. Only teams and content you choose to submit are shared. Game data is never uploaded automatically. Clearing extension data may remove your ability to edit posts."
+  },
+  "raid_formulas_and_chapter_and_stone_details": {
+    "message": "Raid formulas and chapter and stone details are checked against community references and marked when the game build cannot be read. The Top Mega ranking is a community simulation. Version 2 does not assign that ranking automatically."
+  },
+  "the_game_data_format_may_change_open": {
+    "message": "The game data format may change. Open the game tab and reload after updating the extension. If some data is still missing, check the diagnostics above."
+  },
+  "syncing_game_data": {
+    "message": "Syncing game data…"
+  },
+  "open_this_page_in_the_extension": {
+    "message": "Open this page in the extension."
+  },
+  "game_progress_synced": {
+    "message": "Game progress synced."
+  },
+  "open_pokecatch_to_sync_progress": {
+    "message": "Open PokeCatch to sync progress."
+  },
+  "ends": {
+    "message": "Ends "
+  },
+  "currently_open_raids": {
+    "message": " currently open Raids"
+  },
+  "opens_at_2": {
+    "message": "Opens at "
+  },
+  "raids_at_the_same_time": {
+    "message": " Raids at the same time"
+  },
+  "no_upcoming_raids": {
+    "message": "No upcoming Raids."
+  },
+  "no_weather_change_expected_in_7_days": {
+    "message": "No weather change expected in 7 days"
+  },
+  "could_not_save_settings_try_again": {
+    "message": "Could not save settings. Try again."
+  },
+  "min": {
+    "message": " min"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "connected": {
+    "message": "Connected"
+  },
+  "progress_saved_2": {
+    "message": "Progress saved"
+  },
+  "disconnected": {
+    "message": "Disconnected"
+  },
+  "open_mega_raid": {
+    "message": "Open Mega Raid"
+  },
+  "open_mega_loop": {
+    "message": "Open Mega Loop"
+  },
+  "open_full_settings": {
+    "message": "Open full settings"
+  },
+  "syncing_2": {
+    "message": "Syncing…"
+  },
+  "could_not_update_the_raid_schedule": {
+    "message": "Could not update the Raid schedule."
+  },
+  "sync_failed_try_again": {
+    "message": "Sync failed. Try again."
+  },
+  "could_not_read_poke_catch_master_data": {
+    "message": "Could not read Poke catch master data."
+  },
+  "open_community_in_the_poke_catch_master": {
+    "message": "Open Community in the Poke catch master extension to connect."
+  },
+  "the_extension_background_is_out_of_date": {
+    "message": "The extension background is out of date. Reload Poke catch master in the browser, then reopen the dashboard. Your notes have not been sent."
+  },
+  "could_not_connect_to_community_reload_the": {
+    "message": "Could not connect to Community. Reload the extension."
+  },
+  "supabase_is_not_configured_for_community": {
+    "message": "Supabase is not configured for Community."
+  },
+  "changes_saved": {
+    "message": "Changes saved."
+  },
+  "catch_2": {
+    "message": "Catch"
+  },
+  "teams": {
+    "message": " teams →"
+  },
+  "boss_not_found": {
+    "message": "Boss not found"
+  },
+  "try_another_legendary_pokemon_or_location": {
+    "message": "Try another Legendary Pokémon or location."
+  },
+  "out_of_5_stars": {
+    "message": " out of 5 stars, "
+  },
+  "ratings": {
+    "message": " ratings"
+  },
+  "no_ratings_yet": {
+    "message": "No ratings yet"
+  },
+  "version_unknown": {
+    "message": "Version unknown"
+  },
+  "game_version_read_only": {
+    "message": "Game version · read only"
+  },
+  "version_3": {
+    "message": "Version: "
+  },
+  "looking_up_version": {
+    "message": "Looking up version…"
+  },
+  "your_post": {
+    "message": "Your post"
+  },
+  "your_rating": {
+    "message": "Your rating: "
+  },
+  "recommended": {
+    "message": "Recommended"
+  },
+  "newest": {
+    "message": "Newest"
+  },
+  "most_rated": {
+    "message": "Most rated"
+  },
+  "teams_2": {
+    "message": " teams"
+  },
+  "sync_the_game_to_include_pokemon_you": {
+    "message": "Sync the game to include Pokémon you own in the score."
+  },
+  "select_a_team_to_see_details": {
+    "message": "Select a team to see details."
+  },
+  "sort_teams": {
+    "message": "Sort teams"
+  },
+  "balanced_star_rating_1_point_for_each": {
+    "message": "Balanced star rating + 1 point for each Pokémon you own in the matching Normal or Shiny variant"
+  },
+  "reload_teams": {
+    "message": "Reload teams"
+  },
+  "share_a_team": {
+    "message": "Share a team"
+  },
+  "legendary_teams": {
+    "message": "Legendary teams"
+  },
+  "find_bosses_and_browse_teams_shared_by": {
+    "message": "Find bosses and browse teams shared by players."
+  },
+  "could_not_load_community": {
+    "message": "Could not load Community"
+  },
+  "try_again": {
+    "message": "Try again"
+  },
+  "loading_community": {
+    "message": "Loading Community…"
+  },
+  "catalog_in_preparation": {
+    "message": "Catalog in preparation"
+  },
+  "no_legendary_bosses_in_community_yet": {
+    "message": "No Legendary bosses in Community yet."
+  },
+  "no_matching_teams": {
+    "message": "No matching teams"
+  },
+  "share_your_team_or_clear_the_filters": {
+    "message": "Share your team or clear the filters."
+  },
+  "previous": {
+    "message": "← Previous"
+  },
+  "next_3": {
+    "message": "Next →"
+  },
+  "search_rayquaza_mewtwo_arceus_or_a_location": {
+    "message": "Search Rayquaza, Mewtwo, Arceus or a location…"
+  },
+  "find_a_legendary_boss": {
+    "message": "Find a Legendary boss"
+  },
+  "no_sign_in_required_published_teams_cannot": {
+    "message": "No sign-in required. Published teams cannot be edited. An anonymous identity on this device lets you delete your posts. Only teams and information you submit are shared."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "you_reported_this_team": {
+    "message": "You reported this team."
+  },
+  "report_team": {
+    "message": "Report team"
+  },
+  "spam_advertising": {
+    "message": "Spam / advertising"
+  },
+  "incorrect_information": {
+    "message": "Incorrect information"
+  },
+  "inappropriate_content": {
+    "message": "Inappropriate content"
+  },
+  "other_reason": {
+    "message": "Other reason"
+  },
+  "report_reason": {
+    "message": "Report reason"
+  },
+  "submit_report": {
+    "message": "Submit report"
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "report_sent_for_moderator_review": {
+    "message": "Report sent for moderator review."
+  },
+  "c_means_you_own_the_matching_normal": {
+    "message": "C means you own the matching Normal or Shiny variant. Hover or tap for details."
+  },
+  "no_notes_yet": {
+    "message": "No notes yet."
+  },
+  "notes_2": {
+    "message": "Notes"
+  },
+  "team_notes": {
+    "message": "Team notes"
+  },
+  "share_strategies_moves_or_tips_for_using": {
+    "message": "Share strategies, moves or tips for using this team…"
+  },
+  "edit_notes": {
+    "message": "Edit notes"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save_notes": {
+    "message": "Save notes"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "notes_saved": {
+    "message": "Notes saved."
+  },
+  "you_can_update_the_notes_for_a": {
+    "message": "You can update the notes for a published team. Its lineup stays fixed."
+  },
+  "delete_team": {
+    "message": "Delete team"
+  },
+  "delete_this_team": {
+    "message": "Delete this team?"
+  },
+  "the_team_and_all_its_ratings_will": {
+    "message": "The team and all its ratings will be permanently deleted."
+  },
+  "confirm_deletion": {
+    "message": "Confirm deletion"
+  },
+  "rating_saved": {
+    "message": "Rating saved."
+  },
+  "rating_removed": {
+    "message": "Rating removed."
+  },
+  "confirm_rating": {
+    "message": "Confirm rating"
+  },
+  "remove_rating": {
+    "message": "Remove rating"
+  },
+  "confirm_to_remove_your_rating": {
+    "message": "Confirm to remove your rating."
+  },
+  "rating_pending_confirm_to_submit": {
+    "message": "Rating pending. Confirm to submit."
+  },
+  "remove_current_rating": {
+    "message": "Remove current rating"
+  },
+  "no_stars_selected": {
+    "message": "No stars selected"
+  },
+  "confirm_removal": {
+    "message": "Confirm removal"
+  },
+  "rate_team": {
+    "message": "Rate team"
+  },
+  "your_rating_2": {
+    "message": "Your rating"
+  },
+  "choose_1_to_5_stars": {
+    "message": "Choose 1 to 5 stars"
+  },
+  "team_shared": {
+    "message": "Team shared."
+  },
+  "ownership_unknown_sync_the_game_first": {
+    "message": "Ownership unknown. Sync the game first."
+  },
+  "not_owned_2": {
+    "message": "Not owned"
+  },
+  "on_this_device": {
+    "message": "On this device: "
+  },
+  "max_lv": {
+    "message": "Max Lv. "
+  },
+  "reference_stats_for_the_base_species": {
+    "message": "Reference stats for the base species."
+  },
+  "six_team_slots": {
+    "message": "Six team slots"
+  },
+  "slot": {
+    "message": "Slot "
+  },
+  "empty_2": {
+    "message": " empty"
+  },
+  "remove": {
+    "message": "Remove "
+  },
+  "from_slot": {
+    "message": " from slot "
+  },
+  "name_your_team": {
+    "message": "Name your team…"
+  },
+  "strategy_moves_or_tips_for_using_this": {
+    "message": "Strategy, moves or tips for using this team…"
+  },
+  "publish_team": {
+    "message": "Publish team"
+  },
+  "this_pokemon_is_already_in_the_team": {
+    "message": "This Pokémon is already in the team. You can add one Normal and one Shiny variant."
+  },
+  "show_more_pokemon": {
+    "message": "Show more Pokémon"
+  },
+  "sync_the_game_to_filter_pokemon_by": {
+    "message": "Sync the game to filter Pokémon by ownership."
+  },
+  "no_matching_pokemon_try_different_filters": {
+    "message": "No matching Pokémon. Try different filters."
+  },
+  "search_by_pokemon_name_or_id": {
+    "message": "Search by Pokémon name or #ID…"
+  },
+  "find_pokemon_in_the_pokedex": {
+    "message": "Find Pokémon in the Pokédex"
+  },
+  "filters": {
+    "message": "Filters"
+  },
+  "region": {
+    "message": "Region"
+  },
+  "form": {
+    "message": "Form"
+  },
+  "base": {
+    "message": "Base"
+  },
+  "use_current_team": {
+    "message": "Use current team"
+  },
+  "no_current_team_found_in_your_synced": {
+    "message": "No current team found in your synced data. Sync the game first."
+  },
+  "filled_using_data_grouped_by_species_check": {
+    "message": "Filled using data grouped by species. Check each slot before publishing."
+  },
+  "select_at_least_one_pokemon": {
+    "message": "Select at least one Pokémon."
+  },
+  "you_can_add_each_normal_or_shiny": {
+    "message": "You can add each Normal or Shiny variant of a Pokémon only once."
+  },
+  "title": {
+    "message": "Title"
+  },
+  "select_a_slot_then_choose_a_pokemon": {
+    "message": "Select a slot, then choose a Pokémon below. Drag or use Alt + ← / → to reorder."
+  },
+  "c_means_you_own_the_matching_variant": {
+    "message": "C means you own the matching variant. After publication, only notes can be edited."
+  },
+  "guide_regigigas_1_label": {
+    "message": "Prepare"
+  },
+  "guide_regigigas_1_title": {
+    "message": "Put all three Regis in your party"
+  },
+  "guide_regigigas_1_detail": {
+    "message": "Complete the Sinnoh League, then put all three Pokémon in your adventure party."
+  },
+  "guide_regigigas_2_label": {
+    "message": "Go to the temple"
+  },
+  "guide_regigigas_2_title": {
+    "message": "Find the tablet inside the temple"
+  },
+  "guide_regigigas_2_detail": {
+    "message": "Find Snowpoint Temple in Sinnoh's Icicle Badge area and enter the stone tablet room."
+  },
+  "guide_regigigas_3_label": {
+    "message": "Open the door"
+  },
+  "guide_regigigas_3_title": {
+    "message": "Choose one of the three Regis"
+  },
+  "guide_regigigas_3_detail": {
+    "message": "Select Show Pokémon and choose any of the three above. Keep all three in your party to open the door."
+  },
+  "guide_regigigas_4_label": {
+    "message": "Catch Regigigas"
+  },
+  "guide_regigigas_4_title": {
+    "message": "Enter Regigigas's area"
+  },
+  "guide_regigigas_4_detail": {
+    "message": "Go through the open door into the Legendary area of Snowpoint Temple to encounter and catch a level 100 Regigigas."
+  },
+  "guide_regirock_1_label": {
+    "message": "Prepare"
+  },
+  "guide_regirock_1_title": {
+    "message": "Bring a Fighting-type Pokémon"
+  },
+  "guide_regirock_1_detail": {
+    "message": "Earn the Balance Badge. Put a Fighting-type Pokémon such as Machop in your party."
+  },
+  "guide_regirock_2_label": {
+    "message": "Go to the temple"
+  },
+  "guide_regirock_2_title": {
+    "message": "Enter the tablet room in Desert Ruins"
+  },
+  "guide_regirock_2_detail": {
+    "message": "Find Desert Ruins near Route 111, then enter the stone tablet room."
+  },
+  "guide_regirock_3_label": {
+    "message": "Open the door"
+  },
+  "guide_regirock_3_title": {
+    "message": "Show the tablet a Fighting-type Pokémon"
+  },
+  "guide_regirock_3_detail": {
+    "message": "Choose Show Pokémon and select a Fighting-type Pokémon. The door opens to Regirock."
+  },
+  "guide_regice_1_label": {
+    "message": "Go to the cave"
+  },
+  "guide_regice_1_title": {
+    "message": "Find the tablet room in Island Cave"
+  },
+  "guide_regice_1_detail": {
+    "message": "Earn the Knuckle Badge, then visit Island Cave near Routes 105–106."
+  },
+  "guide_regice_2_label": {
+    "message": "Wait"
+  },
+  "guide_regice_2_title": {
+    "message": "Select Wait and stay for 2 minutes"
+  },
+  "guide_regice_2_detail": {
+    "message": "Choose Wait at the tablet and remain in the room for 120 seconds to complete the countdown."
+  },
+  "guide_regice_3_label": {
+    "message": "Go through the door"
+  },
+  "guide_regice_3_title": {
+    "message": "Enter Regice's area"
+  },
+  "guide_regice_3_detail": {
+    "message": "When the wait ends, the door opens automatically. Continue into Regice's area to catch it."
+  },
+  "guide_registeel_1_label": {
+    "message": "Prepare"
+  },
+  "guide_registeel_1_title": {
+    "message": "Bring a Flying-type Pokémon"
+  },
+  "guide_registeel_1_detail": {
+    "message": "Earn the Feather Badge. Put a Flying-type Pokémon such as Pidgey in your party."
+  },
+  "guide_registeel_2_label": {
+    "message": "Go to the tomb"
+  },
+  "guide_registeel_2_title": {
+    "message": "Enter the tablet room in Ancient Tomb"
+  },
+  "guide_registeel_2_detail": {
+    "message": "Find Ancient Tomb near Route 120."
+  },
+  "guide_registeel_3_label": {
+    "message": "Open the door"
+  },
+  "guide_registeel_3_title": {
+    "message": "Show the tablet a Flying-type Pokémon"
+  },
+  "guide_registeel_3_detail": {
+    "message": "Choose Show Pokémon and select a Flying-type Pokémon to open the door to Registeel."
+  },
+  "guide_keldeo_1_label": {
+    "message": "Prepare"
+  },
+  "guide_keldeo_1_title": {
+    "message": "Bring all three swordsmen"
+  },
+  "guide_keldeo_1_detail": {
+    "message": "Complete the Unova League, then put Cobalion, Terrakion and Virizion in your adventure party."
+  },
+  "guide_keldeo_2_label": {
+    "message": "Go to the temple"
+  },
+  "guide_keldeo_2_title": {
+    "message": "Find the tablet at Moor of Icirrus"
+  },
+  "guide_keldeo_2_detail": {
+    "message": "Enter the tablet room marked The three swords."
+  },
+  "guide_keldeo_3_label": {
+    "message": "Open the door"
+  },
+  "guide_keldeo_3_title": {
+    "message": "Choose one of the three swordsmen"
+  },
+  "guide_keldeo_3_detail": {
+    "message": "Select Show Pokémon and choose any of the three. Keep all three in your party to open the door to Keldeo."
+  },
+  "guide_landorus_1_label": {
+    "message": "Prepare"
+  },
+  "guide_landorus_1_title": {
+    "message": "Bring Tornadus and Thundurus"
+  },
+  "guide_landorus_1_detail": {
+    "message": "Complete the Unova League, then put both Tornadus and Thundurus in your adventure party."
+  },
+  "guide_landorus_2_label": {
+    "message": "Go to the temple"
+  },
+  "guide_landorus_2_title": {
+    "message": "Enter the tablet room in Abundant Shrine"
+  },
+  "guide_landorus_2_detail": {
+    "message": "Find the tablet marked The wind and the lightning."
+  },
+  "guide_landorus_3_label": {
+    "message": "Open the door"
+  },
+  "guide_landorus_3_title": {
+    "message": "Show the tablet either Pokémon"
+  },
+  "guide_landorus_3_detail": {
+    "message": "Select Show Pokémon and choose Tornadus or Thundurus. With both in your party, the door to Landorus opens."
+  },
+  "guide_cubone_title": {
+    "message": "Obtain Cubone"
+  },
+  "guide_cubone_1_label": {
+    "message": "Get the scope"
+  },
+  "guide_cubone_1_title": {
+    "message": "Complete Team Rocket Hideout"
+  },
+  "guide_cubone_1_detail": {
+    "message": "Complete Team Rocket Hideout in Saffron City, Chapter 6, to get the Silph Scope."
+  },
+  "guide_cubone_2_label": {
+    "message": "Return"
+  },
+  "guide_cubone_2_title": {
+    "message": "Return to Pokémon Tower"
+  },
+  "guide_cubone_2_detail": {
+    "message": "Go back to Pokémon Tower in Chapter 5. The Silph Scope reveals hidden Pokémon."
+  },
+  "guide_cubone_3_label": {
+    "message": "Obtain Cubone"
+  },
+  "guide_cubone_3_title": {
+    "message": "Complete the Marowak battle at the top of the tower"
+  },
+  "guide_cubone_3_detail": {
+    "message": "Complete the level 45 Marowak encounter to receive a level 30 Cubone."
+  },
+  "guide_kecleon_1_label": {
+    "message": "Story"
+  },
+  "guide_kecleon_1_title": {
+    "message": "Follow the Feather Badge story"
+  },
+  "guide_kecleon_1_detail": {
+    "message": "Reach Chapter 38 and complete Steven's Route 120 event to unlock the Devon Scope."
+  },
+  "guide_kecleon_2_label": {
+    "message": "Reveal"
+  },
+  "guide_kecleon_2_title": {
+    "message": "Complete the Devon Scope event"
+  },
+  "guide_kecleon_2_detail": {
+    "message": "After the event, hidden Kecleon are revealed on the relevant routes."
+  },
+  "guide_kecleon_3_label": {
+    "message": "Search and catch"
+  },
+  "guide_kecleon_3_title": {
+    "message": "Explore Routes 119, 120 or 123"
+  },
+  "guide_kecleon_3_detail": {
+    "message": "Return to any of these routes to encounter and catch Kecleon."
+  },
+  "guide_shoal_cave_title": {
+    "message": "Open the Ice Room"
+  },
+  "guide_shoal_cave_1_label": {
+    "message": "Go to the cave"
+  },
+  "guide_shoal_cave_1_title": {
+    "message": "Go to Shoal Cave in Chapter 40"
+  },
+  "guide_shoal_cave_1_detail": {
+    "message": "Unlock the Mind Badge area, then visit Shoal Cave."
+  },
+  "guide_shoal_cave_2_label": {
+    "message": "Low tide"
+  },
+  "guide_shoal_cave_2_title": {
+    "message": "Wait for Low Tide"
+  },
+  "guide_shoal_cave_2_detail": {
+    "message": "Check the tide in-game. High and low tides alternate every 3 hours. Enter the Ice Room at Low Tide."
+  },
+  "guide_shoal_cave_3_label": {
+    "message": "Explore"
+  },
+  "guide_shoal_cave_3_title": {
+    "message": "Catch Pokémon and find a Prism Scale"
+  },
+  "guide_shoal_cave_3_detail": {
+    "message": "Explore the Ice Room to encounter Snorunt and Spheal and find a Prism Scale. Use it to evolve Feebas into Milotic."
+  },
+  "guide_spiritomb_1_title": {
+    "message": "Register all 16 Ghost-type species"
+  },
+  "guide_spiritomb_1_detail": {
+    "message": "Register all the Pokémon shown above in the Pokédex to unlock Soul drops."
+  },
+  "guide_spiritomb_2_title": {
+    "message": "Collect 108 Souls"
+  },
+  "guide_spiritomb_2_detail": {
+    "message": "Defeat wild Ghost-type Pokémon on Sinnoh story routes. Each defeat has a 20% chance to drop a Soul."
+  },
+  "guide_spiritomb_3_label": {
+    "message": "Night"
+  },
+  "guide_spiritomb_3_title": {
+    "message": "Visit Hallowed Tower at night"
+  },
+  "guide_spiritomb_3_detail": {
+    "message": "Bring 108 Souls to the tower on Route 209, Chapter 52, from 20:00 to 07:59 in game time."
+  },
+  "guide_spiritomb_4_label": {
+    "message": "Encounter Spiritomb"
+  },
+  "guide_spiritomb_4_title": {
+    "message": "Complete the Spiritomb battle"
+  },
+  "guide_spiritomb_4_detail": {
+    "message": "Encounter a level 30 Spiritomb at the tower. Complete the quest to unlock wild Spiritomb encounters at night and breeding in Day Care."
+  },
+  "guide_rotom_1_label": {
+    "message": "Go to the mansion"
+  },
+  "guide_rotom_1_title": {
+    "message": "Visit Old Chateau"
+  },
+  "guide_rotom_1_detail": {
+    "message": "Unlock Chapter 50, the Forest Badge area, and visit Old Chateau."
+  },
+  "guide_rotom_2_label": {
+    "message": "Night"
+  },
+  "guide_rotom_2_title": {
+    "message": "Find the TV event"
+  },
+  "guide_rotom_2_detail": {
+    "message": "Visit at night in the game, from 20:00 to 07:59, for the event where the TV turns itself on."
+  },
+  "guide_rotom_2_place_2": {
+    "message": "Night"
+  },
+  "guide_rotom_3_label": {
+    "message": "Catch Rotom"
+  },
+  "guide_rotom_3_title": {
+    "message": "Encounter a level 20 Rotom"
+  },
+  "guide_rotom_3_detail": {
+    "message": "Complete the TV event to encounter and catch Rotom. You need the base Rotom before seeking its appliance forms."
+  },
+  "guide_rotom_heat_1_label": {
+    "message": "Base Rotom"
+  },
+  "guide_rotom_heat_1_title": {
+    "message": "Catch Rotom in Old Chateau first"
+  },
+  "guide_rotom_heat_1_detail": {
+    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+  },
+  "guide_rotom_heat_2_label": {
+    "message": "Conditions"
+  },
+  "guide_rotom_heat_2_title": {
+    "message": "Sun or volcanic ash"
+  },
+  "guide_rotom_heat_2_detail": {
+    "message": "Visit Route 227 in sun or volcanic ash."
+  },
+  "guide_rotom_heat_3_label": {
+    "message": "Find the form"
+  },
+  "guide_rotom_heat_3_title": {
+    "message": "Repeat the route until the event appears"
+  },
+  "guide_rotom_heat_3_detail": {
+    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+  },
+  "guide_rotom_wash_1_label": {
+    "message": "Base Rotom"
+  },
+  "guide_rotom_wash_1_title": {
+    "message": "Catch Rotom in Old Chateau first"
+  },
+  "guide_rotom_wash_1_detail": {
+    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+  },
+  "guide_rotom_wash_2_label": {
+    "message": "Conditions"
+  },
+  "guide_rotom_wash_2_title": {
+    "message": "Rain or Storm"
+  },
+  "guide_rotom_wash_2_detail": {
+    "message": "Visit Route 213 during Rain or Storm."
+  },
+  "guide_rotom_wash_3_label": {
+    "message": "Find the form"
+  },
+  "guide_rotom_wash_3_title": {
+    "message": "Repeat the route until the event appears"
+  },
+  "guide_rotom_wash_3_detail": {
+    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+  },
+  "guide_rotom_frost_1_label": {
+    "message": "Base Rotom"
+  },
+  "guide_rotom_frost_1_title": {
+    "message": "Catch Rotom in Old Chateau first"
+  },
+  "guide_rotom_frost_1_detail": {
+    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+  },
+  "guide_rotom_frost_2_label": {
+    "message": "Conditions"
+  },
+  "guide_rotom_frost_2_title": {
+    "message": "Night and Blizzard"
+  },
+  "guide_rotom_frost_2_detail": {
+    "message": "Visit Route 217 at night, from 20:00 to 07:59, during a Blizzard."
+  },
+  "guide_rotom_frost_3_label": {
+    "message": "Find the form"
+  },
+  "guide_rotom_frost_3_title": {
+    "message": "Repeat the route until the event appears"
+  },
+  "guide_rotom_frost_3_detail": {
+    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+  },
+  "guide_rotom_fan_1_label": {
+    "message": "Base Rotom"
+  },
+  "guide_rotom_fan_1_title": {
+    "message": "Catch Rotom in Old Chateau first"
+  },
+  "guide_rotom_fan_1_detail": {
+    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+  },
+  "guide_rotom_fan_2_label": {
+    "message": "Conditions"
+  },
+  "guide_rotom_fan_2_title": {
+    "message": "Wait for Storm"
+  },
+  "guide_rotom_fan_2_detail": {
+    "message": "Visit Valley Windworks during Storm."
+  },
+  "guide_rotom_fan_3_label": {
+    "message": "Find the form"
+  },
+  "guide_rotom_fan_3_title": {
+    "message": "Repeat the route until the event appears"
+  },
+  "guide_rotom_fan_3_detail": {
+    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+  },
+  "guide_rotom_mow_1_label": {
+    "message": "Base Rotom"
+  },
+  "guide_rotom_mow_1_title": {
+    "message": "Catch Rotom in Old Chateau first"
+  },
+  "guide_rotom_mow_1_detail": {
+    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+  },
+  "guide_rotom_mow_2_label": {
+    "message": "Conditions"
+  },
+  "guide_rotom_mow_2_title": {
+    "message": "Visit during the day"
+  },
+  "guide_rotom_mow_2_detail": {
+    "message": "Visit Trophy Garden during the in-game daytime, from 08:00 to 19:59."
+  },
+  "guide_rotom_mow_3_label": {
+    "message": "Find the form"
+  },
+  "guide_rotom_mow_3_title": {
+    "message": "Repeat the route until the event appears"
+  },
+  "guide_rotom_mow_3_detail": {
+    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+  },
+  "guide_manaphy_phione_title": {
+    "message": "Obtain Manaphy & Phione"
+  },
+  "guide_manaphy_phione_1_label": {
+    "message": "Prepare"
+  },
+  "guide_manaphy_phione_1_title": {
+    "message": "Complete the Sinnoh League and hatch 20 eggs"
+  },
+  "guide_manaphy_phione_1_detail": {
+    "message": "Complete the Sinnoh League and hatch a total of 20 eggs in Day Care."
+  },
+  "guide_manaphy_phione_2_label": {
+    "message": "Get the egg"
+  },
+  "guide_manaphy_phione_2_title": {
+    "message": "Explore one of the three water routes"
+  },
+  "guide_manaphy_phione_2_detail": {
+    "message": "Explore Route 220, 223 or 226 to receive a one-time Manaphy Egg. It goes to the Day Care incubator."
+  },
+  "guide_manaphy_phione_3_title": {
+    "message": "Hatch the egg to obtain Manaphy"
+  },
+  "guide_manaphy_phione_3_detail": {
+    "message": "Wait for the special egg to hatch in the incubator to receive Manaphy."
+  },
+  "guide_manaphy_phione_4_title": {
+    "message": "Breed Manaphy with Ditto"
+  },
+  "guide_manaphy_phione_4_detail": {
+    "message": "Place Manaphy and Ditto in Day Care, then collect and hatch the Phione Egg. Phione can also breed with Ditto to produce a Phione Egg."
+  },
+  "guide_larvesta_title": {
+    "message": "Obtain Larvesta"
+  },
+  "guide_larvesta_1_label": {
+    "message": "Unlock the area"
+  },
+  "guide_larvesta_1_title": {
+    "message": "Complete the Unova League"
+  },
+  "guide_larvesta_1_detail": {
+    "message": "Complete the Unova League, then return to Desert Resort in Chapter 70."
+  },
+  "guide_larvesta_2_label": {
+    "message": "Get the egg"
+  },
+  "guide_larvesta_2_title": {
+    "message": "Explore Desert Resort in sunlight"
+  },
+  "guide_larvesta_2_detail": {
+    "message": "Explore the route during sun to receive a one-time Larvesta Egg."
+  },
+  "guide_larvesta_3_label": {
+    "message": "Hatch the egg"
+  },
+  "guide_larvesta_3_title": {
+    "message": "Get Larvesta from the incubator"
+  },
+  "guide_larvesta_3_detail": {
+    "message": "The egg goes to the Day Care incubator or joins the queue if it is full. Wait for it to hatch to receive Larvesta."
+  },
+  "guide_axew_1_label": {
+    "message": "Go to the cave"
+  },
+  "guide_axew_1_title": {
+    "message": "Explore Mistralton Cave"
+  },
+  "guide_axew_1_detail": {
+    "message": "Go to Chapter 73, the Jet Badge area, then enter Mistralton Cave."
+  },
+  "guide_axew_2_label": {
+    "message": "10 fangs"
+  },
+  "guide_axew_2_title": {
+    "message": "Collect 10 Broken Fangs"
+  },
+  "guide_axew_2_detail": {
+    "message": "Keep exploring the cave. Each step has a 10% chance to find a Broken Fang."
+  },
+  "guide_axew_3_label": {
+    "message": "Find the nest"
+  },
+  "guide_axew_3_title": {
+    "message": "Trigger the Axew nest encounter"
+  },
+  "guide_axew_3_detail": {
+    "message": "Once you have 10 Broken Fangs, continue the cave event to encounter and catch Axew."
+  },
+  "guide_spiky_pichu_name": {
+    "message": "Spiky-eared Pichu"
+  },
+  "guide_spiky_pichu_title": {
+    "message": "Obtain Spiky-eared Pichu"
+  },
+  "guide_spiky_pichu_1_label": {
+    "message": "Parents"
+  },
+  "guide_spiky_pichu_1_title": {
+    "message": "Put Pikachu or Raichu in Day Care"
+  },
+  "guide_spiky_pichu_1_detail": {
+    "message": "Use Pikachu or Raichu as a parent to breed Pichu Eggs in Day Care."
+  },
+  "guide_spiky_pichu_2_label": {
+    "message": "Hatch the egg"
+  },
+  "guide_spiky_pichu_2_title": {
+    "message": "Hatch the Pichu Eggs"
+  },
+  "guide_spiky_pichu_2_detail": {
+    "message": "Each Pichu Egg from those parents has a 1% chance of hatching into Spiky-eared Pichu."
+  },
+  "guide_spiky_pichu_3_label": {
+    "message": "Obtain Pichu"
+  },
+  "guide_spiky_pichu_3_title": {
+    "message": "Check for Spiky-eared Pichu after hatching"
+  },
+  "guide_spiky_pichu_3_detail": {
+    "message": "Each save can have at most one Spiky-eared Pichu. This form cannot evolve or breed."
+  },
+  "guide_cresselia_1_label": {
+    "message": "Unlock the island"
+  },
+  "guide_cresselia_1_title": {
+    "message": "Complete the Sinnoh League"
+  },
+  "guide_cresselia_1_detail": {
+    "message": "Complete the Sinnoh League to unlock Cresselia's area."
+  },
+  "guide_cresselia_2_label": {
+    "message": "Full moon"
+  },
+  "guide_cresselia_2_title": {
+    "message": "Wait for a full moon night in the game"
+  },
+  "guide_cresselia_2_detail": {
+    "message": "Check the in-game moon phase. Visit Fullmoon Island on a Full Moon night."
+  },
+  "guide_cresselia_3_label": {
+    "message": "Encounter Cresselia"
+  },
+  "guide_cresselia_3_title": {
+    "message": "Enter Cresselia's area"
+  },
+  "guide_cresselia_3_detail": {
+    "message": "When the island opens during the right moon phase, enter the Legendary area to encounter and catch a level 100 Cresselia."
+  },
+  "guide_darkrai_1_label": {
+    "message": "Prepare"
+  },
+  "guide_darkrai_1_title": {
+    "message": "Catch Cresselia first"
+  },
+  "guide_darkrai_1_detail": {
+    "message": "You must own Cresselia to unlock access to Newmoon Island."
+  },
+  "guide_darkrai_2_label": {
+    "message": "New moon"
+  },
+  "guide_darkrai_2_title": {
+    "message": "Wait for a new moon night in the game"
+  },
+  "guide_darkrai_2_detail": {
+    "message": "Check the moon phase and visit Newmoon Island on a New Moon night."
+  },
+  "guide_darkrai_3_label": {
+    "message": "Encounter Darkrai"
+  },
+  "guide_darkrai_3_title": {
+    "message": "Enter Darkrai's area"
+  },
+  "guide_darkrai_3_detail": {
+    "message": "When the requirements and moon phase are right, enter the Legendary area to encounter and catch a level 100 Darkrai."
+  },
+  "guide_zygarde_1_label": {
+    "message": "Prepare"
+  },
+  "guide_zygarde_1_title": {
+    "message": "Own Xerneas and Yveltal"
+  },
+  "guide_zygarde_1_detail": {
+    "message": "After the Kalos League, unlock Xerneas by hatching 50 eggs and Yveltal by defeating 30,000 Pokémon. Catch both."
+  },
+  "guide_zygarde_2_label": {
+    "message": "100 cells"
+  },
+  "guide_zygarde_2_title": {
+    "message": "Collect 100 Zygarde Cells"
+  },
+  "guide_zygarde_2_detail": {
+    "message": "Once you own both Pokémon, battle in Kalos. Each battle has a 5% chance to drop a Zygarde Cell."
+  },
+  "guide_zygarde_3_label": {
+    "message": "Unlock the cave"
+  },
+  "guide_zygarde_3_title": {
+    "message": "Enter Terminus Cave"
+  },
+  "guide_zygarde_3_detail": {
+    "message": "Collect all 100 cells and keep Xerneas and Yveltal to unlock Zygarde's area."
+  },
+  "guide_zygarde_4_label": {
+    "message": "Catch Zygarde"
+  },
+  "guide_zygarde_4_title": {
+    "message": "Encounter a level 100 Zygarde"
+  },
+  "guide_zygarde_4_detail": {
+    "message": "Enter the unlocked Legendary area to encounter and catch Zygarde."
+  },
+  "guide_diancie_title": {
+    "message": "Catch Carbink & Diancie"
+  },
+  "guide_diancie_1_label": {
+    "message": "Go to Kalos"
+  },
+  "guide_diancie_1_title": {
+    "message": "Battle on Kalos routes"
+  },
+  "guide_diancie_1_detail": {
+    "message": "Keep battling on Kalos routes to trigger a Horde event. Each battle has a 2.5% chance to spawn a horde."
+  },
+  "guide_diancie_2_label": {
+    "message": "Catch Carbink"
+  },
+  "guide_diancie_2_title": {
+    "message": "Catch Carbink from a Pokémon horde"
+  },
+  "guide_diancie_2_detail": {
+    "message": "The Horde includes Carbink. Catch it to unlock Diancie's area."
+  },
+  "guide_diancie_3_label": {
+    "message": "Encounter Diancie"
+  },
+  "guide_diancie_3_title": {
+    "message": "Enter Reflection Cave"
+  },
+  "guide_diancie_3_detail": {
+    "message": "Once you own Carbink, open the Reflection Cave Legendary area to encounter a level 100 Diancie."
+  },
+  "guide_goodra_title": {
+    "message": "Evolve Goodra"
+  },
+  "guide_goodra_map": {
+    "message": "Kalos · Evolve Sliggoo"
+  },
+  "guide_goodra_1_label": {
+    "message": "Prepare"
+  },
+  "guide_goodra_1_title": {
+    "message": "Raise Sliggoo to level 50"
+  },
+  "guide_goodra_1_detail": {
+    "message": "Have a Sliggoo at level 50 or higher."
+  },
+  "guide_goodra_2_label": {
+    "message": "Weather"
+  },
+  "guide_goodra_2_title": {
+    "message": "Find a place with Rain, Storm or Fog"
+  },
+  "guide_goodra_2_detail": {
+    "message": "Check the area's in-game weather before evolving."
+  },
+  "guide_goodra_3_label": {
+    "message": "Evolve"
+  },
+  "guide_goodra_3_title": {
+    "message": "Evolve Sliggoo into Goodra"
+  },
+  "guide_goodra_3_detail": {
+    "message": "Evolve Sliggoo when it meets the level and weather requirements."
+  },
+  "guide_red_gyarados_name": {
+    "message": "Red Gyarados"
+  },
+  "guide_red_gyarados_title": {
+    "message": "Catch Red Gyarados"
+  },
+  "guide_red_gyarados_1_label": {
+    "message": "Go to the lake"
+  },
+  "guide_red_gyarados_1_title": {
+    "message": "Go to Lake of Rage"
+  },
+  "guide_red_gyarados_1_detail": {
+    "message": "Unlock Chapter 21 in Johto, then go to Lake of Rage."
+  },
+  "guide_red_gyarados_2_label": {
+    "message": "Wait for a storm"
+  },
+  "guide_red_gyarados_2_title": {
+    "message": "Explore the lake during Storm"
+  },
+  "guide_red_gyarados_2_detail": {
+    "message": "While Storm is active, continue the route to trigger the Red Gyarados event."
+  },
+  "guide_red_gyarados_3_label": {
+    "message": "Encounter the Shiny"
+  },
+  "guide_red_gyarados_3_title": {
+    "message": "Catch a level 58 Red Gyarados"
+  },
+  "guide_red_gyarados_3_detail": {
+    "message": "This is a fixed Shiny Gyarados encounter. Catch it when it appears in the event battle."
+  },
+  "guide_snorlax_1_label": {
+    "message": "Go to the route"
+  },
+  "guide_snorlax_1_title": {
+    "message": "Go to Route 12 in Chapter 5"
+  },
+  "guide_snorlax_1_detail": {
+    "message": "Advance the Kanto story to Chapter 5 and go to Route 12."
+  },
+  "guide_snorlax_2_label": {
+    "message": "Roadblock"
+  },
+  "guide_snorlax_2_title": {
+    "message": "Continue to the Snorlax encounter"
+  },
+  "guide_snorlax_2_detail": {
+    "message": "A level 38 Snorlax appears in the fixed roadblock battle. Fight it to catch it."
+  },
+  "guide_sudowoodo_1_label": {
+    "message": "Go to the route"
+  },
+  "guide_sudowoodo_1_title": {
+    "message": "Go to Route 36 in Chapter 18"
+  },
+  "guide_sudowoodo_1_detail": {
+    "message": "Advance the Johto story to Chapter 18 and go to Route 36."
+  },
+  "guide_sudowoodo_2_label": {
+    "message": "Strange tree"
+  },
+  "guide_sudowoodo_2_title": {
+    "message": "Start the strange tree roadblock battle"
+  },
+  "guide_sudowoodo_2_detail": {
+    "message": "Continue to the strange tree event to encounter and catch a level 30 Sudowoodo."
+  },
+  "extension_description": {
+    "message": "Track PokeCatch Raid schedules, weather, progress and personal reminders."
+  },
+  "pin_pokemon": {
+    "message": "Pin "
+  },
+  "chapter_join": {
+    "message": " · Chapter "
+  },
+  "roaming_legendary": {
+    "message": "Roaming Legendary"
+  },
+  "page_prefix": {
+    "message": "Page "
+  },
+  "stars_suffix": {
+    "message": " stars"
+  },
+  "out_of_5_stars_suffix": {
+    "message": " / 5 stars"
+  },
+  "post_unavailable": {
+    "message": "This post is no longer available."
+  },
+  "team_edit_forbidden": {
+    "message": "You do not have permission to edit this team."
+  },
+  "team_delete_forbidden": {
+    "message": "You do not have permission to delete this team."
+  },
+  "boss_removed": {
+    "message": "This boss is no longer in the Community catalog."
+  },
+  "anonymous_session_required": {
+    "message": "An anonymous session is required for this action."
+  },
+  "invalid_rating": {
+    "message": "Choose 1 to 5 stars."
+  },
+  "rating_forbidden": {
+    "message": "You cannot rate your own post or a post that is no longer available."
+  },
+  "web_issue_title": {
+    "message": "[Web issue] "
+  },
+  "web_issue_body": {
+    "message": "**Affected page or feature**\n(PokeCatch or Poke catch master)\n\n**Steps to reproduce**\n\n**Actual and expected results**\n\n**Browser and extension version**\nOnly attach screenshots with personal information hidden."
+  },
+  "resource_loop_title": {
+    "message": "Resource Loops"
+  },
+  "resource_loop_help": {
+    "message": "Find unlocked maps for your farming goal and progress."
+  },
+  "resource_recommendations": {
+    "message": "Recommended maps"
+  },
+  "resource_goal": {
+    "message": "Farming goal"
+  },
+  "resource_goal_money": {
+    "message": "Money"
+  },
+  "resource_goal_xp": {
+    "message": "Battle XP"
+  },
+  "resource_goal_candy": {
+    "message": "EXP Candy"
+  },
+  "resource_goal_mixed": {
+    "message": "Money, XP and candy"
+  },
+  "resource_goal_berry": {
+    "message": "Berry"
+  },
+  "resource_league": {
+    "message": "$REGION$ League",
+    "placeholders": {
+      "region": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_entire_league": {
+    "message": "Loop the whole League"
+  },
+  "resource_berries_lap": {
+    "message": "Expected berries/lap"
+  },
+  "resource_berry_badges": {
+    "message": "Badges before this map"
+  },
+  "resource_rate_money": {
+    "message": "Money/h"
+  },
+  "resource_rate_xp": {
+    "message": "Battle XP/h"
+  },
+  "resource_rate_candy": {
+    "message": "Candy XP/h"
+  },
+  "resource_lap_time": {
+    "message": "Lap time"
+  },
+  "resource_sync_title": {
+    "message": "Sync the game"
+  },
+  "resource_sync_body": {
+    "message": "Open PokeCatch and select Sync to see the maps you have unlocked."
+  },
+  "resource_missing_table": {
+    "message": "The berry drop table for this version is unavailable. Try syncing again."
+  },
+  "resource_berry_source": {
+    "message": "Route drops from $VERSION$. Berries per lap assume a full clear and exclude town events.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_benchmark_source": {
+    "message": "Reference simulation from v0.6.2 (04653a29e3). Actual yields depend on your team and game version."
+  },
+  "resource_mixed_source": {
+    "message": "The three metrics have equal weight. Each is scaled to its highest reference value."
+  },
+  "resource_no_berries": {
+    "message": "No unlocked map drops this berry on routes under the current conditions."
+  },
+  "resource_no_benchmarks": {
+    "message": "There are no reference results for this goal on your unlocked maps."
+  },
+  "resource_tower_shop": {
+    "message": "Battle Tower shop"
+  },
+  "resource_tower_floor": {
+    "message": "Floor $FLOOR$ and up",
+    "placeholders": {
+      "floor": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_tower_roam": {
+    "message": "Requires roaming Pokémon"
+  }
+}

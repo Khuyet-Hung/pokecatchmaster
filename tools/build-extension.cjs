@@ -1,9 +1,10 @@
 // Package the same runtime files for each browser; only the generated manifest differs.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const dependencies=['reference.js','game-model.js','core.js','supabase-config.js','community.js','community-worker.js'];
+const extensionRoot=path.join(root,'extension');
+const dependencies=['i18n.js','reference.js','game-model.js','core.js','supabase-config.js','community.js','community-worker.js'];
 function manifestFor(target){
- const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+ const manifest=JSON.parse(fs.readFileSync(path.join(extensionRoot,'manifest.json'),'utf8'));
  if(target==='firefox'){
   manifest.background={scripts:[...dependencies,'background.js']};
   manifest.browser_specific_settings={
@@ -16,11 +17,16 @@ function manifestFor(target){
 }
 // Start from extension entrypoints and follow local HTML/CSS/worker dependencies.
 // Tooling snapshots, old icons and unrelated source files never enter the package.
-function runtimeFiles(manifest,sourceRoot=root){
+function runtimeFiles(manifest,sourceRoot=extensionRoot){
  const files=new Set(),pending=['dashboard.html',manifest.action.default_popup,
   ...(manifest.background.scripts||[manifest.background.service_worker]),
   ...manifest.content_scripts.flatMap(script=>[...(script.js||[]),...(script.css||[])]),
   ...Object.values(manifest.icons),...Object.values(manifest.action.default_icon)];
+ if(manifest.default_locale){
+  for(const locale of fs.readdirSync(path.join(sourceRoot,'_locales'),{withFileTypes:true})){
+   if(locale.isDirectory())pending.push('_locales/'+locale.name+'/messages.json');
+  }
+ }
  const include=(value,from)=>{
   if(!value||/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value))return;
   const local=value.split(/[?#]/)[0];
@@ -49,7 +55,7 @@ async function build(target){
  fs.mkdirSync(output,{recursive:true});
  for(const file of files){
   fs.mkdirSync(path.dirname(path.join(output,file)),{recursive:true});
-  fs.copyFileSync(path.join(root,file),path.join(output,file));
+  fs.copyFileSync(path.join(extensionRoot,file),path.join(output,file));
  }
  fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
  const webExt=(await import('web-ext')).default;

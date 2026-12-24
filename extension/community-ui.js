@@ -1,30 +1,65 @@
 /* Dashboard community view. Shared DOM helpers are defined in dashboard.js. */
 const MegaCommunityUI=(()=>{
+ const {t,legacy}=MegaI18n;
  const state={started:false,configured:false,loading:false,error:'',catalog:[],stage:null,items:[],recommendations:null,total:0,page:0,sort:'recommended',query:'',busy:false,sequence:0};
  const versionRequests=new Map();
+ let catalogRequest,requestedMegaId;
+ const errorMessages=new Map([
+  ['PGRST202','supabase_is_missing_the_community_schema_run'],
+  ['anonymous_provider_disabled','anonymous_sign_ins_are_disabled_in_supabase'],
+  ['rate_limited','too_many_requests_try_again_shortly']
+ ]);
  const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
  async function call(action,values={}){
   const extensionAPI=globalThis.browser||globalThis.chrome;
-  if(!extensionAPI?.runtime?.sendMessage)throw Error('Mở Cộng đồng trong extension Poke catch master để kết nối.');
+  if(!extensionAPI?.runtime?.sendMessage)throw Error(t('open_community_in_the_poke_catch_master'));
   if(action==='save'||action==='updateNotes'){
    const status=await extensionAPI.runtime.sendMessage({type:'megadesk-community',action:'status'});
    if(!status?.ok||status.data?.apiVersion!==2||status.data?.project!==MegaCommunityConfig.url)
-    throw Error('Extension đang chạy bản nền cũ. Tải lại tiện ích Poke catch master trong trình duyệt rồi mở lại dashboard. Ghi chú chưa được gửi.');
+    throw Error(t('the_extension_background_is_out_of_date'));
   }
   const response=await extensionAPI.runtime.sendMessage({type:'megadesk-community',action,...values});
-  if(!response?.ok)throw Error(response?.error||'Không kết nối được cộng đồng. Hãy tải lại extension.');
+  if(!response?.ok){
+   const key=errorMessages.get(response?.code);
+   throw Error(key?t(key):legacy(response?.error)||t('could_not_connect_to_community_reload_the'));
+  }
   return response.data;
  }
  function repaint(){if(view==='community')render();}
- async function loadCatalog(){
-  state.loading=true;state.error='';repaint();
-  try{
-   const status=await call('status');state.configured=status.configured;
-   if(!status.configured)throw Error('Cộng đồng chưa được cấu hình Supabase.');
-   state.catalog=(await call('catalog')).filter(stage=>stage.kind==='legendary'&&stage.active!==false&&['capture','roaming','world_boss','mega_legendary'].includes(stage.encounter_type))
-    .sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}));
-  }catch(error){state.error=error.message;}
-  finally{state.loading=false;repaint();}
+ function loadCatalog(){
+  if(catalogRequest)return catalogRequest;
+  state.loading=true;state.error='';
+  catalogRequest=(async()=>{
+   try{
+    const status=await call('status');state.configured=status.configured;
+    if(!status.configured)throw Error(t('supabase_is_not_configured_for_community'));
+    state.catalog=(await call('catalog')).filter(stage=>stage.kind==='legendary'&&stage.active!==false&&['capture','roaming','world_boss','mega_legendary'].includes(stage.encounter_type))
+     .sort((a,b)=>a.name.localeCompare(b.name,MegaI18n.locale(),{numeric:true}));
+   }catch(error){state.error=error.message;}
+   finally{catalogRequest=null;state.loading=false;}
+   if(!state.error&&selectRequestedMega())return;
+   repaint();
+  })();
+  repaint();
+  return catalogRequest;
+ }
+ function selectRequestedMega(){
+  const id=requestedMegaId;
+  requestedMegaId=null;
+  const stage=state.catalog.find(entry=>entry.encounter_type==='mega_legendary'&&entry.pokemon_id===id);
+  if(!stage)return false;
+  choose(stage);
+  return true;
+ }
+ function openMegaBoss(id){
+  state.sequence++;
+  state.stage=null;state.items=[];state.recommendations=null;state.query='';state.loading=false;
+  requestedMegaId=id;
+  if(catalogRequest){state.loading=true;return;}
+  if(!state.error&&selectRequestedMega())return;
+  requestedMegaId=id;
+  state.started=true;
+  void loadCatalog();
  }
  async function loadPosts(){
   const sequence=++state.sequence;state.loading=true;state.error='';repaint();
@@ -55,12 +90,12 @@ const MegaCommunityUI=(()=>{
  async function removePost(id){
   if(state.busy)return;state.busy=true;
   $('community-dialog').close();
-  try{await call('remove',{id});await loadPosts();notice('Đã lưu thay đổi.');}
+  try{await call('remove',{id});await loadPosts();notice(t('changes_saved'));}
   catch(error){notice(error.message,true);}
   finally{state.busy=false;}
  }
  function choose(stage){state.stage=stage;state.page=0;state.items=[];state.recommendations=null;void loadPosts();}
- const encounterLabel=stage=>({capture:'Thu phục',roaming:'Legendary lang thang',world_boss:'World Boss',mega_legendary:'Mega Legendary'}[stage.encounter_type]||'Legendary');
+ const encounterLabel=stage=>({capture:t('catch_2'),roaming:t('roaming_legendary'),world_boss:'World Boss',mega_legendary:'Mega Legendary'}[stage.encounter_type]||'Legendary');
  function bossIdentity(stage,size=88){
   return div('community-boss-identity',sprite({id:stage.pokemon_id},size,false),div('community-boss-copy',chip(encounterLabel(stage)),n('h3',{},stage.name),muted([stage.region,stage.location].filter(Boolean).join(' · '))));
  }
@@ -69,7 +104,7 @@ const MegaCommunityUI=(()=>{
   const matches=state.catalog.filter(stage=>terms.every(term=>normalize([stage.name,stage.region,stage.location,stage.search_text].join(' ')).includes(term)));
   const target=$('community-catalog');
   target.replaceChildren(...(matches.length?matches.map(stage=>n('button',{type:'button',class:'community-stage',onclick:()=>choose(stage)},
-   bossIdentity(stage),n('span',{class:'community-count'},stage.post_count+' đội hình →'))):[div('empty',n('h3',{},'Không tìm thấy boss'),n('p',{},'Thử tên Legendary hoặc địa điểm khác.'))]));
+   bossIdentity(stage),n('span',{class:'community-count'},stage.post_count+t('teams')))):[div('empty',n('h3',{},t('boss_not_found')),n('p',{},t('try_another_legendary_pokemon_or_location')))]));
  }
  function uiIcon(path,cls=''){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -78,8 +113,8 @@ const MegaCommunityUI=(()=>{
  }
  const starIcon=()=>uiIcon('m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z','community-star-icon');
  function ratingBadge(post){
-  return n('span',{class:'community-rating'+(!post.rating_count?' is-unrated':''),'aria-label':post.rating_count?Number(post.rating_average).toFixed(1)+' trên 5 sao, '+post.rating_count+' đánh giá':'Chưa có đánh giá'},starIcon(),
-   post.rating_count?n('strong',{},Number(post.rating_average).toFixed(1).replace('.',',')):null,n('span',{},post.rating_count?post.rating_count+' đánh giá':'Chưa có đánh giá'));
+  return n('span',{class:'community-rating'+(!post.rating_count?' is-unrated':''),'aria-label':post.rating_count?Number(post.rating_average).toFixed(1)+t('out_of_5_stars')+post.rating_count+t('ratings'):t('no_ratings_yet')},starIcon(),
+   post.rating_count?n('strong',{},new Intl.NumberFormat(MegaI18n.locale(),{minimumFractionDigits:1,maximumFractionDigits:1}).format(Number(post.rating_average))):null,n('span',{},post.rating_count?post.rating_count+t('ratings'):t('no_ratings_yet')));
  }
  function gameVersion(value){
   const version=G.formatGameVersion(value);
@@ -95,9 +130,9 @@ const MegaCommunityUI=(()=>{
  }
  function versionBadge(value){
   const version=G.formatGameVersion(value);
-  const pending=!version&&G.isGameBuild(value),unknown='Chưa xác định phiên bản';
-  const badge=n('small',{class:'community-version',title:'Phiên bản game · chỉ đọc'},version?'Phiên bản: '+version:pending?'Đang tra phiên bản…':unknown);
-  if(pending)void gameVersion(value).then(result=>{badge.textContent=result?'Phiên bản: '+result:unknown;});
+  const pending=!version&&G.isGameBuild(value),unknown=t('version_unknown');
+  const badge=n('small',{class:'community-version',title:t('game_version_read_only')},version?t('version_3')+version:pending?t('looking_up_version'):unknown);
+  if(pending)void gameVersion(value).then(result=>{badge.textContent=result?t('version_3')+result:unknown;});
   return badge;
  }
  function postCard(post){
@@ -106,40 +141,40 @@ const MegaCommunityUI=(()=>{
    if(event.target===event.currentTarget&&['Enter',' '].includes(event.key)){event.preventDefault();open();}
   }},div('community-post-head',n('h3',{},post.title),versionBadge(post.game_version)),
    MegaCommunityTeams.strip(post.team,{compact:true,passive:true}),
-   div('community-post-footer',ratingBadge(post),post.is_owner?chip('Bài của bạn'):null,muted(postDate(post.created_at))),
-   post.my_rating?n('span',{class:'community-my-rating'},starIcon(),n('span',{},'Bạn đã đánh giá '+post.my_rating+'/5')):null);
+   div('community-post-footer',ratingBadge(post),post.is_owner?chip(t('your_post')):null,muted(postDate(post.created_at))),
+   post.my_rating?n('span',{class:'community-my-rating'},starIcon(),n('span',{},t('your_rating')+post.my_rating+'/5')):null);
  }
  function postDate(value){
   const ms=Date.parse(value);if(!Number.isFinite(ms))return '—';
   const zone=['Asia/Ho_Chi_Minh','UTC'].includes(prefs.settings.timezone)?prefs.settings.timezone:undefined;
-  return new Intl.DateTimeFormat('vi-VN',{timeZone:zone,day:'2-digit',month:'2-digit',year:'numeric'}).format(ms);
+  return new Intl.DateTimeFormat(MegaI18n.locale(),{timeZone:zone,day:'2-digit',month:'2-digit',year:'numeric'}).format(ms);
  }
  function listTools(){
-  const options=[['recommended','Đề xuất'],['newest','Mới nhất'],['ratings','Nhiều đánh giá']];
-  return div('community-list-tools',div('community-list-count',n('strong',{},state.total+' đội hình'),n('span',{class:'muted'},state.sort==='recommended'&&MegaCommunityTeams.ownedCount([])===null?'Đồng bộ game để cộng điểm Pokémon đã sở hữu.':'Chọn đội hình để xem chi tiết')),
-   n('div',{class:'community-sort',role:'group','aria-label':'Sắp xếp đội hình'},options.map(([value,label])=>n('button',{type:'button','aria-pressed':String(state.sort===value),disabled:state.loading?'':null,
-    title:value==='recommended'?'Điểm sao cân bằng + 1 điểm cho mỗi Pokémon đã sở hữu đúng dạng thường/Shiny':label,onclick:()=>{state.sort=value;state.page=0;void loadPosts();}},label))),
-   n('button',{type:'button',class:'community-reload','aria-label':'Tải lại đội hình',title:'Tải lại đội hình',disabled:state.loading?'':null,onclick:()=>{void loadPosts();}},uiIcon('M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.5-1L20 9M4 15l2.4 3A7 7 0 0 0 18 17')));
+  const options=[['recommended',t('recommended')],['newest',t('newest')],['ratings',t('most_rated')]];
+  return div('community-list-tools',div('community-list-count',n('strong',{},state.total+t('teams_2')),n('span',{class:'muted'},state.sort==='recommended'&&MegaCommunityTeams.ownedCount([])===null?t('sync_the_game_to_include_pokemon_you'):t('select_a_team_to_see_details'))),
+   n('div',{class:'community-sort',role:'group','aria-label':t('sort_teams')},options.map(([value,label])=>n('button',{type:'button','aria-pressed':String(state.sort===value),disabled:state.loading?'':null,
+    title:value==='recommended'?t('balanced_star_rating_1_point_for_each'):label,onclick:()=>{state.sort=value;state.page=0;void loadPosts();}},label))),
+   n('button',{type:'button',class:'community-reload','aria-label':t('reload_teams'),title:t('reload_teams'),disabled:state.loading?'':null,onclick:()=>{void loadPosts();}},uiIcon('M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.5-1L20 9M4 15l2.4 3A7 7 0 0 0 18 17')));
  }
  function page(){
   rankRecommended();
   if(!state.started){state.started=true;void loadCatalog();}
   const toolbar=state.stage?div('community-stage-header',n('button',{type:'button',class:'community-back',onclick:()=>{state.sequence++;state.stage=null;state.items=[];state.loading=false;void loadCatalog();}},uiIcon('m14 6-6 6 6 6'),n('span',{},'Boss Legendary')),
-   div('community-stage-heading',bossIdentity(state.stage,56),btn('Chia sẻ đội hình',()=>editPost(),'primary'))):
-   div('community-intro',div('',n('h2',{},'Đội hình Legendary'),n('p',{},'Tìm boss và tham khảo đội hình do người chơi chia sẻ.')));
+   div('community-stage-heading',bossIdentity(state.stage,56),btn(t('share_a_team'),()=>editPost(),'primary'))):
+   div('community-intro',div('',n('h2',{},t('legendary_teams')),n('p',{},t('find_bosses_and_browse_teams_shared_by'))));
   let content;
-  if(state.error)content=div('empty',n('h3',{},'Chưa tải được cộng đồng'),n('p',{role:'alert'},state.error),btn('Thử lại',()=>{void(state.stage?loadPosts():loadCatalog());}));
-  else if(state.loading)content=n('p',{class:'community-status',role:'status'},'Đang tải cộng đồng…');
+  if(state.error)content=div('empty',n('h3',{},t('could_not_load_community')),n('p',{role:'alert'},legacy(state.error)),btn(t('try_again'),()=>{void(state.stage?loadPosts():loadCatalog());}));
+  else if(state.loading)content=n('p',{class:'community-status',role:'status'},t('loading_community'));
   else if(!state.stage){
-   content=state.catalog.length?n('div',{id:'community-catalog',class:'community-stage-grid'}):div('empty',n('h3',{},'Danh mục đang được chuẩn bị'),n('p',{},'Chưa có boss Legendary trong cộng đồng.'));
+   content=state.catalog.length?n('div',{id:'community-catalog',class:'community-stage-grid'}):div('empty',n('h3',{},t('catalog_in_preparation')),n('p',{},t('no_legendary_bosses_in_community_yet')));
   }else content=div('',
-   state.items.length?div('community-post-grid',state.items.map(postCard)):div('empty',n('h3',{},'Chưa có đội hình phù hợp'),n('p',{},'Chia sẻ đội hình của bạn hoặc thử bỏ bộ lọc.'),btn('Chia sẻ đội hình',()=>editPost(),'primary')),
-   state.total>20?div('community-pagination',n('button',{type:'button',class:'secondary',disabled:state.page===0?'':null,onclick:()=>{state.page--;void loadPosts();}},'← Trước'),
-    n('span',{},'Trang '+(state.page+1)+' / '+Math.ceil(state.total/20)),n('button',{type:'button',class:'secondary',disabled:(state.page+1)*20>=state.total?'':null,onclick:()=>{state.page++;void loadPosts();}},'Tiếp →')):null);
+   state.items.length?div('community-post-grid',state.items.map(postCard)):div('empty',n('h3',{},t('no_matching_teams')),n('p',{},t('share_your_team_or_clear_the_filters')),btn(t('share_a_team'),()=>editPost(),'primary')),
+   state.total>20?div('community-pagination',n('button',{type:'button',class:'secondary',disabled:state.page===0?'':null,onclick:()=>{state.page--;void loadPosts();}},t('previous')),
+    n('span',{},t('page_prefix')+(state.page+1)+' / '+Math.ceil(state.total/20)),n('button',{type:'button',class:'secondary',disabled:(state.page+1)*20>=state.total?'':null,onclick:()=>{state.page++;void loadPosts();}},t('next_3'))):null);
   const root=div('community-page',toolbar,
-   !state.stage?div('filters',n('input',{type:'search',value:state.query,placeholder:'Tìm Rayquaza, Mewtwo, Arceus, địa điểm…','aria-label':'Tìm boss Legendary',oninput:event=>{state.query=event.target.value;catalogueRows();}})):null,
+   !state.stage?div('filters',n('input',{type:'search',value:state.query,placeholder:t('search_rayquaza_mewtwo_arceus_or_a_location'),'aria-label':t('find_a_legendary_boss'),oninput:event=>{state.query=event.target.value;catalogueRows();}})):null,
    state.stage?listTools():null,n('div',{'aria-live':'polite'},content),
-   n('p',{class:'community-privacy'},'Không cần đăng nhập. Đội hình đã đăng không thể sửa. Danh tính ẩn danh lưu trên thiết bị giữ quyền xóa bài. Chỉ đội hình và thông tin bạn gửi được chia sẻ.'));
+   n('p',{class:'community-privacy'},t('no_sign_in_required_published_teams_cannot')));
   // Populate after attachment because dashboard replaces the whole view.
   if(!state.stage&&!state.loading&&!state.error&&state.catalog.length)queueMicrotask(()=>{if(view==='community'&&$('community-catalog'))catalogueRows();});
   return root;
@@ -148,37 +183,37 @@ const MegaCommunityUI=(()=>{
   const dialog=$('community-dialog');
   MegaCommunityTeams.hideTooltip();dialog.onclose=MegaCommunityTeams.hideTooltip;
   const badge=versionBadge(version);
-  dialog.replaceChildren(div('guide-dialog-header',n('h2',{id:'community-title'},title),flag?div('community-dialog-meta',badge,flag):badge,btn('Đóng',()=>dialog.close(),'secondary compact')));
+  dialog.replaceChildren(div('guide-dialog-header',n('h2',{id:'community-title'},title),flag?div('community-dialog-meta',badge,flag):badge,btn(t('close'),()=>dialog.close(),'secondary compact')));
   return dialog;
  }
  function openPost(post){
-  const label=post.reported?'Bạn đã báo cáo đội hình này.':'Báo cáo đội hình';
+  const label=post.reported?t('you_reported_this_team'):t('report_team');
   const flag=n('button',{type:'button',class:'community-flag',title:label,'aria-label':label},uiIcon('M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0'));
   flag.disabled=post.reported;
   const dialog=dialogFrame(post.title,post.game_version,flag);
   if(!post.reported){
-   const reason=select([['spam','Spam / quảng cáo'],['incorrect','Thông tin sai'],['offensive','Nội dung không phù hợp'],['other','Lý do khác']],'spam',()=>{});
-   reason.setAttribute('aria-label','Lý do báo cáo');
+   const reason=select([['spam',t('spam_advertising')],['incorrect',t('incorrect_information')],['offensive',t('inappropriate_content')],['other',t('other_reason')]],'spam',()=>{});
+   reason.setAttribute('aria-label',t('report_reason'));
    const error=n('p',{role:'alert',class:'community-form-error'});
-   const submit=btn('Gửi báo cáo',async()=>{
+   const submit=btn(t('submit_report'),async()=>{
     if(state.busy)return;
     state.busy=true;submit.disabled=true;reason.disabled=true;flag.disabled=true;
-    submit.textContent='Đang gửi…';error.textContent='';
+    submit.textContent=t('sending');error.textContent='';
     try{
      await call('report',{id:post.id,reason:reason.value});
      post.reported=true;
      if(dialog.open&&dialog.contains(panel))dialog.close();
      await loadPosts();
-     notice('Đã gửi báo cáo để quản trị viên xem xét.');
+     notice(t('report_sent_for_moderator_review'));
     }catch(failure){
      if(dialog.open&&dialog.contains(panel))error.textContent=failure.message;
      else notice(failure.message,true);
     }finally{
      state.busy=false;submit.disabled=false;reason.disabled=false;flag.disabled=post.reported;
-     submit.textContent='Gửi báo cáo';
+     submit.textContent=t('submit_report');
     }
    },'secondary');
-   const panel=div('community-report',field('Lý do báo cáo',reason),submit,error);
+   const panel=div('community-report',field(t('report_reason'),reason),submit,error);
    panel.id='community-report';panel.hidden=true;dialog.append(panel);
    flag.setAttribute('aria-controls',panel.id);flag.setAttribute('aria-expanded','false');
    flag.onclick=()=>{
@@ -188,40 +223,40 @@ const MegaCommunityUI=(()=>{
   }
   const aggregate=div('community-view-rating',ratingBadge(post));
   dialog.append(div('community-view-boss',bossIdentity(state.stage,48),aggregate),MegaCommunityTeams.strip(post.team),
-   n('p',{class:'community-lineup-help'},'C: đã sở hữu đúng dạng thường/Shiny. Rê chuột hoặc chạm để xem thông tin.'));
-  const noteText=n('p',{class:'community-post-notes'+(!post.notes?' is-empty':'')},post.notes||'Chưa có ghi chú.');
-  const noteHead=div('community-notes-head',n('h3',{},'Ghi chú'));
+   n('p',{class:'community-lineup-help'},t('c_means_you_own_the_matching_normal')));
+  const noteText=n('p',{class:'community-post-notes'+(!post.notes?' is-empty':'')},post.notes||t('no_notes_yet'));
+  const noteHead=div('community-notes-head',n('h3',{},t('notes_2')));
   const noteSection=n('section',{class:'community-notes'},noteHead,noteText);
   dialog.append(noteSection);
   if(post.is_owner){
-   const input=n('textarea',{maxlength:'4000',rows:'4','aria-label':'Ghi chú đội hình',placeholder:'Chia sẻ cách đánh, kỹ năng hoặc lưu ý khi dùng đội hình…'});
+   const input=n('textarea',{maxlength:'4000',rows:'4','aria-label':t('team_notes'),placeholder:t('share_strategies_moves_or_tips_for_using')});
    input.value=post.notes||'';
    const status=n('p',{role:'status',class:'community-note-status'}),error=n('p',{role:'alert',class:'community-form-error'});
    const count=n('small',{class:'community-note-count'});
-   const edit=btn('Sửa ghi chú',()=>{input.value=post.notes||'';editor.hidden=false;noteText.hidden=true;edit.hidden=true;status.textContent='';error.textContent='';refresh();input.focus();},'community-note-edit');
+   const edit=btn(t('edit_notes'),()=>{input.value=post.notes||'';editor.hidden=false;noteText.hidden=true;edit.hidden=true;status.textContent='';error.textContent='';refresh();input.focus();},'community-note-edit');
    edit.prepend(uiIcon('m16 3 5 5-12 12-6 1 1-6L16 3ZM14 5l5 5'));
    const closeEditor=()=>{editor.hidden=true;noteText.hidden=false;edit.hidden=false;edit.focus();};
-   const cancel=btn('Hủy',()=>{if(!state.busy)closeEditor();},'secondary compact');
+   const cancel=btn(t('cancel'),()=>{if(!state.busy)closeEditor();},'secondary compact');
    const refresh=()=>{count.textContent=input.value.length+' / 4.000';save.disabled=input.value.trim()===(post.notes||'');};
    input.addEventListener('input',refresh);
-   const save=btn('Lưu ghi chú',async()=>{
+   const save=btn(t('save_notes'),async()=>{
     if(state.busy)return;state.busy=true;save.disabled=true;error.textContent='';
-    input.disabled=true;cancel.disabled=true;save.textContent='Đang lưu…';
-    try{await call('updateNotes',{id:post.id,notes:input.value.trim()});post.notes=input.value.trim();noteText.textContent=post.notes||'Chưa có ghi chú.';noteText.classList.toggle('is-empty',!post.notes);await loadPosts();closeEditor();status.textContent='Đã lưu ghi chú.';}
-    catch(failure){error.textContent=failure.message;}finally{state.busy=false;input.disabled=false;cancel.disabled=false;save.textContent='Lưu ghi chú';refresh();}
+    input.disabled=true;cancel.disabled=true;save.textContent=t('saving');
+    try{await call('updateNotes',{id:post.id,notes:input.value.trim()});post.notes=input.value.trim();noteText.textContent=post.notes||t('no_notes_yet');noteText.classList.toggle('is-empty',!post.notes);await loadPosts();closeEditor();status.textContent=t('notes_saved');}
+    catch(failure){error.textContent=failure.message;}finally{state.busy=false;input.disabled=false;cancel.disabled=false;save.textContent=t('save_notes');refresh();}
    },'primary compact');
    const editor=div('community-notes-editor',input,div('community-note-editor-footer',count,div('inline-actions',cancel,save)),error);
    editor.hidden=true;noteHead.append(edit);noteSection.append(editor,status);refresh();
   }
   if(post.is_owner){
-   const ownerHelp=n('small',{},'Đội hình đã đăng được giữ nguyên. Bạn có thể cập nhật ghi chú.');
+   const ownerHelp=n('small',{},t('you_can_update_the_notes_for_a'));
    const ownerActions=div('community-owner-actions');
-   const remove=btn('Xóa đội hình',()=>{
-    const cancel=btn('Hủy',()=>{ownerActions.replaceChildren(ownerHelp,remove);remove.focus();},'secondary compact');
+   const remove=btn(t('delete_team'),()=>{
+    const cancel=btn(t('cancel'),()=>{ownerActions.replaceChildren(ownerHelp,remove);remove.focus();},'secondary compact');
     const confirm=div('community-confirm',
      div('community-confirm-message',uiIcon('M12 3 2 21h20L12 3ZM12 9v5M12 17h.01'),
-      div('community-confirm-copy',n('h4',{id:'community-delete-title'},'Xóa đội hình này?'),n('p',{},'Đội hình và các đánh giá sẽ bị xóa vĩnh viễn.'))),
-     div('community-confirm-actions',cancel,btn('Xác nhận xóa',()=>{void removePost(post.id);},'community-confirm-delete')));
+      div('community-confirm-copy',n('h4',{id:'community-delete-title'},t('delete_this_team')),n('p',{},t('the_team_and_all_its_ratings_will')))),
+     div('community-confirm-actions',cancel,btn(t('confirm_deletion'),()=>{void removePost(post.id);},'community-confirm-delete')));
     confirm.setAttribute('role','group');confirm.setAttribute('aria-labelledby','community-delete-title');
     ownerActions.replaceChildren(confirm);cancel.focus();
    });
@@ -236,31 +271,31 @@ const MegaCommunityUI=(()=>{
     try{
      await call('rate',{id:post.id,stars:draft});committed=draft;post.my_rating=draft;await loadPosts();
      const updated=state.items.find(item=>item.id===post.id);if(updated)Object.assign(post,updated);
-     aggregate.replaceChildren(ratingBadge(post));status.textContent=draft?'Đã lưu đánh giá.':'Đã gỡ đánh giá.';
+     aggregate.replaceChildren(ratingBadge(post));status.textContent=draft?t('rating_saved'):t('rating_removed');
     }catch(failure){error.textContent=failure.message;}
     finally{state.busy=false;saving=false;refreshRating();}
-   }},'Xác nhận đánh giá');
-   const remove=btn('Gỡ đánh giá',()=>{draft=null;hover=null;error.textContent='';status.textContent='Bấm xác nhận để gỡ đánh giá.';refreshRating();},'link-btn');
-   const stars=[1,2,3,4,5].map(value=>n('button',{type:'button',class:'community-star','aria-label':value+' sao',
-    onmouseenter:()=>{hover=value;refreshRating();},onmouseleave:()=>{hover=null;refreshRating();},onclick:()=>{draft=value;error.textContent='';status.textContent='Chưa lưu. Bấm xác nhận để gửi đánh giá.';refreshRating();}
+   }},t('confirm_rating'));
+   const remove=btn(t('remove_rating'),()=>{draft=null;hover=null;error.textContent='';status.textContent=t('confirm_to_remove_your_rating');refreshRating();},'link-btn');
+   const stars=[1,2,3,4,5].map(value=>n('button',{type:'button',class:'community-star','aria-label':value+t('stars_suffix'),
+    onmouseenter:()=>{hover=value;refreshRating();},onmouseleave:()=>{hover=null;refreshRating();},onclick:()=>{draft=value;error.textContent='';status.textContent=t('rating_pending_confirm_to_submit');refreshRating();}
    },starIcon()));
    function refreshRating(){
     for(const [index,button] of stars.entries()){
      button.classList.toggle('is-filled',index<(hover??draft??0));button.setAttribute('aria-pressed',String(draft===index+1));button.disabled=saving;
     }
-    selection.textContent=draft?draft+' / 5 sao':committed?'Gỡ đánh giá hiện tại':'Chưa chọn sao';
-    confirm.disabled=saving||draft===committed;confirm.textContent=saving?'Đang lưu…':draft||!committed?'Xác nhận đánh giá':'Xác nhận gỡ';
+    selection.textContent=draft?draft+t('out_of_5_stars_suffix'):committed?t('remove_current_rating'):t('no_stars_selected');
+    confirm.disabled=saving||draft===committed;confirm.textContent=saving?t('saving'):draft||!committed?t('confirm_rating'):t('confirm_removal');
     remove.hidden=!committed;remove.disabled=saving||draft===null;
    }
-   dialog.append(n('section',{class:'community-rating-editor','aria-label':'Đánh giá đội hình'},div('community-rating-editor-head',n('h3',{},'Đánh giá của bạn'),selection),
-    n('div',{class:'community-stars',role:'group','aria-label':'Chọn số sao từ 1 đến 5'},stars),
+   dialog.append(n('section',{class:'community-rating-editor','aria-label':t('rate_team')},div('community-rating-editor-head',n('h3',{},t('your_rating_2')),selection),
+    n('div',{class:'community-stars',role:'group','aria-label':t('choose_1_to_5_stars')},stars),
     div('community-rating-actions',confirm,remove),status,error));refreshRating();
   }
   if(!dialog.open)dialog.showModal();
  }
  function editPost(){
   const model=storedModel(),value=model?.gameVersion||model?.build;
-  MegaCommunityTeams.create(dialogFrame('Chia sẻ đội hình',value),{stage:state.stage,version:gameVersion(value),save:args=>call('save',{args}),onSaved:async()=>{await loadPosts();notice('Đã chia sẻ đội hình.');}});
+  MegaCommunityTeams.create(dialogFrame(t('share_a_team'),value),{stage:state.stage,version:gameVersion(value),save:args=>call('save',{args}),onSaved:async()=>{await loadPosts();notice(t('team_shared'));}});
  }
- return {page};
+ return {page,openMegaBoss};
 })();

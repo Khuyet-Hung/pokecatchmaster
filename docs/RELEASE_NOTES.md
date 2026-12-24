@@ -1,3 +1,5 @@
+- Thêm Underground, gợi ý đội theo hang và mục tiêu.
+- Tạm ẩn Loop tài nguyên.
 - Mega Raid hiện trạng thái đá Normal và Shiny. Bảng chỉ cập nhật các dòng thay đổi, đồng hồ vẫn chạy mỗi giây.
 - Mega Loop tính riêng đá Normal và Shiny còn thiếu. Nhóm Mega giữ trạng thái mở khi chuyển mục.
 - Tự tra và lưu phiên bản game của bài đội hình cũ. Thêm nút báo lỗi và cải thiện gửi báo cáo đội hình.

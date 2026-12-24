@@ -1,18 +1,19 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const source=file=>fs.readFileSync(path.join(__dirname,'..','extension',file),'utf8');
 const playerKey='megadesk_game_player';
 const save=shiny=>JSON.stringify({adv:{unlocked:101},mons:[],team:[],dex:{},mega:{g:{beedrillite:[1,0]},s:shiny?{beedrillite:[1,0]}:{}}});
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
-function fixture(target='chrome',values={}){
+function fixture(target='chrome',values={},now=Date.now){
+ const notifications=[];
  const listeners=[],tabListeners=new Set(),intervals=new Set(),events=new Map();
  let raw=save(false),injections=0,readError=false,denied=false,legacy=false,request=0,hold;
  const hook=()=>({addListener(){}});
  const runtime={id:'own-extension',onMessage:{addListener:fn=>listeners.push(fn)},onInstalled:hook(),onStartup:hook(),getURL:file=>'chrome-extension://own-extension/'+file};
  const local={get:async keys=>Object.fromEntries(keys.filter(k=>k in values).map(k=>[k,structuredClone(values[k])])),set:async changes=>Object.assign(values,structuredClone(changes))};
- const chrome={runtime,storage:{local,onChanged:hook()},action:{setIcon:async()=>{}},alarms:{onAlarm:hook()},notifications:{onClicked:hook()},tabs:{query:async()=>[{id:7,active:true,url:'https://pokecatch-online.app/'}],sendMessage:async(id,message)=>{
-  if(legacy)return {ok:true};
+ const chrome={runtime,storage:{local,onChanged:hook()},action:{setIcon:async()=>{}},alarms:{onAlarm:hook()},notifications:{onClicked:hook(),create:async (id,data)=>notifications.push({id,...data})},tabs:{query:async()=>[{id:7,active:true,url:'https://pokecatch-online.app/'}],sendMessage:async(id,message)=>{
+  if(legacy)return {ok:true,requestId:message.requestId,capturedAt:Date.now()};
   const listener=[...tabListeners][0];
   if(!listener)throw Error('Receiving end does not exist.');
   return new Promise(resolve=>listener(message,{id:runtime.id},resolve));
@@ -24,12 +25,13 @@ function fixture(target='chrome',values={}){
   return [{frameId:0}];
  }}};
  const api=target==='firefox'?{browser:chrome,chrome:{}}:{chrome};
- const worker=vm.createContext({...api,console,URL,Date,AbortController,TextDecoder,setTimeout,clearTimeout,crypto:{randomUUID:()=>String(++request)}});
+ const workerDate=class extends Date{static now(){return now();}};
+ const worker=vm.createContext({...api,console,URL,Date:workerDate,AbortSignal,AbortController,TextDecoder,setTimeout,clearTimeout,fetch:async url=>({ok:true,json:async()=>JSON.parse(source(url))}),crypto:{randomUUID:()=>String(++request)}});
  if(target==='firefox'){
   const {manifestFor}=require('../tools/build-extension.cjs');
   for(const file of manifestFor('firefox').background.scripts)vm.runInContext(source(file),worker,{filename:file});
  }else{
-  worker.importScripts=(...files)=>{for(const file of files)if(['reference.js','game-model.js','core.js'].includes(file))vm.runInContext(source(file),worker,{filename:file});};
+  worker.importScripts=(...files)=>{for(const file of files)if(['i18n.js','reference.js','game-model.js','core.js'].includes(file))vm.runInContext(source(file),worker,{filename:file});};
   vm.runInContext(source('background.js'),worker,{filename:'background.js'});
  }
  const tabRuntime={id:runtime.id,onMessage:{addListener:fn=>tabListeners.add(fn),removeListener:fn=>tabListeners.delete(fn)},sendMessage:async message=>{
@@ -40,16 +42,41 @@ function fixture(target='chrome',values={}){
  const remove=(name,fn)=>events.get(name)?.delete(fn);
  const tab=vm.createContext({...(target==='firefox'?{browser:{runtime:tabRuntime},chrome:{}}:{chrome:{runtime:tabRuntime}}),console,Date,location:{origin:'https://pokecatch-online.app'},localStorage:{getItem:key=>{
   assert.equal(key,'gachamon-save-v1');if(readError)throw Error('denied');return raw;
- }},document:{scripts:[],hidden:false,addEventListener:add,removeEventListener:remove},window:{addEventListener:add,removeEventListener:remove},setInterval:fn=>{intervals.add(fn);return fn;},clearInterval:fn=>intervals.delete(fn)});
+ }},document:{scripts:[],hidden:false,documentElement:{},querySelector:()=>null,addEventListener:add,removeEventListener:remove},MutationObserver:class{observe(){}disconnect(){}},window:{addEventListener:add,removeEventListener:remove},setInterval:fn=>{intervals.add(fn);return fn;},clearInterval:fn=>intervals.delete(fn)});
  const install=()=>{for(const file of ['reference.js','game-model.js','game-sync.js'])vm.runInContext(source(file),tab,{filename:file});};
  const refresh=()=>vm.runInContext('refreshPlayer()',worker);
  const observe=(capturedAt,shiny)=>{worker.payload={capturedAt,player:{ok:true,stones:{beedrillite:{normal:true,shiny}}}};return vm.runInContext("observe(payload,{url:'https://pokecatch-online.app/',frameId:0})",worker);};
- return {values,tabListeners,intervals,events,install,refresh,observe,
+ return {values,tabListeners,intervals,events,install,refresh,observe,notifications,
+ checkAlerts:()=>vm.runInContext('checkAlerts()',worker),
+ sendMessage:message=>new Promise(resolve=>{for(const listener of listeners)listener(message,{},resolve);}),
  gameVersion:build=>vm.runInContext('(build,model)=>G.loadGameBuildVersion(build,extensionAPI.storage.local,model)',worker)(build,values.megadesk_game_model),
  setFetch:fetch=>{worker.fetch=fetch;},
  refreshModel:()=>vm.runInContext('refreshModel(false)',worker),
  setBundle:bundle=>{worker.fetch=async url=>({ok:true,url,headers:{get:()=>null},text:async()=>url.endsWith('/boot.js')?'app.abcdef1234.js':bundle});},setRaw:value=>{raw=value;},shiny:()=>{raw=save(true);},failRead:()=>{readError=true;},deny:()=>{denied=true;},legacy:()=>{legacy=true;},hold:promise=>{hold=promise;},injections:()=>injections};
 }
+test('Firefox Legendary reminder and dashboard use the same validated DayFile',async()=>{
+ let time=Date.parse('2026-12-21T22:56:00Z');
+ const values={megadesk_v2:{settings:{alerts:true,legendAlerts:true,favoritesOnly:true,lead:5},favorites:{'mega latias':true}}};
+ const f=fixture('firefox',values,()=>time);
+ const requests=[];
+ f.setFetch(async(url,options)=>{
+  if(url.startsWith('_locales/'))return {ok:true,json:async()=>JSON.parse(source(url))};
+  requests.push(url);
+  assert.equal(options.credentials,'omit');
+  const day=url.slice(-15,-5);
+  return {ok:true,json:async()=>({v:1,day,mega:{week:'2026-12-22',boss:77191},megaNext:{week:'2026-12-22',boss:'73801'}})};
+ });
+ const upcoming=await f.sendMessage({type:'megadesk-legend-calendar'});
+ assert.deepEqual(structuredClone(upcoming),{day:'2026-12-21',bosses:{'2026-12-22':73801}});
+ await f.checkAlerts();
+ assert.deepEqual(f.notifications.map(n=>n.message),['Mega Latias']);
+ assert.deepEqual(requests,['https://qglircqqrtgdvxawisoz.supabase.co/storage/v1/object/public/day/2026-12-21.json']);
+ time=Date.parse('2026-12-21T23:00:00Z');
+ f.setFetch(async()=>({ok:true,json:async()=>({v:1,day:'2026-12-21',mega:{week:'2026-12-22',boss:77191}})}));
+ assert.equal(await f.sendMessage({type:'megadesk-legend-calendar'}),null,'reject a response for the previous Paris day');
+ await f.checkAlerts();
+ assert.equal(f.notifications.length,1);
+});
 test('historical build lookup recovers from an old failure entry and reuses its persistent cache',async()=>{
  const f=fixture('firefox'),requests=[];
  const bundle='CHANGELOG=[{title:"🐛 v0.6.25 · Correctifs",md:"after v0.6.249"}]';
@@ -87,7 +114,7 @@ test('missing content script is repaired and Shiny stone is synced without any P
  assert.equal(f.values[playerKey].mons.length,0);
  await f.refresh();assert.equal(f.injections(),1,'healthy reader is reused');
 });
-test('a pre-update reader returning an uncorrelated success is replaced',async()=>{
+test('a pre-update reader without weather sync is replaced even when the response is correlated',async()=>{
  const f=fixture();f.legacy();f.shiny();assert.equal((await f.refresh()).ok,true);assert.equal(f.injections(),1);
  assert.equal(f.values[playerKey].stones.beedrillite.shiny,true);
 });
@@ -138,7 +165,7 @@ test('Firefox event page and content script sync through browser APIs without a 
 });
 
 for(const target of ['chrome','firefox'])test(target+': old cached models are reparsed to capture the game version',async()=>{
- const f=fixture(target),G=require('../game-model.js');
+ const f=fixture(target),G=require('../extension/game-model.js');
  const old={build:'abcdef1234',recognized:true,encounterVersion:G.ENCOUNTER_VERSION,mapArt:{version:G.MAP_ART_VERSION},readAt:Date.now()};
  f.values.megadesk_game_model=old;
  f.values.megadesk_game_link={app:'https://pokecatch-online.app/bundle/app.abcdef1234.js',at:Date.now()};
@@ -149,4 +176,20 @@ for(const target of ['chrome','firefox'])test(target+': old cached models are re
  assert.equal(f.values.megadesk_game_model.build,old.build,'hash remains the cache identity');
  f.setBundle('unrecognized bundle');
  assert.equal((await f.refreshModel()).state,'ready','upgraded model can use cache');
+});
+
+for(const target of ['chrome','firefox'])test(target+': Raid notifications follow the saved language',async()=>{
+ const now=Date.now();
+ const f=fixture(target,{megadesk_v2:{settings:{alerts:true,lead:5},manual:[
+  {id:'vi',name:'Mega Venusaur',start:now+240000,end:now+600000}
+ ]}});
+ await f.checkAlerts();
+ assert.match(f.notifications[0].title,/^Mega Raid sau \d+ phút$/);
+ f.values.megadesk_v2.settings.language='en';
+ f.values.megadesk_v2.manual=[{id:'en',name:'Mega Charizard',start:now+180000,end:now+600000}];
+ await f.checkAlerts();
+ assert.match(f.notifications[1].title,/^Mega Raid in \d+ min$/);
+ assert.equal(f.notifications[1].message,'Mega Charizard');
+ assert.equal((await f.sendMessage({type:'megadesk-test-notification'})).ok,true);
+ assert.equal(f.notifications[2].message,'Extension notifications are working.');
 });

@@ -1,7 +1,7 @@
 'use strict';
 // Chrome loads dependencies in its worker; Firefox preloads the same files in background.scripts.
 if(typeof importScripts==='function'){
- importScripts('reference.js','game-model.js','core.js');
+ importScripts('i18n.js','reference.js','game-model.js','core.js');
  importScripts('supabase-config.js','community.js','community-worker.js');
 }
 var extensionAPI=globalThis.browser||globalThis.chrome;
@@ -37,7 +37,7 @@ async function refreshModel(force=false){
   }
   const build=G.assetBuild(app),latestBuild=G.assetBuild(bootInfo.app||'')||last.latestBuild||'';
   if(!app){const st={...last,state:'reference',checkedAt:now,error:bootErr||'Mở trang game một lần để extension nhận URL bundle đang dùng.',latestBuild};await extensionAPI.storage.local.set({[K.status]:st});return st;}
-  if(!force&&prev?.build===build&&prev.recognized&&typeof prev.gameVersion==='string'&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
+  if(!force&&prev?.build===build&&prev.recognized&&typeof prev.gameVersion==='string'&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.undergroundVersion===G.UNDERGROUND_VERSION&&prev.resourceLoopVersion===G.RESOURCE_LOOP_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
    const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await extensionAPI.storage.local.set({[K.status]:st});return st;
   }
   try{
@@ -74,7 +74,7 @@ async function storeObservation(m,sender){
  if(saved?.ok&&saved.capturedAt>capturedAt)return {ok:false,message:'Bỏ qua bản đọc cũ hơn tiến độ đã lưu.'};
  const write={[K.link]:link};if(player.ok||!saved?.ok)write[K.player]=player;
  await extensionAPI.storage.local.set(write);
- if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
+ if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.undergroundVersion!==G.UNDERGROUND_VERSION||old[K.model]?.resourceLoopVersion!==G.RESOURCE_LOOP_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
  return {ok:true};
 }
 function syncTimeout(task){
@@ -87,7 +87,7 @@ async function refreshPlayer(){
  for(const tab of tabs.sort((a,b)=>Number(b.active)-Number(a.active)||(b.lastAccessed||0)-(a.lastAccessed||0))){
   const startedAt=Date.now(),requestId=crypto.randomUUID();
   const read=()=>syncTimeout(extensionAPI.tabs.sendMessage(tab.id,{type:'megadesk-read-progress',requestId},{frameId:0}));
-  const fresh=result=>result?.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
+  const fresh=result=>result?.weatherReader===true&&result.undergroundReader===G.UNDERGROUND_VERSION&&result.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
   try{
    let result;
    try{result=await read();}catch{ /* Restore the reader below without reloading the game. */ }
@@ -102,6 +102,15 @@ async function refreshPlayer(){
  return {ok:false,message:tabs.length?'Chưa lấy được tiến độ mới. Đang hiển thị bản lưu trước đó. '+detail:'Mở PokeCatch để đồng bộ tiến độ. Đang hiển thị bản lưu trước đó nếu có.'};
 }
 
+let legendCalendar;
+function loadLegendCalendar(now=Date.now()){
+ const day=G.parisDay(now);
+ if(legendCalendar?.day===day&&now<legendCalendar.retryAt)return legendCalendar.result;
+ const result=G.fetchLegendCalendar(now).catch(()=>null);
+ legendCalendar={day,retryAt:now+60000,result};
+ return result;
+}
+
 let checking=false;
 async function checkAlerts(){
  if(checking)return;checking=true;
@@ -112,7 +121,14 @@ async function checkAlerts(){
   const currentModel=(st.build&&model?.build!==st.build)?null:model;
   const lead=Math.max(0,Math.min(60,Number(prefs.settings.lead)||0))*60000;
   const defs=G.raids(currentModel),all=[...G.makeRaidEvents(currentModel,now,3),...(prefs.manual||[])];
-  if(prefs.settings.legendAlerts){const x=G.legendWeeks(now,1)[0];if(x)all.push({...x,id:'legend:'+x.megaId+':'+x.start,category:'legendary',source:'rotation-prediction',name:x.name});}
+  if(prefs.settings.legendAlerts){
+   const [window]=G.legendWeeks(now,1);
+   if(window.start<=now+lead&&window.start>now-90000){
+    const calendar=await loadLegendCalendar(now);
+    const [boss]=G.legendWeeks(now,1,calendar);
+    if(boss.megaId)all.push({...boss,id:'legend:'+boss.megaId+':'+boss.start,category:'legendary'});
+   }
+  }
   const due=all.filter(e=>{
    if(!e.id||sent[e.id]||!Number.isFinite(e.start)||e.start>now+lead||e.start<=now-90000||e.end<=now)return false;
    const name=C.keyOf(e.name),fav=!!(prefs.favorites?.[name]||prefs.favorites?.[e.key]);if(prefs.settings.favoritesOnly&&!fav)return false;
@@ -123,7 +139,10 @@ async function checkAlerts(){
   for(const id of Object.keys(sent))if(sent[id]<now-9*G.DAY)delete sent[id];
   if(due.length){
    const mins=Math.max(0,Math.ceil((due[0].start-now)/60000));
-   await extensionAPI.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?'Mega Raid sau '+mins+' phút':'Mega Raid đang mở',message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:'Poke catch master · Lịch Mega Raid',priority:1});
+   await MegaI18n.load();
+   const language=prefs.settings.language;
+   const translate=(key,...values)=>MegaI18n.message(language,key,...values);
+   await extensionAPI.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?translate('mega_raid_in_1_min',mins):translate('mega_raid_is_open'),message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:translate('poke_catch_master_mega_raid_schedule'),priority:1});
    for(const e of due)sent[e.id]=now;await extensionAPI.storage.local.set({[K.sent]:sent});
   }
  }catch(e){console.warn('Poke catch master alert:',e.message);}finally{checking=false;}
@@ -135,6 +154,7 @@ extensionAPI.storage.onChanged.addListener((x,area)=>{if(area==='local'&&x[K.pre
 extensionAPI.notifications.onClicked.addListener(id=>{if(id.startsWith('md2-'))extensionAPI.tabs.create({url:extensionAPI.runtime.getURL('dashboard.html')});});
 extensionAPI.runtime.onMessage.addListener((m,sender,reply)=>{
  if(m?.type==='megadesk-game-observation'){observe(m,sender).then(reply,e=>reply({ok:false,error:e.message}));return true;}
+ if(m?.type==='megadesk-legend-calendar'){loadLegendCalendar().then(reply);return true;}
  if(m?.type==='megadesk-refresh'){
   (async()=>{
    const progress=await refreshPlayer();
@@ -143,5 +163,12 @@ extensionAPI.runtime.onMessage.addListener((m,sender,reply)=>{
   })().then(reply,e=>reply({state:'error',error:e.message}));
   return true;
  }
- if(m?.type==='megadesk-test-notification'){extensionAPI.notifications.create('md2-test',{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:'Poke catch master · Kiểm tra',message:'Thông báo extension đã hoạt động.'}).then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));return true;}
+ if(m?.type==='megadesk-test-notification'){
+  (async()=>{
+   const [prefs]=await Promise.all([preferences(),MegaI18n.load()]);
+   const language=prefs.settings.language;
+   await extensionAPI.notifications.create('md2-test',{type:'basic',iconUrl:'icons/poke-catch-master-128.png',
+    title:MegaI18n.message(language,'poke_catch_master_test'),message:MegaI18n.message(language,'extension_notifications_are_working')});
+  })().then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));return true;
+ }
 });

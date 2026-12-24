@@ -2,13 +2,14 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium,firefox}=require('playwright');
 const {model,player}=require('../tests/game-model.test.cjs');
 const root=path.resolve(__dirname,'..');
+const extensionRoot=path.join(root,'extension');
 const width=Number(process.argv.find(arg=>arg.startsWith('--width='))?.split('=')[1])||390;
 const variant=process.argv.includes('--dark')?'dark':process.argv.includes('--empty')?'empty':'light';
 const output=path.join(root,'test-results','mobile-review',width+'-'+variant);
 fs.mkdirSync(output,{recursive:true});
 const server=http.createServer((req,res)=>{
- const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
- if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
+ const file=path.resolve(extensionRoot,'.'+new URL(req.url,'http://localhost').pathname);
+ if(!file.startsWith(extensionRoot+path.sep)){res.writeHead(403);res.end();return;}
  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);res.end();return;}
  res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html');res.end(data);});
 });

@@ -8,7 +8,7 @@ Ghi chú tùy chọn tối đa 4000 ký tự được lưu khi đăng. Chủ bà
 
 Migration 008 đã chạy thành công qua SQL Editor trên project Singapore ngày 15/12/2026. Đã xác minh API thực cho thường/Shiny, chặn trùng, sửa/xóa ghi chú, quyền chủ bài, đánh giá, report và xóa bài. Bài kiểm thử đã được dọn. Với database trống, file `setup-singapore.sql` gồm đủ 001–009 và dữ liệu mẫu.
 
-Extension kết nối trực tiếp Supabase Data API và Auth API bằng `fetch`, không cần bundler hay mã JavaScript từ CDN. Cấu hình public nằm trong `supabase-config.js`; quyền truy cập mạng giới hạn đúng project trong `manifest.json`.
+Extension kết nối trực tiếp Supabase Data API và Auth API bằng `fetch`, không cần bundler hay mã JavaScript từ CDN. Cấu hình public nằm trong `extension/supabase-config.js`; quyền truy cập mạng giới hạn đúng project trong `extension/manifest.json`.
 
 Cấu hình extension hiện trỏ tới project Singapore `cnhaarufkfrlfkhidfib`, đã triển khai đầy đủ và Anonymous Sign-ins hoạt động. Có 76 boss/dạng Legendary, gồm 8 Mega/Primal Legendary. Bộ khởi tạo hiện có 152 đội hình, hai đội mỗi boss và chưa có đánh giá. Dữ liệu cộng đồng cũ trên project này đã được thay toàn bộ theo yêu cầu ngày 15/12/2026. Project EU `xlsxnlurporkkhknwsvh` vẫn được giữ nguyên. Các bước thiết lập bên dưới dành cho database trống; không chạy lại migration tạo bảng trên project hiện tại.
 
@@ -105,7 +105,7 @@ $env:PCM_VERIFY_COMMUNITY_LIVE = '1'
 node tools/verify-community-live.cjs
 ```
 
-Script ghi receipt chứa ID danh tính thử nghiệm vào `%TEMP%/pcm-community-live-verification.json`, không ghi token. Có thể dùng các ID chính xác trong receipt để dọn nhật ký `community_private.actions` và tài khoản `auth.users` bằng quyền quản trị sau khi kiểm tra. Không dọn danh tính của thiết bị thật vì đó là quyền sửa bài của người dùng.
+Script ghi receipt chứa ID danh tính thử nghiệm vào `test-results/pcm-community-live-verification.json`, không ghi token. Có thể dùng các ID chính xác trong receipt để dọn nhật ký `community_private.actions` và tài khoản `auth.users` bằng quyền quản trị sau khi kiểm tra. Không dọn danh tính của thiết bị thật vì đó là quyền sửa bài của người dùng.
 
 Tạo seed cập nhật từ bundle game công khai (chạy từ thư mục dự án, review SQL trước khi áp dụng):
 
@@ -114,4 +114,4 @@ node tools/seed-community.cjs --live --reference
 node tools/seed-community.cjs | Set-Content -Encoding utf8 supabase/catalog-update.sql
 ```
 
-Script phân tích literal của Legend Zones, roaming và Mega Legendary công khai; không thực thi mã game. Snapshot nhỏ nằm trong `community-reference.js`; có cả các dạng có encounter riêng. Script kiểm tra HTTP lỗi và từ chối danh mục thiếu Rayquaza, Mewtwo hoặc Arceus. Không có `--live` thì seed dùng snapshot đã kiểm tra. `node tools/build-pokedex.cjs` tạo lại `pokedex-reference.js` từ metadata công khai, không chứa kho Pokémon của người chơi. Dự án dùng RTK cho các lệnh shell được hỗ trợ theo AGENTS.md.
+Script phân tích literal của Legend Zones, roaming và Mega Legendary công khai; không thực thi mã game. Snapshot nhỏ nằm trong `tools/community-reference.js`; có cả các dạng có encounter riêng. Script kiểm tra HTTP lỗi và từ chối danh mục thiếu Rayquaza, Mewtwo hoặc Arceus. Không có `--live` thì seed dùng snapshot đã kiểm tra. `node tools/build-pokedex.cjs` tạo lại `extension/pokedex-reference.js` từ metadata công khai, không chứa kho Pokémon của người chơi. Dự án dùng RTK cho các lệnh shell được hỗ trợ theo AGENTS.md.

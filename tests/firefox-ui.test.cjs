@@ -1,12 +1,15 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {firefox}=require('playwright');
 const {model,player}=require('./game-model.test.cjs');
+const G=require('../extension/game-model.js');
+const undergroundFixture=require('./underground-fixture.cjs');
 
 test('Firefox renderer: shared dashboard and popup use browser APIs and fit phone screens',async()=>{
  const root=path.resolve(__dirname,'..'),errors=[];
+ const extensionRoot=path.join(root,'extension');
  const server=http.createServer((request,response)=>{
-  const target=path.resolve(root,'.'+new URL(request.url,'http://localhost').pathname);
-  if(!target.startsWith(root+path.sep)){response.writeHead(403);response.end();return;}
+  const target=path.resolve(extensionRoot,'.'+new URL(request.url,'http://localhost').pathname);
+  if(!target.startsWith(extensionRoot+path.sep)){response.writeHead(403);response.end();return;}
   fs.readFile(target,(error,body)=>{
    if(error){response.writeHead(404);response.end();return;}
    response.setHeader('Content-Type',target.endsWith('.js')?'text/javascript':target.endsWith('.css')?'text/css':target.endsWith('.png')?'image/png':'text/html');
@@ -21,6 +24,28 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await page.clock.install();
   page.on('pageerror',error=>errors.push(error.message));
   await page.route('https://pokecatch-online.app/**',route=>route.abort());
+  const spritePng=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');
+   canvas.width=64;canvas.height=48;
+   const context=canvas.getContext('2d');
+   context.fillStyle='#187890';
+   context.fillRect(32,24,24,16);
+   return canvas.toDataURL('image/png').split(',')[1];
+  });
+  const serveSprite=route=>route.fulfill({contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'},body:Buffer.from(spritePng,'base64')});
+  await page.route('**/assets/pokemon/382.png',serveSprite);
+  async function assertSpriteFit(sprite){
+   await sprite.waitFor({state:'visible'});
+   const fits=await sprite.evaluate(img=>{
+    const image=img.getBoundingClientRect(),frame=img.parentElement.getBoundingClientRect();
+    const visibleCenterX=image.left+image.width*44/64;
+    const visibleCenterY=image.top+image.height*32/48;
+    return Math.abs(image.width/frame.width-1.25)<0.01&&
+     Math.abs(visibleCenterX-frame.left-frame.width/2)<1&&
+     Math.abs(visibleCenterY-frame.top-frame.height/2)<1;
+   });
+   assert.ok(fits,'off-center Pokémon artwork is centered without exceeding the zoom limit');
+  }
   let finishVersionLookup,versionLookups=0;
   const versionGate=new Promise(resolve=>{finishVersionLookup=resolve;});
   const serveVersion=(route,version)=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},body:'CHANGELOG=[{title:"'+version+'"}]'});
@@ -41,13 +66,18 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
     tabs:{create:async options=>testOpened.push(options.url)},
     runtime:{getURL:file=>'moz-extension://test/'+file,sendMessage:async message=>{
      testCalls.push(message);
-     if(message.action==='gameVersion')return {ok:false,error:'Thao tác không hợp lệ.'};
+     if(message.type==='megadesk-legend-calendar')return globalThis.legendCalendarFixture||null;
+    if(message.action==='gameVersion')return {ok:false,error:'Thao tác không hợp lệ.'};
      if(message.action==='report'){
       if(failReport)return {ok:false,error:'Lỗi mạng thử nghiệm'};
       reportFixture.reported=true;
       return {ok:true};
      }
-     if(message.type==='megadesk-community')return {ok:true,data:message.action==='status'?{configured:true,apiVersion:2,project:'https://cnhaarufkfrlfkhidfib.supabase.co'}:message.action==='catalog'?[{id:'test-kyogre',name:'Kyogre',kind:'legendary',encounter_type:'capture',pokemon_id:382,region:'Hoenn',location:'Cave of Origin',post_count:2}]:{total:2,items:[reportFixture,unknownVersionFixture]}};
+     if(message.type==='megadesk-community')return {ok:true,data:message.action==='status'?{configured:true,apiVersion:2,project:'https://cnhaarufkfrlfkhidfib.supabase.co'}:message.action==='catalog'?[
+      {id:'test-kyogre',name:'Kyogre',kind:'legendary',encounter_type:'capture',pokemon_id:382,region:'Hoenn',location:'Cave of Origin',post_count:2},
+      {id:'legendary:73801',name:'Mega Latias',kind:'legendary',encounter_type:'mega_legendary',pokemon_id:73801,region:'Hoenn',location:'Southern Island',post_count:2},
+      {id:'legendary:77191',name:'Mega Diancie',kind:'legendary',encounter_type:'mega_legendary',pokemon_id:77191,region:'Kalos',location:'Reflection Cave',post_count:2}
+     ]:{total:2,items:[reportFixture,unknownVersionFixture]}};
      return {ok:true,state:'ready',progress:{ok:true}};
     }}
    };
@@ -66,7 +96,8 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    assert.match(draftParams.get('body'),/Các bước để gặp lỗi/);
    await draft.close();
   }
-  await page.goto(base+'/dashboard.html');
+  await page.goto(base+'/dashboard.html#resources');
+  await page.getByRole('heading',{name:'Mega Raid',exact:true}).waitFor();
   const megaViews=['raid','loop','legendary'];
   const megaToggle=page.locator('#mega-toggle');
   async function expandMega(){if(await megaToggle.getAttribute('aria-expanded')==='false')await megaToggle.tap();}
@@ -80,6 +111,9 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   for(const [width,height] of [[320,640],[360,780],[390,844],[650,844],[651,844],[768,844],[844,390],[940,844],[941,844],[1366,844]]){
    await page.setViewportSize({width,height});
    assert.equal(await page.locator('#mega-links [data-view]').count(),3);
+   if(width<=940)await page.locator('#navigation-toggle').tap();
+   assert.equal(await page.locator('button[data-view="resources"]').isVisible(),false);
+   if(width<=940)await page.keyboard.press('Escape');
    if(width<=940){
     assert.equal(await page.locator('#navigation-toggle').isVisible(),true);
     assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),true,'closed drawer cannot receive focus');
@@ -104,7 +138,11 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
     assert.equal(await megaToggle.getAttribute('aria-expanded'),'true','switching pages keeps Mega expanded');
     if(width>940)assert.equal(await page.locator('#mega-links').isVisible(),true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${view} fits ${width}px`);
-    if(width<=650&&['legendary','catch'].includes(view))assert.ok(await page.locator('.table-wrap').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth)),`${view} has no hidden columns at ${width}px`);
+    if(view==='community'){
+     const kyogre=page.locator('.community-stage').filter({hasText:'Kyogre'});
+     await assertSpriteFit(kyogre.locator('.sprite-fitted'));
+    }
+    if(width<=650&&view==='catch')assert.ok(await page.locator('.table-wrap').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth)),`${view} has no hidden columns at ${width}px`);
     if(width<=940){
      assert.equal(await page.locator('#navigation-toggle').getAttribute('aria-expanded'),'false');
      assert.equal(await page.locator('#navigation-toggle').evaluate(el=>el===document.activeElement),true,'focus returns to visible menu button');
@@ -112,6 +150,286 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
     }
    }
   }
+  await page.evaluate(()=>new Promise(resolve=>{
+   window.addEventListener('hashchange',resolve,{once:true});
+   location.hash='resources';
+  }));
+  assert.equal(await page.locator('#title').textContent(),'Cài đặt');
+  assert.equal(await page.locator('.resource-panel').count(),0);
+  // Exercise the retained renderer while the release route is disabled.
+  await page.evaluate(()=>{views.resources=resourcePage;setView('resources');});
+  await page.route(/\/assets\/(?:ui\/(?:coin-spin-frames|berry-leppa|vs-seeker)|items\/(?:exp-candy-big|starf-berry|belue-berry|point-card))\.png$/,serveSprite);
+  await page.evaluate(async ()=>{
+   testValues.megadesk_game_player=null;
+   await load();
+   render();
+  });
+  await page.getByRole('heading',{name:'Cần đồng bộ game'}).waitFor();
+  const resourceChapters=[
+   {index:0,region:'kanto',name:'Boulder Badge',routes:[],priorBadges:0,berryRoutes:[{name:'Route 1',day:false,night:false}]},
+   {index:8,region:'kanto',name:'Victory Road',routes:[],priorBadges:8,berryRoutes:[{name:'Victory Road',day:false,night:false}]},
+   {index:9,region:'kanto',name:'Elite Four: Lorelei',league:true,routes:[]},
+   {index:13,region:'kanto',name:'League Champion',league:true,routes:[]},
+   {index:83,region:'unova',name:'Giant Chasm',routes:[],priorBadges:8,berryRoutes:[{name:'Giant Chasm',day:false,night:false}]},
+   {index:101,region:'kalos',name:'After the League',routes:[]}
+  ];
+  const resourceTable={chance:.7,entries:[{key:'berry-oran',badges:0,weight:18},{key:'starf-berry',badges:8,weight:.75}],
+   shop:[{key:'belue-berry',price:250,floor:75,region:'unova'}]};
+  async function setResources(unlocked){
+   await page.evaluate(async ({chapters,table,unlocked})=>{
+    testValues.megadesk_game_model={...testValues.megadesk_game_model,chapters,resourceBerries:table,gameVersion:'v0.6.312'};
+    testValues.megadesk_game_player={...testValues.megadesk_game_player,ok:true,unlocked};
+    await load();
+    render();
+   },{chapters:resourceChapters,table:resourceTable,unlocked});
+  }
+  const goal=page.getByLabel('Mục tiêu farm',{exact:true});
+  const berry=page.getByLabel('Berry',{exact:true});
+  const resourceCards=page.locator('.resource-card');
+  async function assertResourceIcon(scope,asset){
+   const icon=scope.locator('img[src="https://pokecatch-online.app/assets/'+asset+'"]');
+   await icon.evaluate(image=>image.decode());
+   assert.equal(await icon.getAttribute('alt'),'');
+   return icon;
+  }
+  await setResources(13);
+  assert.equal(await resourceCards.getByRole('heading',{name:'After the League'}).count(),0);
+  assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Victory Road');
+  const moneyIcon=await assertResourceIcon(resourceCards.first(),'ui/coin-spin-frames.png');
+  assert.ok(await moneyIcon.evaluate(image=>image.clientWidth===6*image.parentElement.clientWidth&&
+   getComputedStyle(image.parentElement).overflow==='hidden'));
+  await goal.selectOption('xp');
+  assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Liên đoàn Kanto');
+  await assertResourceIcon(resourceCards.first(),'ui/vs-seeker.png');
+  await setResources(101);
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   assert.ok(await goal.evaluate(el=>el.getBoundingClientRect().height>=44),`farm goal touch target at ${width}px`);
+   await goal.selectOption('mixed');
+   assert.equal(await resourceCards.first().getByRole('heading').textContent(),'Giant Chasm');
+   await assertResourceIcon(resourceCards.first(),'items/exp-candy-big.png');
+   await goal.selectOption('berry');
+   assert.ok(await berry.evaluate(el=>el.getBoundingClientRect().height>=44),`berry touch target at ${width}px`);
+   await berry.selectOption('belue-berry');
+   assert.equal(await resourceCards.count(),0);
+   assert.match(await page.locator('.resource-shop').textContent(),/250 BP.*Từ tầng 75/);
+   await assertResourceIcon(page.locator('.resource-shop h3'),'items/belue-berry.png');
+   await assertResourceIcon(page.locator('.resource-shop p'),'items/point-card.png');
+   await berry.selectOption('starf-berry');
+   assert.equal(await resourceCards.count(),2);
+   assert.match(await resourceCards.first().textContent(),/0,028/);
+   await assertResourceIcon(page.locator('.resource-select').filter({has:berry}),'items/starf-berry.png');
+   await assertResourceIcon(resourceCards.first(),'items/starf-berry.png');
+   assert.doesNotMatch(await page.locator('.resource-results').textContent(),/\bnull\b/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   if(width===390||width===1366)await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-resource-loops-'+width+'.png')});
+  }
+  await berry.selectOption('berry-oran');
+  const unavailableIcon=resourceCards.first().locator('img[src$="/ui/berry-oran.png"]');
+  await page.waitForFunction(()=>document.querySelector('.resource-card img[src$="/ui/berry-oran.png"]')?.hidden);
+  assert.equal(await unavailableIcon.locator('..').locator('.asset-fallback').isVisible(),true);
+  await page.evaluate(()=>{prefs.settings.graphics=false;render();});
+  await berry.selectOption('starf-berry');
+  assert.equal(await page.locator('.resource-panel .item-icon').count(),0);
+  assert.doesNotMatch(await page.locator('.resource-controls').textContent(),/\bnull\b/);
+  await page.evaluate(()=>{prefs.settings.graphics=true;delete views.resources;setView('raid');});
+  await page.evaluate(async ({model,player})=>{
+   testValues.megadesk_game_model=model;
+   testValues.megadesk_game_player=player;
+   await load();
+  },{model,player});
+  const extraMons=[58,390,394,19,20,26,59].map(id=>({uid:'extra-'+id,id,level:60,rank:0}));
+  const undergroundPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,mons:[...undergroundFixture.save.mons,...extraMons],
+   under:{...undergroundFixture.save.under,slots:[],next:['dark','flooded','galleries','crystal']}}));
+  undergroundPlayer.underground.mons.find(mon=>mon.id===25).shiny=true;
+  undergroundPlayer.underground.sent=7;
+  await selectView('underground');
+  await page.getByRole('heading',{name:'Cần đồng bộ Underground'}).waitFor();
+  async function setUndergroundData(model,player){
+   const analyzing=await page.evaluate(async ({model,player})=>{
+    Object.assign(testValues,{megadesk_game_model:model,megadesk_game_player:player,megadesk_game_status:{build:model.build,state:'ready'}});
+    await load();
+    render();
+    return document.querySelector('#view [role="status"]')?.textContent;
+   },{model,player});
+   await page.getByText('Đang phân tích đội Underground…',{exact:true}).waitFor({state:'hidden'});
+   assert.equal(await page.getByText('Chưa phân tích được đội Underground.',{exact:true}).count(),0);
+   return analyzing;
+  }
+  assert.equal(await setUndergroundData(undergroundFixture.model,undergroundPlayer),'Đang phân tích đội Underground…');
+  const visibleCaves=page.locator('.underground-visible .underground-cave');
+  assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),['dark','flooded','galleries','crystal']);
+  assert.deepEqual(await visibleCaves.locator('.underground-backdrop').evaluateAll(images=>images.map(img=>new URL(img.src).pathname)),
+   ['/assets/bg/underground/dark.png','/assets/bg/underground/flooded.png','/assets/bg/underground/galleries.png','/assets/bg/underground/crystal.png']);
+  const floodedCard=page.locator('.underground-cave[data-cave="flooded"]');
+  const names=()=>visibleCaves.locator('.underground-mon').evaluateAll(tiles=>tiles.map(tile=>tile.getAttribute('aria-label')));
+  const expectedTeams=await names();
+  const rewardMode=page.getByRole('button',{name:'Ưu tiên phần thưởng'});
+  const timeMode=page.getByRole('button',{name:'Ưu tiên thời gian'});
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   await selectView('underground');
+   assert.equal(await visibleCaves.locator('.underground-mon').count(),9);
+   assert.equal(await visibleCaves.locator('.underground-empty-slot').count(),3);
+   assert.equal(await visibleCaves.getByText('Không xếp đội cho hang này.').count(),1);
+   assert.equal(await visibleCaves.getByRole('button',{name:/^(Đề xuất|Reset)$/}).count(),0);
+   assert.equal(await visibleCaves.locator('.underground-start').count(),3);
+   assert.equal(new Set(await names()).size,9);
+   assert.deepEqual(await names(),expectedTeams);
+   assert.ok((await timeMode.boundingBox()).height>=44);
+   if(width<=390){
+    const title=await page.getByRole('heading',{name:'Đề xuất đội Underground'}).boundingBox();
+    assert.ok((await rewardMode.boundingBox()).y>=title.y+title.height);
+   }
+   await timeMode.tap();
+   assert.equal(await timeMode.getAttribute('aria-pressed'),'true');
+   assert.deepEqual(await names(),expectedTeams);
+   await rewardMode.tap();
+   assert.equal(await rewardMode.getAttribute('aria-pressed'),'true');
+   const cards=await visibleCaves.evaluateAll(nodes=>nodes.map(node=>{
+    const {x,y}=node.getBoundingClientRect();
+    return {x,y,sceneHeight:node.querySelector('.underground-cave-scene').getBoundingClientRect().height};
+   }));
+   const wide=width>=740;
+   assert.equal(new Set(cards.map(card=>card.x)).size,wide?2:1);
+   assert.equal(new Set(cards.map(card=>card.y)).size,wide?2:4);
+   assert.equal(new Set(cards.map(card=>card.sceneHeight)).size,1);
+   assert.equal(await page.locator('#view input[type=number]').count(),0);
+   const shiny=page.getByRole('button',{name:/Pikachu.*Lv\. 100.*R5.*Shiny/});
+   const shinyCard=visibleCaves.filter({has:shiny});
+   assert.match(await shinyCard.locator('.underground-start').textContent(),/Tầng xuất phát gợi ý · \d+F/);
+   assert.equal(await shiny.locator('.underground-mon-shiny').count(),1);
+   assert.equal(await shiny.locator('.pokemon-sprite').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+   const previewShiny=shinyCard.locator('.underground-scene-team .shiny-sprite');
+   const backgrounds=await previewShiny.evaluateAll(elements=>elements.map(el=>getComputedStyle(el).backgroundColor));
+   assert.ok(backgrounds.length&&backgrounds.every(color=>color==='rgba(0, 0, 0, 0)'));
+   await shiny.tap();
+   const details=shinyCard.locator('.underground-mon-details');
+   await details.getByRole('heading',{name:'Pikachu'}).waitFor();
+   assert.match(await details.textContent(),/Lv\. 100 · R5 · Shiny/);
+   assert.equal(await details.getByLabel('Chỉ số cơ bản').locator('dd').count(),6);
+   assert.equal(await shiny.getAttribute('aria-expanded'),'true');
+   await shiny.tap();
+   assert.equal(await details.isVisible(),false);
+   assert.ok((await shiny.boundingBox()).height>=44,'Underground controls are touch sized at '+width+'px');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   if(width===390||width===1366)await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-underground-grid-'+width+'.png')});
+   assert.equal(await page.locator('.underground-cave').count(),4);
+   if(width===390){
+    await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,sent:6}});
+    assert.equal(await visibleCaves.locator('.underground-mon').count(),12);
+    assert.equal(await visibleCaves.locator('.underground-start').count(),4);
+    await setUndergroundData(undergroundFixture.model,undergroundPlayer);
+    assert.deepEqual(await names(),expectedTeams);
+   }
+  }
+  const modeModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,guardMultiplier:1.6}};
+  await setUndergroundData(modeModel,undergroundPlayer);
+  const start=floodedCard.locator('.underground-start');
+  const modeTeams=await names();
+  assert.match(await start.textContent(),/ · 1F$/);
+  await timeMode.tap();
+  assert.match(await start.textContent(),/ · 50F$/);
+  assert.deepEqual(await names(),modeTeams);
+  await rewardMode.tap();
+  assert.match(await start.textContent(),/ · 1F$/);
+  await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,mons:undergroundPlayer.underground.mons.slice(0,2)}});
+  assert.equal(await visibleCaves.count(),4);
+  assert.equal(await visibleCaves.locator('.underground-empty-slot').count(),12);
+  await floodedCard.getByText('Chưa có đủ 3 Pokémon khả dụng có dữ liệu để lập đội.').waitFor();
+  await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,
+   layout:{...undergroundPlayer.underground.layout,extra:0}}});
+  assert.equal(await visibleCaves.count(),1);
+  const threeBusy={...undergroundPlayer,underground:{...undergroundPlayer.underground,
+   layout:{...undergroundPlayer.underground.layout,active:[{bay:0,theme:'dark'},{bay:2,theme:'galleries'},{bay:3,theme:'crystal'}]}}};
+  await setUndergroundData(undergroundFixture.model,threeBusy);
+  assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),['flooded']);
+  assert.equal(await page.locator('.underground-cave').count(),1);
+  await setUndergroundData(undergroundFixture.model,{...threeBusy,underground:{...threeBusy.underground,sent:10}});
+  await page.getByRole('status').filter({hasText:'Hiện không có hang nào có thể cử đội.'}).waitFor();
+  assert.equal(await visibleCaves.count(),0);
+  await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,layout:null}});
+  assert.equal(await visibleCaves.count(),0);
+  await page.getByText('Mở mục Underground trong game rồi bấm Đồng bộ để cập nhật các hang đang hiện.').waitFor();
+  const tiedModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,depth:null}};
+  const tiedPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,
+   mons:[...undergroundFixture.roster,{uid:'extra',id:58,level:60,rank:0}],
+   under:{...undergroundFixture.save.under,extra:1,slots:[],next:['flooded','volcanic']}}));
+  await setUndergroundData(tiedModel,tiedPlayer);
+  const volcanicCard=page.locator('.underground-visible .underground-cave[data-cave="volcanic"]');
+  assert.equal(await volcanicCard.getByRole('button',{name:/Blastoise.*R5/}).count(),1);
+  assert.equal(await floodedCard.getByRole('button',{name:/Blastoise.*R5/}).count(),0);
+  assert.equal(new Set(await names()).size,6);
+  await setUndergroundData(model,player);
+  const previousTime=await page.evaluate(()=>Date.now());
+  await page.clock.setSystemTime(Date.parse('2026-12-20T17:07:00Z'));
+  await page.evaluate(()=>{globalThis.legendCalendarFixture={day:'2026-12-20',bosses:{'2026-12-22':73801}};});
+  const legendHero=page.locator('#view .hero');
+  const legendTimer=legendHero.locator('[data-time]');
+  const legendTeams=legendHero.getByRole('link',{name:'Top đội hình'});
+  const otherBosses=page.locator('.legendary-boss-grid');
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   await selectView('legendary');
+   await legendHero.getByRole('heading',{name:'Mega Latias',exact:true}).waitFor();
+   assert.equal(await legendHero.count(),1);
+   const teamButtonHeight=await legendTeams.evaluate(el=>el.getBoundingClientRect().height);
+   assert.ok(teamButtonHeight>=44,`Top đội hình is ${teamButtonHeight}px high at ${width}px`);
+   assert.equal(await otherBosses.getByRole('listitem').count(),7);
+   const rowColumns=await otherBosses.getByRole('listitem').evaluateAll(rows=>new Set(rows.map(row=>row.getBoundingClientRect().left)).size);
+   assert.equal(rowColumns,width<=390?1:2,`Boss roster columns at ${width}px`);
+   const cardTeamLinks=otherBosses.getByRole('link',{name:/Top đội hình/});
+   assert.equal(await cardTeamLinks.count(),7);
+   assert.ok(await cardTeamLinks.evaluateAll(links=>links.every(link=>link.getBoundingClientRect().height>=44)),`Boss team links are touch sized at ${width}px`);
+   assert.equal(await otherBosses.getByRole('heading',{name:'Mega Latias',exact:true}).count(),0);
+   assert.equal(await otherBosses.getByRole('heading',{name:'Mega Diancie',exact:true}).count(),1);
+   assert.equal(await otherBosses.locator('[data-time]').count(),0);
+   assert.equal(await page.locator('#view table').count(),0);
+   assert.match(await legendHero.textContent(),/Mega Latias.*Southern Island.*Boss kế tiếp/);
+   assert.equal(await legendTimer.getAttribute('data-time'),String(Date.parse('2026-12-21T23:00:00Z')));
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-legendary-'+width+'.png')});
+   if(width===390||width===1366){
+    await page.locator('#theme').click();
+    await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+    await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-legendary-dark-'+width+'.png')});
+    await page.locator('#theme').click();
+    await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+   }
+  }
+  await page.setViewportSize({width:390,height:844});
+  await legendTeams.tap();
+  await page.locator('.community-stage-heading').getByRole('heading',{name:'Mega Latias',exact:true}).waitFor();
+  assert.equal(new URL(page.url()).hash,'#community');
+  assert.ok(await page.evaluate(()=>testCalls.some(call=>call.action==='list'&&call.args?.p_stage==='legendary:73801')));
+  await selectView('legendary');
+  await otherBosses.getByRole('link',{name:'Top đội hình · Mega Diancie',exact:true}).tap();
+  await page.locator('.community-stage-heading').getByRole('heading',{name:'Mega Diancie',exact:true}).waitFor();
+  assert.ok(await page.evaluate(()=>testCalls.some(call=>call.action==='list'&&call.args?.p_stage==='legendary:77191')));
+  await page.setViewportSize({width:1366,height:844});
+  await page.clock.setSystemTime(Date.parse('2026-12-21T23:00:00Z'));
+  await page.evaluate(()=>{globalThis.legendCalendarFixture={day:'2026-12-22',bosses:{'2026-12-22':73801,'2026-12-29':77191}};});
+  await selectView('legendary');
+  await legendHero.getByRole('heading',{name:'Mega Latias',exact:true}).waitFor();
+  assert.equal(await legendTimer.getAttribute('data-time'),String(Date.parse('2026-12-22T23:00:00Z')));
+  assert.equal(await legendHero.locator('.chip.active').count(),1);
+  assert.equal(await legendHero.getByRole('heading',{name:'Mega Diancie',exact:true}).count(),0);
+  await page.clock.setSystemTime(Date.parse('2026-12-22T23:00:00Z'));
+  await page.evaluate(()=>{globalThis.legendCalendarFixture={day:'2026-12-23',bosses:{'2026-12-22':73801,'2026-12-29':77191}};});
+  await selectView('legendary');
+  await legendHero.getByRole('heading',{name:'Mega Diancie',exact:true}).waitFor();
+  assert.equal(await legendTimer.getAttribute('data-time'),String(Date.parse('2026-12-28T23:00:00Z')));
+  await page.evaluate(()=>{globalThis.legendCalendarFixture=null;});
+  await selectView('legendary');
+  await legendHero.getByRole('heading',{name:'Chờ công bố',exact:true}).waitFor();
+  assert.equal(await legendHero.locator('.map-banner').count(),0);
+  assert.equal(await page.locator('#view table').count(),0);
+  assert.equal(await otherBosses.getByRole('link',{name:/Top đội hình/}).count(),8);
+  await legendTeams.click();
+  await page.locator('#community-catalog').getByRole('button',{name:/Mega Latias/}).waitFor();
+  assert.equal(await page.locator('.community-stage-heading').count(),0);
+  await selectView('legendary');
+  await page.clock.setSystemTime(previousTime);
   await megaToggle.focus();
   await page.keyboard.press('Escape');
   assert.equal(await megaToggle.getAttribute('aria-expanded'),'false');
@@ -319,7 +637,161 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Mega Loop fits ${width}px`);
    await summary.tap();
   }
+  const safariTime=new Date(2026,11,16,21);
+  const safariPlayer={...farmPlayer,stones:{
+   tyranitarite:{normalKnown:true,shinyKnown:true},
+   mawilite:{normal:true,shinyKnown:true}
+  }};
+  await page.clock.setFixedTime(safariTime);
+  await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();render();},safariPlayer);
+  const safariCard=farmCards.filter({hasText:'Kalos – Friend Safari'});
+  assert.equal(await safariCard.count(),1);
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   const summary=safariCard.locator('summary');
+   assert.match(await summary.textContent(),/3 đá còn thiếu/);
+   assert.ok((await summary.boundingBox()).height>=44);
+   await summary.tap();
+   const detail=safariCard.locator('.farm-detail');
+   assert.equal(await detail.isVisible(),true);
+   assert.match(await detail.textContent(),/Tyranitarite.*Thiếu Normal \+ Shiny.*Mawilite.*Thiếu Shiny/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Friend Safari dashboard fits ${width}px`);
+   await summary.tap();
+  }
+  // Bug Badge must use the game's current weather even when a forecast predicts sun.
+  const [morning,clearMorning,daylight,rainAtNoon,harshSunlight]=await page.evaluate(()=>
+   [[8,59],[9,0],[10,0],[12,0],[17,0]].map(([h,m])=>+new Date(2026,11,17,h,m)));
+  await page.clock.setFixedTime(morning);
+  await page.evaluate(async ()=>{
+   const catchModel={build:'kalos-weather',encounterVersion:MegaGame.ENCOUNTER_VERSION,
+    names:{633:'Deino',653:'Fennekin'},
+    weather:{slotMs:MegaGame.HOUR,chance:0,climates:{prairie:{rain:1}},types:{sun:{icon:'🔆'},storm:{icon:'⛈️'}}},
+    conditionIcons:{sun:'🔆'},
+    chapters:[{index:76,region:'unova',name:'Victory Road',routes:[
+     {name:'Route 10',bg:'prairie',habitat:'route-10',wild:true},
+     {name:'Victory Road',bg:'cave',habitat:'victory-road',wild:true}
+    ]},{index:84,region:'kalos',name:'Bug Badge',weather:'sun',routes:[
+     {name:'Santalune Forest',bg:'forest',habitat:'forest',wild:true,climate:{rain:3,sun:1,storm:.5}}
+    ]}],
+    habitats:{'route-10':{base:{505:5}},'victory-road':{base:{633:5}},forest:{base:{664:20},morning:{10:5},rain:{515:5},sun:{653:1.8}}}
+   };
+   Object.assign(testValues,{megadesk_game_model:catchModel,megadesk_game_status:{build:catchModel.build,state:'ready'},
+    megadesk_game_player:{ok:true,chapter:84,unlocked:84,mons:[]}});
+   await load();
+  });
+  await selectView('catch');
+  const catchCard=page.locator('.catch-card').filter({hasText:'Bug Badge'});
+  const victoryCard=page.locator('.catch-card').filter({hasText:'Victory Road'});
+  await victoryCard.locator('summary').click();
+  assert.match(await victoryCard.locator('[data-forecast][data-condition="clear"]').innerText(),/Clear skies$/);
+  assert.doesNotMatch(await victoryCard.innerText(),/ước tính/i);
+  assert.match(await victoryCard.locator('.catch-targets').innerText(),/Deino.*Đang đủ điều kiện/s);
+  await victoryCard.locator('summary').click();
+  const catchSummary=catchCard.locator('summary');
+  const catchConditions=catchCard.locator('.catch-conditions');
+  const catchPicker=page.getByLabel('Pokémon hiển thị');
+  const fennekin=catchCard.locator('.catch-targets li').filter({hasText:'#653'});
+  assert.match(await catchConditions.locator('[data-forecast]').textContent(),/Harsh sunlight$/);
+  assert.equal(await fennekin.count(),0,'a sunny forecast alone cannot make a target available');
+  const gamePage=await browser.newPage();
+  gamePage.on('pageerror',error=>errors.push(error.message));
+  const gameUrl='https://pokecatch-online.app/pcm-weather-test';
+  await gamePage.route(gameUrl,route=>route.fulfill({body:'<!doctype html><main></main>',contentType:'text/html'}));
+  await gamePage.clock.setFixedTime(morning);
+  await gamePage.addInitScript(()=>{
+   localStorage.setItem('gachamon-save-v1',JSON.stringify({adv:{unlocked:84,chapter:84},mons:[],team:[],dex:{}}));
+   globalThis.browser={runtime:{onMessage:{addListener(){},removeListener(){}},sendMessage:async report=>{
+    globalThis.weatherReport=report;
+    return {ok:true};
+   }}};
+  });
+  await gamePage.goto(gameUrl);
+  for(const file of ['reference.js','game-model.js','game-sync.js'])await gamePage.addScriptTag({path:path.join(extensionRoot,file)});
+  await gamePage.waitForFunction(()=>!!globalThis.weatherReport);
+  async function syncGameWeather(time,weather,source='dialog'){
+   await gamePage.clock.setFixedTime(time);
+   const report=await gamePage.evaluate(async ({weather,source})=>{
+    const hour=new Date().getHours();
+    const place='Santalune Forest';
+    globalThis.weatherReport=null;
+    if(weather!==null)document.querySelector('main').innerHTML=source==='dialog'
+     ?`<div class="fc-modal"><div class="dc-head"><h2>Weather · Bug Badge</h2></div>
+      <div class="fc-ruler"><span class="now">${hour} h</span></div>
+      <div class="fc-place"><div class="fc-place-h">${place}</div>
+      <div class="fc-grid"><span class="fc-cell now${weather==='clear'?'':' wx-'+weather}"></span><span class="fc-cell wx-${weather==='clear'?'rain':'sun'}"></span></div></div></div>`
+     :`<div id="zone-panel"><div class="zone-box"><div class="zone-head"><span class="muted">${place}</span></div>
+      ${weather==='sun'?'<div class="zone-weather now">🔆 Harsh sunlight</div>':''}
+      <div class="zone-scroll"><div class="zone-grid"></div></div></div></div>`;
+    if(weather===null)document.querySelector('.fc-ruler .now')?.classList.remove('now');
+    if(source==='zone'||weather===null)window.dispatchEvent(new Event('weather'));
+    const deadline=performance.now()+3000;
+    while(!globalThis.weatherReport&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));
+    if(!globalThis.weatherReport)throw Error('Game weather report did not arrive');
+    return weatherReport;
+   },{weather,source});
+   assert.equal(report.type,'megadesk-game-observation');
+   await page.evaluate(player=>{
+    testValues.megadesk_game_player=player;
+    testStorageChanged({megadesk_game_player:{newValue:player}},'local');
+   },report.player);
+  }
+  await syncGameWeather(morning,'storm');
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   assert.ok((await catchSummary.boundingBox()).height>=44);
+   if(width<=650)assert.ok((await catchPicker.boundingBox()).height>=44);
+   await catchSummary.tap();
+   assert.match(await catchConditions.innerText(),/Thunderstorm.*Buổi sáng/s);
+   assert.equal(await fennekin.count(),0,'Fennekin stays out of current targets during the morning thunderstorm');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Catch fits ${width}px`);
+   await catchSummary.tap();
+  }
+  await catchSummary.tap();
+  await catchPicker.selectOption('all');
+  await catchPicker.focus();
+  assert.match(await fennekin.innerText(),/Harsh sunlight.*Chờ điều kiện/s);
+  const morningTarget=catchCard.locator('.catch-targets li').filter({hasText:'#10'});
+  const rainTarget=catchCard.locator('.catch-targets li').filter({hasText:'#515'});
+  assert.match(await morningTarget.innerText(),/Buổi sáng.*Đang đủ điều kiện/s);
+  for(const [time,weather,phase] of [[clearMorning,'clear','morning'],[daylight,'clear','day'],[rainAtNoon,'rain','day'],[harshSunlight,'sun','day']]){
+   await page.clock.setFixedTime(time);
+   if(time===daylight){
+    await syncGameWeather(time,null);
+    assert.match(await catchConditions.locator('[data-forecast]').textContent(),/Harsh sunlight/,'the previous Now column expires at the hour boundary');
+   }
+   await syncGameWeather(time,weather,time===clearMorning||time===rainAtNoon?'dialog':'zone');
+   assert.equal(await catchConditions.locator('[data-condition="'+weather+'"]').count(),1);
+   assert.equal(await catchConditions.locator('[data-condition="'+phase+'"]').count(),1);
+   assert.equal(await catchPicker.evaluate(el=>document.activeElement===el),true);
+   assert.equal(await catchPicker.inputValue(),'all');
+   assert.equal(await catchCard.locator('.farm-detail').isVisible(),true);
+   assert.match(await fennekin.innerText(),weather==='sun'?/Harsh sunlight.*Đang đủ điều kiện/s:/Harsh sunlight.*Chờ điều kiện/s);
+   assert.match(await morningTarget.innerText(),phase==='morning'?/Đang đủ điều kiện/:/Chờ điều kiện/);
+   assert.match(await rainTarget.innerText(),weather==='rain'?/Đang đủ điều kiện/:/Chờ điều kiện/);
+   if(time===clearMorning){
+    assert.match(await catchConditions.innerText(),/Clear skies.*Buổi sáng/s);
+    const sameHour=time+120_000;
+    await page.clock.setFixedTime(sameHour);
+    await syncGameWeather(sameHour,null);
+    assert.match(await catchConditions.locator('[data-condition="clear"]').textContent(),/Clear skies/,'the Now observation remains valid when browsing later hours');
+    assert.equal(await catchConditions.locator('[data-condition="unknown"]').count(),0);
+    await page.setViewportSize({width:320,height:640});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Clear skies fits at 320px');
+   }
+  }
+  assert.match(await catchConditions.innerText(),/Harsh sunlight.*Ban ngày/s);
+  await page.clock.setFixedTime(harshSunlight+120_000);
+  await page.clock.fastForward(30_000);
+  assert.match(await catchConditions.locator('[data-forecast]').textContent(),/Harsh sunlight$/);
+  assert.match(await fennekin.innerText(),/Chờ điều kiện/);
+  await page.evaluate(()=>{
+   const model={...testValues.megadesk_game_model,weather:null};
+   testStorageChanged({megadesk_game_model:{newValue:model}},'local');
+  });
+  assert.equal(await catchConditions.locator('[data-condition="unknown"]').count(),1);
+  await gamePage.close();
   await page.setViewportSize({width:320,height:640});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Harsh sunlight fits at 320px');
   await page.evaluate(async()=>{for(const key of Object.keys(testValues))delete testValues[key];await load();render();});
   for(const view of ['raid','loop','legendary','guides','catch','community','pokemon','collection','settings']){
    await page.evaluate(view=>location.hash=view,view);
@@ -330,12 +802,28 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
   assert.equal(await page.locator('#community-dialog .community-version').textContent(),'Chưa xác định phiên bản');
   await page.locator('#community-dialog').evaluate(el=>el.close());
+  await page.route('**/assets/pokemon/**',serveSprite);
+  await page.clock.setFixedTime(farmTime);
   await page.goto(base+'/popup.html');
   for(const [width,height] of [[320,640],[360,780],[390,844],[844,390]]){
    await page.setViewportSize({width,height});
+   await assertSpriteFit(page.locator('.popup-avatar[style*="width"]').first());
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`popup fits ${width}px`);
   }
+  await page.clock.setFixedTime(safariTime);
+  await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();},safariPlayer);
+  await page.locator('#popup-loop').tap();
+  const mobileSafariRow=page.locator('.popup-row').filter({hasText:'Kalos – Friend Safari'});
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390]]){
+   await page.setViewportSize({width,height});
+   assert.equal(await mobileSafariRow.isVisible(),true);
+   assert.equal(await mobileSafariRow.locator('.popup-row-label').textContent(),'3 đá còn thiếu');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Friend Safari popup fits ${width}px`);
+  }
   await page.setViewportSize({width:320,height:640});
+  await page.clock.setFixedTime(farmTime);
+  await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();},player);
+  await page.locator('#popup-raid').tap();
   await openBugReport();
   const desktopPopup=await browser.newPage({viewport:{width:1366,height:844}});
   desktopPopup.on('pageerror',error=>errors.push(error.message));
@@ -351,10 +839,111 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   },farmPlayer);
   assert.deepEqual(await desktopPopup.locator('.popup-row-label').allTextContents(),['2 đá còn thiếu','2 đá còn thiếu']);
   assert.match(await desktopPopup.locator('.popup-row-title').first().textContent(),/Kanto/);
+  await desktopPopup.clock.setFixedTime(safariTime);
+  await desktopPopup.evaluate(async player=>{
+   browser.storage.local.get=async()=>({megadesk_game_player:player});
+   await load();
+  },safariPlayer);
+  const safariRow=desktopPopup.locator('.popup-row').filter({hasText:'Kalos – Friend Safari'});
+  assert.equal(await safariRow.isVisible(),true);
+  assert.equal(await safariRow.locator('.popup-row-label').textContent(),'3 đá còn thiếu');
+  assert.equal(await desktopPopup.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Friend Safari popup fits desktop');
   await desktopPopup.close();
   await page.locator('#dashboard').click();
   assert.match(await page.evaluate(()=>testOpened.at(-1)),/^moz-extension:\/\/test\/dashboard.html#/);
   await page.screenshot({path:path.join(root,'test-results','firefox-android-popup.png')});
+  const languageContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await languageContext.route('https://pokecatch-online.app/**',route=>route.abort());
+  await languageContext.addInitScript(()=>{
+   const key='pcm-test-preferences';
+   const defaults={settings:{theme:'dark',lead:15},favorites:{pikachu:true}};
+   const read=()=>JSON.parse(localStorage.getItem(key))||defaults;
+   globalThis.browser={storage:{local:{get:async()=>({megadesk_v2:read()}),set:async values=>{
+    localStorage.setItem(key,JSON.stringify(values.megadesk_v2));
+   }},onChanged:{addListener(listener){addEventListener('storage',event=>{
+    if(event.key===key)listener({megadesk_v2:{newValue:read()}},'local');
+   });}}},runtime:{sendMessage:async()=>({ok:true})}};
+  });
+  const localizedDashboard=await languageContext.newPage();
+  const localizedPopup=await languageContext.newPage();
+  for(const localizedPage of [localizedDashboard,localizedPopup])localizedPage.on('pageerror',error=>errors.push(error.message));
+  await localizedDashboard.goto(base+'/dashboard.html#settings');
+  await localizedPopup.goto(base+'/popup.html');
+  await localizedDashboard.locator('#language').waitFor();
+  assert.equal(await localizedDashboard.locator('#language').inputValue(),'vi');
+  await localizedPopup.getByRole('button',{name:'Cài đặt',exact:true}).click();
+  await localizedDashboard.locator('#language').selectOption('en');
+  await localizedDashboard.getByRole('heading',{name:'Settings',exact:true}).waitFor();
+  await localizedPopup.getByRole('button',{name:'Open full settings',exact:true}).waitFor();
+  assert.equal(await localizedPopup.locator('html').getAttribute('lang'),'en');
+  assert.match(await localizedPopup.locator('#popup-content').innerText(),/Mega Raid reminders/);
+  await localizedDashboard.getByRole('button',{name:'Test notification',exact:true}).click();
+  await localizedDashboard.getByText('Test notification sent.',{exact:true}).waitFor();
+  await localizedDashboard.reload();
+  await localizedDashboard.locator('#language').waitFor();
+  assert.equal(await localizedDashboard.locator('#language').inputValue(),'en');
+  assert.deepEqual(await localizedDashboard.evaluate(()=>JSON.parse(localStorage.getItem('pcm-test-preferences'))),
+   {settings:{theme:'dark',lead:15,language:'en'},favorites:{pikachu:true}});
+  const headerLanguage=localizedDashboard.locator('.topbar').getByRole('combobox',{name:'Language',exact:true});
+  assert.deepEqual(await headerLanguage.locator('option').allTextContents(),['Tiếng Việt','English']);
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   for(const localizedPage of [localizedDashboard,localizedPopup]){
+    await localizedPage.setViewportSize({width,height});
+    assert.equal(await localizedPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'English fits '+width+'px');
+   }
+   const headerSelect=await headerLanguage.boundingBox();
+   const chip=await localizedDashboard.locator('.topbar-language-face').boundingBox();
+   const theme=await localizedDashboard.locator('#theme').boundingBox();
+   assert.ok(chip.width<=44&&Math.abs(chip.height-theme.height)<=1,'language button matches toolbar controls at '+width+'px');
+   if(width<=400){
+    const header=await localizedDashboard.locator('.topbar').boundingBox();
+    const navigation=await localizedDashboard.locator('#navigation-toggle').boundingBox();
+    assert.ok(header.height<=84,'mobile header avoids a second row of controls');
+    assert.ok(Math.abs((chip.y+chip.height/2)-(navigation.y+navigation.height/2))<=1,'mobile controls share a row');
+   }
+   assert.ok(Math.abs((chip.y+chip.height/2)-(theme.y+theme.height/2))<=1,'language chip aligns with theme at '+width+'px');
+   const languageSelect=await localizedPopup.getByRole('combobox',{name:'Language',exact:true}).boundingBox();
+   assert.ok(headerSelect.width>=44&&headerSelect.height>=44,'header language target at '+width+'px');
+   assert.ok(languageSelect.width>=44&&languageSelect.height>=44,'settings language target at '+width+'px');
+  }
+  await localizedDashboard.setViewportSize({width:320,height:640});
+  await localizedDashboard.getByRole('button',{name:'Open navigation menu'}).tap();
+  await localizedDashboard.getByRole('button',{name:'Guides',exact:true}).tap();
+  const guideSearch=localizedDashboard.getByRole('searchbox',{name:'Search',exact:true});
+  assert.equal(await guideSearch.getAttribute('placeholder'),'Search Pokémon or map names…');
+  await guideSearch.fill('Regigigas');
+  await localizedDashboard.getByRole('button',{name:'Guide to Regigigas at Snowpoint Temple'}).tap();
+  await localizedDashboard.getByText('Put all three Regis in your party',{exact:true}).waitFor();
+  await localizedDashboard.getByRole('button',{name:'Next →',exact:true}).tap();
+  await localizedDashboard.getByText('Find the tablet inside the temple',{exact:true}).waitFor();
+  assert.equal(await localizedDashboard.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await localizedDashboard.getByRole('button',{name:'Close guide',exact:true}).tap();
+  await localizedDashboard.evaluate(()=>location.hash='settings');
+  await localizedPopup.setViewportSize({width:320,height:640});
+  await headerLanguage.focus();
+  await headerLanguage.selectOption('vi');
+  await localizedPopup.getByRole('button',{name:'Mở cài đặt đầy đủ',exact:true}).waitFor();
+  await localizedDashboard.locator('.topbar').getByRole('combobox',{name:'Ngôn ngữ',exact:true}).waitFor();
+  assert.equal(await localizedDashboard.locator('#header-language').evaluate(el=>el===document.activeElement),true);
+  assert.equal(await localizedDashboard.locator('#language').inputValue(),'vi');
+  assert.equal(await localizedDashboard.locator('#header-language-code').innerText(),'VI');
+  const languageSetting=localizedPopup.getByRole('combobox',{name:'Ngôn ngữ',exact:true});
+  await languageSetting.focus();
+  await languageSetting.selectOption('en');
+  await localizedPopup.getByRole('combobox',{name:'Language',exact:true}).waitFor();
+  await headerLanguage.waitFor();
+  assert.equal(await localizedDashboard.locator('#language').inputValue(),'en');
+  assert.equal(await headerLanguage.inputValue(),'en');
+  assert.equal(await localizedDashboard.locator('#header-language-code').innerText(),'EN');
+  assert.equal(await localizedDashboard.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Dashboard header fits at 320px');
+  await localizedDashboard.screenshot({path:path.join(root,'test-results','firefox-dashboard-language-320.png')});
+  assert.equal(await localizedPopup.getByRole('combobox',{name:'Language',exact:true}).evaluate(el=>el===document.activeElement),true);
+  assert.equal(await localizedPopup.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Language controls fit at 320px');
+  await localizedPopup.screenshot({path:path.join(root,'test-results','firefox-popup-language-320.png')});
+  await localizedPopup.reload();
+  await localizedPopup.getByRole('button',{name:'Settings',exact:true}).tap();
+  assert.equal(await localizedPopup.getByRole('combobox',{name:'Language',exact:true}).inputValue(),'en');
+  await languageContext.close();
   assert.deepEqual(errors,[]);
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

@@ -17,10 +17,10 @@ class SimNode{
  get textContent(){return this._text+this.children.map(c=>c?.textContent||'').join(' ');}
 }
 const nodes=new Map();
-const doc={createElement:t=>new SimNode(t),createElementNS:(_,t)=>new SimNode(t),createTextNode:s=>{const e=new SimNode();e.textContent=s;return e;},getElementById:id=>{if(!nodes.has(id))nodes.set(id,new SimNode('div'));return nodes.get(id);},documentElement:new SimNode('html'),querySelector:()=>null,querySelectorAll:()=>[],activeElement:null};
-const context={document:doc,Node:SimNode,window:{addEventListener(){},open(){}},location:{hash:''},console,Intl,Date,URL,Blob,setTimeout:()=>0,setInterval:()=>0,queueMicrotask:()=>{},structuredClone};
+const doc={querySelectorAll:()=>[],createElement:t=>new SimNode(t),createElementNS:(_,t)=>new SimNode(t),createTextNode:s=>{const e=new SimNode();e.textContent=s;return e;},getElementById:id=>{if(!nodes.has(id))nodes.set(id,new SimNode('div'));return nodes.get(id);},documentElement:new SimNode('html'),querySelector:()=>null,querySelectorAll:()=>[],activeElement:null};
+const context={MegaI18n:require('../extension/i18n.js'),document:doc,Node:SimNode,window:{addEventListener(){},open(){}},location:{hash:''},console,Intl,Date,URL,Blob,setTimeout:()=>0,setInterval:()=>0,queueMicrotask:()=>{},structuredClone};
 vm.createContext(context);
-for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','guide-reference.js','pokedex-reference.js','community-team.js','community-ui.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),context,{filename:f});
+for(const f of ['reference.js','game-model.js','core.js','visuals.js','map-reference.js','guide-reference.js','pokedex-reference.js','community-team.js','community-ui.js','underground.js','resource-loop.js','dashboard.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','extension',f),'utf8'),context,{filename:f});
 context.fixture={model,player};
 vm.runInContext("data[K.model]=fixture.model; data[K.player]=fixture.player; data[K.status]={build:fixture.model.build,state:'ready',diagnostics:fixture.model.diagnostics}; for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' not rendered');} ",context);
 vm.runInContext("data={};for(const v of Object.keys(views)){view=v;render();if(!document.getElementById('view').children.length)throw Error(v+' missing empty state');}",context);
@@ -427,12 +427,12 @@ vm.runInContext(`{
 }`,context);
 console.log('PASS — catch top three cards, comparison, weather hints, expansion and stale/empty state');
 const popupNodes=new Map(),opened=[];
-const popupContext={
- MegaGame:{...require('../game-model.js'),makeRaidEvents:()=>[]},
- MegaCore:require('../core.js'),
- MegaVisual:require('../visuals.js'),
+const popupContext={MegaI18n:require('../extension/i18n.js'),
+ MegaGame:{...require('../extension/game-model.js'),makeRaidEvents:()=>[]},
+ MegaCore:require('../extension/core.js'),
+ MegaVisual:require('../extension/visuals.js'),
  document:{
-  createElement:t=>new SimNode(t),documentElement:new SimNode('html'),
+  createElement:t=>new SimNode(t),documentElement:new SimNode('html'),querySelectorAll:()=>[],
   getElementById:id=>{if(!popupNodes.has(id))popupNodes.set(id,new SimNode());return popupNodes.get(id);}
  },
  chrome:{
@@ -442,8 +442,8 @@ const popupContext={
  setInterval:()=>0,opened
 };
 vm.createContext(popupContext);
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','map-reference.js'),'utf8'),popupContext,{filename:'map-reference.js'});
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','popup.js'),'utf8'),popupContext,{filename:'popup.js'});
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','extension','map-reference.js'),'utf8'),popupContext,{filename:'map-reference.js'});
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','extension','popup.js'),'utf8'),popupContext,{filename:'popup.js'});
 vm.runInContext(`
  const now=Date.now(),prefs={manual:[
   {name:'Raid A',megaId:74601,location:'Chapter 56 · Sinnoh Route 216',region:'Sinnoh',start:now-2000,end:now+1000},

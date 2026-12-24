@@ -2,7 +2,7 @@
 
 ## Dùng chung source
 
-Các tệp HTML/CSS/JS tại thư mục gốc là source duy nhất cho Chrome/Edge và Firefox.
+Các tệp HTML/CSS/JS trong `extension/` là source duy nhất cho Chrome/Edge và Firefox.
 `tools/build-extension.cjs` sinh hai thư mục độc lập trong `dist/`, chỉ đổi manifest:
 
 - Chrome/Edge: `background.service_worker` nạp cùng các dependencies bằng `importScripts()`.
@@ -11,7 +11,7 @@ Các tệp HTML/CSS/JS tại thư mục gốc là source duy nhất cho Chrome/E
 - Firefox giữ nguyên host permissions và content scripts trên hai tên miền PokeCatch.
 
 Chỉ các tệp runtime được entrypoint sử dụng mới được đóng gói. Snapshot cho công cụ seed
-`community-reference.js` và các icon cũ không được đưa vào extension. Gói phát hành nằm riêng
+`tools/community-reference.js` và các icon cũ không được đưa vào extension. Gói phát hành nằm riêng
 ở `releases/chrome/` và `releases/firefox/`; các thư mục cài đặt `dist/chrome/` và `dist/firefox/`
 không chứa gói hoặc thư mục của trình duyệt còn lại.
 

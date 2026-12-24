@@ -145,3 +145,6 @@ function megaMapTitle(location,model){
  const name=MegaMapReference.chapters[location.chapter]||chapter||location.place;
  return [location.region,name].filter(Boolean).join(' – ');
 }
+function megaFarmMapTitle(location,model){
+ return location.place==='Friend Safari'?`${location.region} – ${location.place}`:megaMapTitle(location,model);
+}

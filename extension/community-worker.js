@@ -15,6 +15,6 @@ extensionAPI.runtime.onMessage.addListener((message,sender,reply)=>{
   rate:()=>communityClient.rate(message.id,message.stars),report:()=>communityClient.report(message.id,message.reason)
  };
  if(!Object.hasOwn(actions,message.action)){reply({ok:false,error:'Thao tác không hợp lệ.'});return;}
- Promise.resolve().then(actions[message.action]).then(data=>reply({ok:true,data}),error=>reply({ok:false,error:error.message}));
+ Promise.resolve().then(actions[message.action]).then(data=>reply({ok:true,data}),error=>reply({ok:false,error:error.message,...(error.code?{code:error.code}:{})}));
  return true;
 });

@@ -2,7 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),vm=requir
 test('personal score adds exact normal/Shiny ownership and reacts to local sync',()=>{
  let saved={ok:true,mons:[{id:25,normal:1,shiny:0},{id:71501,normal:0,shiny:1}]};
  const context={player:()=>saved,window:{addEventListener(){}}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../community-team.js'),'utf8')+';globalThis.teams=MegaCommunityTeams;',context);
+ context.MegaI18n=require('../extension/i18n.js');
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../extension/community-team.js'),'utf8')+';globalThis.teams=MegaCommunityTeams;',context);
  const team=context.teams;
  assert.equal(team.ownedCount([{id:25,shiny:false},{id:25,shiny:true},{id:71501,shiny:false},{id:71501,shiny:true}]),2);
  const posts=[{id:'strong',team:[{id:1,shiny:false}],rating_count:10,rating_average:5},

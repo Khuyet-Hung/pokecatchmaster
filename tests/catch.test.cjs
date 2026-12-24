@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const G=require('../game-model.js');
+const G=require('../extension/game-model.js');
 const now=new Date(2026,11,15,12).getTime();
 // Game season cycle is three local calendar days, independent of real months.
 assert.equal(G.gameSeason(new Date(2026,11,15,2).getTime()).key,'autumn');

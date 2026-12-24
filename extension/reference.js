@@ -727,8 +727,7 @@
         "psychic",
         "fighting"
       ],
-      "weather": "Any weather",
-      "previewDate": "2027-01-26"
+      "weather": "Any weather"
     },
     {
       "rank": 2,
@@ -741,8 +740,7 @@
         "dragon",
         "psychic"
       ],
-      "weather": "Breeze",
-      "previewDate": "2027-02-02"
+      "weather": "Breeze"
     },
     {
       "rank": 3,
@@ -754,8 +752,7 @@
       "types": [
         "water"
       ],
-      "weather": "Storm",
-      "previewDate": "2026-12-15"
+      "weather": "Storm"
     },
     {
       "rank": 4,
@@ -768,8 +765,7 @@
         "rock",
         "fairy"
       ],
-      "weather": "Any weather",
-      "previewDate": "2026-12-22"
+      "weather": "Any weather"
     },
     {
       "rank": 5,
@@ -781,8 +777,7 @@
       "types": [
         "psychic"
       ],
-      "weather": "Any weather",
-      "previewDate": "2026-12-29"
+      "weather": "Any weather"
     },
     {
       "rank": 6,
@@ -795,8 +790,7 @@
         "dragon",
         "flying"
       ],
-      "weather": "Gale",
-      "previewDate": "2027-01-05"
+      "weather": "Gale"
     },
     {
       "rank": 7,
@@ -809,8 +803,7 @@
         "dragon",
         "psychic"
       ],
-      "weather": "Breeze",
-      "previewDate": "2027-01-12"
+      "weather": "Breeze"
     },
     {
       "rank": 8,
@@ -823,8 +816,7 @@
         "ground",
         "fire"
       ],
-      "weather": "Sun",
-      "previewDate": "2027-01-19"
+      "weather": "Sun"
     }
   ],
   "stones": [

@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "Poke catch master",
   "short_name": "PCM",
-  "version": "1.2.3",
-  "description": "Theo dõi PokeCatch trực tiếp: lịch Raid, thời tiết, tiến độ và nhắc giờ cá nhân.",
+  "version": "1.2.4",
+  "description": "__MSG_extension_description__",
+  "default_locale": "vi",
   "permissions": [
     "storage",
     "scripting",
@@ -13,7 +14,8 @@
   "host_permissions": [
     "https://pokecatch-online.app/*",
     "https://pokecatch-online.netlify.app/*",
-    "https://cnhaarufkfrlfkhidfib.supabase.co/*"
+    "https://cnhaarufkfrlfkhidfib.supabase.co/*",
+    "https://qglircqqrtgdvxawisoz.supabase.co/*"
   ],
   "content_scripts": [
     {

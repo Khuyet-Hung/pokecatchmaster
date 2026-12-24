@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {createClient,SESSION_KEY}=require('../community.js');
+const {createClient,SESSION_KEY}=require('../extension/community.js');
 const config={url:'https://example.supabase.co',publishableKey:'sb_publishable_test'};
 function fixture(responder){
  const values={},calls=[];

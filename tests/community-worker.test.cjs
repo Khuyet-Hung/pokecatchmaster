@@ -7,7 +7,7 @@ function fixture(target='chrome'){
  const local=target==='firefox'?{}:{setAccessLevel:async value=>{access.push(value);}};
  const api={runtime,storage:{local}};
  const context={MegaCommunity:{createClient:()=>client},MegaCommunityConfig:{},...(target==='firefox'?{browser:api,chrome:{}}:{chrome:api}),console};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../community-worker.js'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../extension/community-worker.js'),'utf8'),context);
  const send=(sender,message)=>new Promise(resolve=>listener({type:'megadesk-community',...message},sender,resolve));
  return {send,calls,access};
 }

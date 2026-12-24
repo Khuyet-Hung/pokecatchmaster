@@ -1,5 +1,5 @@
 // Minimal public species/form metadata for the community icon picker.
-const fs=require('node:fs'),path=require('node:path'),G=require('../game-model.js');
+const fs=require('node:fs'),path=require('node:path'),G=require('../extension/game-model.js');
 const {literalAt}=require('./community-catalog.cjs');
 async function main(){
  const get=async url=>{const response=await fetch(url,{signal:AbortSignal.timeout(25000)});if(!response.ok)throw Error('HTTP '+response.status);return response.text();};
@@ -10,7 +10,7 @@ async function main(){
  const bases=literalAt(source,baseMatch?baseMatch.index+baseMatch[0].lastIndexOf('['):-1);
  const forms=literalAt(source,formsMatch?.index??-1).filter(Boolean);
  const byId=new Map(),known=new Map([...G.R.stones,...G.R.legendary].map(mon=>[mon.megaId,mon.name]));
- const captures=require('../community-reference.js').captures;
+ const captures=require('./community-reference.js').captures;
  const statsOf=value=>Object.fromEntries(['hp','atk','def','spa','spd','spe'].filter(key=>Number.isFinite(value?.[key])).map(key=>[key,value[key]]));
  for(const mon of bases){
   if(!Number.isInteger(mon?.id)||!model.names[mon.id])continue;
@@ -27,7 +27,7 @@ async function main(){
  }
  if(bases.length<700||![70031,71501,73841].every(id=>byId.has(id)))throw Error('Pokédex thiếu dữ liệu hoặc dạng Mega.');
  const pokemon=[...byId.values()].sort((a,b)=>a.baseId-b.baseId||a.id-b.id);
- fs.writeFileSync(path.join(__dirname,'../pokedex-reference.js'),'// Minimal public Pokédex metadata from build '+model.build+'. No game code or save data.\n'+
+ fs.writeFileSync(path.join(__dirname,'../extension/pokedex-reference.js'),'// Minimal public Pokédex metadata from build '+model.build+'. No game code or save data.\n'+
   '(function(root){root.MegaPokedexReference='+JSON.stringify({build:model.build,pokemon})+';if(typeof module!=="undefined")module.exports=root.MegaPokedexReference;})(globalThis);\n');
  console.log(JSON.stringify({pokemon:pokemon.length,mega:pokemon.filter(mon=>mon.mega).length,build:model.build}));
 }

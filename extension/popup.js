@@ -1,6 +1,7 @@
 'use strict';
 var extensionAPI=globalThis.browser||globalThis.chrome;
 const G=MegaGame,$=id=>document.getElementById(id);
+const {t,legacy}=MegaI18n;
 const keys=['megadesk_game_player','megadesk_game_model','megadesk_game_status','megadesk_v2'];
 let tab='raid',data={},loaded=false,loadId=0;
 const gameOrigin='https://pokecatch-online.app/';
@@ -24,7 +25,8 @@ function popupImage(url,className){
    canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const context=canvas.getContext('2d');
    context.drawImage(image,0,0);
-   const fit=MegaVisual.spriteFit(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+   const fit=MegaVisual.spriteFit(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,
+    {pokemon:url.startsWith(gameOrigin+'assets/pokemon/')});
    if(fit)Object.assign(image.style,fit,{objectFit:'fill'});
   }catch{/* The original image still fits inside its frame. */}
  };
@@ -67,8 +69,8 @@ function raidRow(event,model,prefs,label,sub){
 }
 function timeLabel(ms,now,zone){
  const options={timeZone:zone,day:'2-digit',month:'2-digit'};
- const date=new Intl.DateTimeFormat('en-GB',options);
- const time=new Intl.DateTimeFormat('vi-VN',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
+ const date=new Intl.DateTimeFormat(MegaI18n.locale(),options);
+ const time=new Intl.DateTimeFormat(MegaI18n.locale(),{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
  return date.format(ms)===date.format(now)?time:time+' '+date.format(ms);
 }
 function raidPreview(model,prefs,now,when){
@@ -78,23 +80,23 @@ function raidPreview(model,prefs,now,when){
  const active=events.filter(event=>event.start<=now);
  const next=events.find(event=>event.start>now);
  const result=[];
- for(const event of active.slice(0,2))result.push(raidRow(event,model,prefs,'Đang mở','Kết thúc '+when(event.end)));
- if(active.length>2)result.push(node('p','+'+(active.length-2)+' Raid đang mở trong lịch','popup-overflow'));
+ for(const event of active.slice(0,2))result.push(raidRow(event,model,prefs,t('open_now'),t('ends')+when(event.end)));
+ if(active.length>2)result.push(node('p','+'+(active.length-2)+t('currently_open_raids'),'popup-overflow'));
  if(next){
   const group=events.filter(event=>event.start===next.start);
-  for(const event of group.slice(0,2))result.push(raidRow(event,model,prefs,'Tiếp theo','Mở lúc '+when(event.start)));
-  if(group.length>2)result.push(node('p','+'+(group.length-2)+' Raid cùng giờ trong lịch','popup-overflow'));
+  for(const event of group.slice(0,2))result.push(raidRow(event,model,prefs,t('next'),t('opens_at_2')+when(event.start)));
+  if(group.length>2)result.push(node('p','+'+(group.length-2)+t('raids_at_the_same_time'),'popup-overflow'));
  }
- return result.length?result:[node('p','Chưa có lịch Raid sắp tới.','popup-empty')];
+ return result.length?result:[node('p',t('no_upcoming_raids'),'popup-empty')];
 }
 function farmPreview(model,player,prefs,now,when){
  const maps=G.farmRecommendations(model,player,now);
  return maps.length?maps.slice(0,2).map(map=>{
   const art=prefs.settings?.graphics!==false?mapImages(model,map.loc):{};
-  return row(map.missingCount+' đá còn thiếu',megaMapTitle(map.loc,model),
-   map.until!=null?'Treo đến '+when(map.until):map.weatherLimited?'Chưa thấy đổi thời tiết trong 7 ngày':'Mọi giờ',
+  return row(map.missingCount+t('missing_stones'),megaFarmMapTitle(map.loc,model),
+   map.until!=null?t('farm_until')+when(map.until):map.weatherLimited?t('no_weather_change_expected_in_7_days'):t('any_time'),
    {background:art.background,avatar:art.leader});
- }):[node('p',G.farmEmptyMessage(player),'popup-empty')];
+ }):[node('p',G.farmEmptyMessage(player,legacy),'popup-empty')];
 }
 function saveSetting(key,value){
  pendingSettings=pendingSettings.then(async()=>{
@@ -102,16 +104,23 @@ function saveSetting(key,value){
   const next={...current,settings:{...current.settings,[key]:value}};
   await extensionAPI.storage.local.set({[keys[3]]:next});
   await load();
- }).catch(()=>{notice('Không lưu được cài đặt. Hãy thử lại.',true);void load().catch(()=>{});});
+ }).catch(()=>{notice(t('could_not_save_settings_try_again'),true);void load().catch(()=>{});});
 }
 function settingRow(label,control){
  const wrapper=node('label','','popup-setting');
  wrapper.append(node('span',label),control);
  return wrapper;
 }
-function settingsPreview(settings){
+function settingsPreview(settings,language){
+ const languageSelect=node('select','','popup-language-select');
+ languageSelect.id='popup-language-setting';
+ for(const [value,label] of MegaI18n.options){
+  const option=node('option',label);option.value=value;languageSelect.append(option);
+ }
+ languageSelect.value=language;
+ languageSelect.onchange=()=>saveSetting('language',languageSelect.value);
  const theme=node('select');
- const themes=[['light','Sáng'],['dark','Tối']];
+ const themes=[['light',t('light')],['dark',t('dark')]];
  for(const [value,label] of themes){const option=node('option',label);option.value=value;theme.append(option);}
  theme.value=settings.theme||'light';
  theme.onchange=()=>saveSetting('theme',theme.value);
@@ -119,33 +128,39 @@ function settingsPreview(settings){
  alerts.onchange=()=>saveSetting('alerts',alerts.checked);
  const lead=node('select');
  for(const value of [0,1,5,10,15,30,60]){
-  const option=node('option',value?value+' phút':'Đúng giờ');
+  const option=node('option',value?value+t('min'):t('on_time'));
   option.value=String(value);lead.append(option);
  }
  lead.value=String(settings.lead??5);lead.disabled=!settings.alerts;
  lead.onchange=()=>saveSetting('lead',Number(lead.value));
- return [settingRow('Giao diện',theme),settingRow('Nhắc Mega Raid',alerts),settingRow('Nhắc trước',lead)];
+ return [settingRow(t('appearance'),theme),settingRow(t('language'),languageSelect),settingRow(t('mega_raid_reminders'),alerts),settingRow(t('remind_before'),lead)];
 }
 function render(){
  const [player,stored,status,prefs={}]=keys.map(key=>data[key]);
  const model=status?.build&&status.build!==stored?.build?null:stored;
- const settings=prefs.settings||{};
+ const settings=prefs.settings||{},language=MegaI18n.normalize(settings.language);
+ MegaI18n.apply(document,language);
  document.documentElement.dataset.theme=settings.theme||'light';
  if(settings.accent)document.documentElement.style.setProperty('--accent',settings.accent);
  const now=Date.now(),zone=settings.timezone==='local'?undefined:settings.timezone==='UTC'?'UTC':'Asia/Ho_Chi_Minh';
  const when=ms=>timeLabel(ms,now,zone);
  const live=player?.ok&&now-player.capturedAt<90000;
- $('status').textContent=!loaded?'Đang tải…':live?'Đang kết nối':player?.ok?'Đã lưu tiến độ':'Chưa kết nối';
+ $('status').textContent=!loaded?t('loading'):live?t('connected'):player?.ok?t('progress_saved_2'):t('disconnected');
  $('status').className='popup-connection'+(live?' is-live':'');
  $('connection-help').disabled=live||!loaded;
  $('connection-tip').hidden=live||!loaded;
  if(live)$('connection-help').setAttribute('aria-expanded','false');
  for(const target of ['raid','loop','settings'])$('popup-'+target).setAttribute('aria-pressed',String(tab===target));
- $('dashboard').textContent={raid:'Mở Mega Raid',loop:'Mở Mega Loop',settings:'Mở cài đặt đầy đủ'}[tab];
+ $('dashboard').textContent={raid:t('open_mega_raid'),loop:t('open_mega_loop'),settings:t('open_full_settings')}[tab];
  if(!loaded)return;
  if(tab==='settings'){
-  const layout=JSON.stringify([settings.theme,settings.alerts,settings.lead]);
-  if(settingsLayout!==layout){$('popup-content').replaceChildren(...settingsPreview(settings));settingsLayout=layout;}
+  const layout=JSON.stringify([settings.theme,settings.alerts,settings.lead,language]);
+  if(settingsLayout!==layout){
+   const restoreFocus=document.activeElement?.id==='popup-language-setting';
+   $('popup-content').replaceChildren(...settingsPreview(settings,language));
+   settingsLayout=layout;
+   if(restoreFocus)$('popup-language-setting').focus();
+  }
  }else{
   settingsLayout='';
   $('popup-content').replaceChildren(...(tab==='raid'?raidPreview(model,prefs,now,when):farmPreview(model,player,prefs,now,when)));
@@ -153,7 +168,7 @@ function render(){
 }
 async function load(){
  const id=++loadId;
- const next=await extensionAPI.storage.local.get(keys);
+ const [next]=await Promise.all([extensionAPI.storage.local.get(keys),MegaI18n.load()]);
  if(id!==loadId)return;
  data=next;
  loaded=true;
@@ -180,15 +195,15 @@ $('game').onclick=()=>extensionAPI.tabs.create({url:'https://pokecatch-online.ap
 $('refresh').onclick=async()=>{
  const button=$('refresh');
  button.disabled=true;
- notice('Đang đồng bộ…');
+ notice(t('syncing_2'));
  try{
   const result=await extensionAPI.runtime.sendMessage({type:'megadesk-refresh'});
   await load();
-  notice(result?.progress?.message||(result?.error?'Chưa cập nhật được dữ liệu lịch Raid.':result?.progress?.ok?'Đã đồng bộ tiến độ game.':'Mở PokeCatch để đồng bộ tiến độ.'),!!result?.error||result?.progress?.ok===false);
- }catch{notice('Đồng bộ chưa thành công. Hãy thử lại.',true);}
+  notice(legacy(result?.progress?.message)||(result?.error?t('could_not_update_the_raid_schedule'):result?.progress?.ok?t('game_progress_synced'):t('open_pokecatch_to_sync_progress')),!!result?.error||result?.progress?.ok===false);
+ }catch{notice(t('sync_failed_try_again'),true);}
  finally{button.disabled=false;}
 };
-const refreshPopup=()=>void load().catch(()=>notice('Không đọc được dữ liệu Poke catch master.',true));
+const refreshPopup=()=>void load().catch(()=>notice(t('could_not_read_poke_catch_master_data'),true));
 extensionAPI.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&keys.some(key=>changes[key]))refreshPopup();});
 refreshPopup();
 setInterval(render,30000);

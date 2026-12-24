@@ -1,8 +1,8 @@
 // Explicit live opt-in: two anonymous clients race to publish one temporary lineup, then clean it up.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 if(process.env.PCM_VERIFY_COMMUNITY_LIVE!=='1')throw Error('Explicit live opt-in required');
-const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../supabase-config.js'),'utf8'),context);
-const make=()=>{const data={};return require('../community.js').createClient({config:context.MegaCommunityConfig,storage:{get:async key=>({[key]:data[key]}),set:async value=>Object.assign(data,value)}});};
+const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../extension/supabase-config.js'),'utf8'),context);
+const make=()=>{const data={};return require('../extension/community.js').createClient({config:context.MegaCommunityConfig,storage:{get:async key=>({[key]:data[key]}),set:async value=>Object.assign(data,value)}});};
 async function main(){
  const clients=[make(),make()],created=[];
  const args={p_stage:'capture:150',p_title:'PCM duplicate verification '+Date.now(),p_nickname:'',p_difficulty:'',p_version:'verification',p_notes:'Temporary duplicate check',p_team:[{id:25,name:'Pikachu',shiny:false,build:'',slot:1},{id:94,name:'Gengar',shiny:true,build:'',slot:6}]};

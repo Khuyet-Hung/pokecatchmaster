@@ -26,7 +26,9 @@
       result?.error_code==='anonymous_provider_disabled'?'Chưa bật Anonymous Sign-ins trong Supabase.':
       response.status===429?'Bạn thao tác quá nhanh. Hãy thử lại sau.':
       result?.message||result?.msg||result?.error_description||'Không kết nối được cộng đồng (HTTP '+response.status+').';
-     const error=Error(message);error.status=response.status;throw error;
+     const error=Error(message);error.status=response.status;
+     error.code=response.status===429?'rate_limited':result?.error_code||result?.code;
+     throw error;
     }
     return result;
    }catch(error){if(error.name==='AbortError')throw Error('Kết nối cộng đồng quá thời gian. Hãy thử lại.');throw error;}

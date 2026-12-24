@@ -1,0 +1,2604 @@
+{
+  "underground_analyzing": {
+    "message": "Đang phân tích đội Underground…"
+  },
+  "underground_analysis_failed": {
+    "message": "Chưa phân tích được đội Underground."
+  },
+  "underground_teams": {
+    "message": "Đề xuất đội Underground"
+  },
+  "underground_optimize_reward": {
+    "message": "Ưu tiên phần thưởng"
+  },
+  "underground_optimize_time": {
+    "message": "Ưu tiên thời gian"
+  },
+  "underground_cave": {
+    "message": "Hang"
+  },
+  "underground_unassigned": {
+    "message": "Không xếp đội cho hang này."
+  },
+  "underground_sync_needed": {
+    "message": "Cần đồng bộ Underground"
+  },
+  "underground_sync_detail": {
+    "message": "Mở tab game và bấm Đồng bộ để lấy dữ liệu hang và Pokémon hôm nay."
+  },
+  "underground_start_floor": {
+    "message": "Tầng xuất phát gợi ý"
+  },
+  "underground_start_hint": {
+    "message": "Ước tính từ sức đội, loot mỗi chuyến, thời gian và các tầng đã mở."
+  },
+  "underground_no_available": {
+    "message": "Hiện không có hang nào có thể cử đội."
+  },
+  "underground_base_stats": {
+    "message": "Chỉ số cơ bản"
+  },
+  "underground_few_pokemon": {
+    "message": "Chưa có đủ 3 Pokémon khả dụng có dữ liệu để lập đội."
+  },
+  "underground_badge_required": {
+    "message": "Cần Huy hiệu Rừng ở Sinnoh để mở Underground trong game."
+  },
+  "underground_estimate": {
+    "message": "Tự chia đội không trùng Pokémon theo hang đang mở và số lượt còn lại để tối đa hóa loot dự kiến."
+  },
+  "underground_other_caves": {
+    "message": "Các hang khác"
+  },
+  "underground_caves_unconfirmed": {
+    "message": "Mở mục Underground trong game rồi bấm Đồng bộ để cập nhật các hang đang hiện."
+  },
+  "underground_cave_flooded": {
+    "message": "Flooded"
+  },
+  "underground_cave_volcanic": {
+    "message": "Volcanic"
+  },
+  "underground_cave_crystal": {
+    "message": "Crystal"
+  },
+  "underground_cave_dark": {
+    "message": "Shadowy"
+  },
+  "underground_cave_ancient": {
+    "message": "Ancient"
+  },
+  "underground_cave_galleries": {
+    "message": "Tunnels"
+  },
+  "open_the_game_page_once_so_the": {
+    "message": "Mở trang game một lần để extension nhận URL bundle đang dùng."
+  },
+  "the_bundle_was_downloaded_but_its_public": {
+    "message": "Đã tải bundle nhưng không nhận diện được schema dữ liệu công khai."
+  },
+  "invalid_progress_timestamp": {
+    "message": "Thời điểm đọc tiến độ không hợp lệ."
+  },
+  "no_save_summary_found": {
+    "message": "Không có tóm tắt save."
+  },
+  "ignored_a_reading_older_than_the_saved": {
+    "message": "Bỏ qua bản đọc cũ hơn tiến độ đã lưu."
+  },
+  "the_game_tab_has_not_responded": {
+    "message": "Tab game chưa phản hồi."
+  },
+  "could_not_read_the_current_save": {
+    "message": "Không đọc được save hiện tại."
+  },
+  "no_fresh_reading_received_from_the_game": {
+    "message": "Không nhận được bản đọc mới từ game."
+  },
+  "could_not_read_new_progress_showing_previously": {
+    "message": "Chưa lấy được tiến độ mới. Đang hiển thị bản lưu trước đó. "
+  },
+  "open_pokecatch_to_sync_progress_the_last": {
+    "message": "Mở PokeCatch để đồng bộ tiến độ. Đang hiển thị bản lưu trước đó nếu có."
+  },
+  "mega_raid_is_open": {
+    "message": "Mega Raid đang mở"
+  },
+  "poke_catch_master_mega_raid_schedule": {
+    "message": "Poke catch master · Lịch Mega Raid"
+  },
+  "poke_catch_master_test": {
+    "message": "Poke catch master · Kiểm tra"
+  },
+  "extension_notifications_are_working": {
+    "message": "Thông báo extension đã hoạt động."
+  },
+  "only_the_dashboard_can_access_community": {
+    "message": "Chỉ dashboard được phép truy cập cộng đồng."
+  },
+  "invalid_action": {
+    "message": "Thao tác không hợp lệ."
+  },
+  "use_a_public_supabase_key": {
+    "message": "Chỉ được dùng khóa public của Supabase."
+  },
+  "the_supabase_key_must_be_a_publishable": {
+    "message": "Khóa Supabase phải là publishable key hoặc anon key."
+  },
+  "supabase_is_missing_the_community_schema_run": {
+    "message": "Supabase chưa có schema cộng đồng. Cần chạy các migration trong thư mục supabase."
+  },
+  "anonymous_sign_ins_are_disabled_in_supabase": {
+    "message": "Chưa bật Anonymous Sign-ins trong Supabase."
+  },
+  "too_many_requests_try_again_shortly": {
+    "message": "Bạn thao tác quá nhanh. Hãy thử lại sau."
+  },
+  "could_not_connect_to_community_http": {
+    "message": "Không kết nối được cộng đồng (HTTP "
+  },
+  "the_community_connection_timed_out_try_again": {
+    "message": "Kết nối cộng đồng quá thời gian. Hãy thử lại."
+  },
+  "your_community_identity_belongs_to_a_different": {
+    "message": "Danh tính cộng đồng thuộc project Supabase khác. Hãy kiểm tra cấu hình."
+  },
+  "could_not_start_an_anonymous_session_check": {
+    "message": "Không tạo được phiên ẩn danh. Kiểm tra Anonymous Sign-ins trong Supabase."
+  },
+  "the_asset_url_is_outside_the_allowed": {
+    "message": "URL tài nguyên ngoài phạm vi cho phép."
+  },
+  "could_not_read": {
+    "message": "Không đọc được "
+  },
+  "the_resource_exceeds_the_size_limit": {
+    "message": "Tài nguyên lớn quá giới hạn."
+  },
+  "the_data_exceeds_the_size_limit": {
+    "message": "Dữ liệu quá lớn"
+  },
+  "the_game_bundle_is_empty_or_exceeds": {
+    "message": "Bundle game trống hoặc vượt giới hạn."
+  },
+  "this_bundle_url_is_not_allowed": {
+    "message": "Không phải URL bundle đã cho phép."
+  },
+  "game_configuration_schedule_calculated_from_the_formula": {
+    "message": "Cấu hình từ game; lịch tính theo công thức"
+  },
+  "reference_formula_no_live_configuration_available": {
+    "message": "Tham chiếu công thức; chưa đọc cấu hình live"
+  },
+  "missing_weather_or_route_configuration": {
+    "message": "Thiếu cấu hình weather hoặc route"
+  },
+  "fixed_route_weather": {
+    "message": "Thời tiết cố định của route"
+  },
+  "no_climate_data": {
+    "message": "Không có climate"
+  },
+  "fixed_chapter_weather": {
+    "message": "Thời tiết cố định của chapter"
+  },
+  "roamer_active": {
+    "message": "Roamer đang hoạt động"
+  },
+  "based_on_the_time": {
+    "message": "Tính theo thời gian"
+  },
+  "any_time_subject_to_encounter_counts": {
+    "message": "Mọi giờ (còn phụ thuộc số lần gặp)"
+  },
+  "no_matching_route_in_the_bundle": {
+    "message": " · chưa khớp route trong bundle"
+  },
+  "current": {
+    "message": " · hiện tại "
+  },
+  "open_or_reload_pokecatch_to_sync_your": {
+    "message": "Mở hoặc tải lại PokeCatch để đồng bộ Pokémon và tiến độ."
+  },
+  "unlocked_maps_are_unknown_sync_the_game": {
+    "message": "Chưa xác định được các map đã mở. Hãy đồng bộ lại game."
+  },
+  "the_map_encounter_table_needs_syncing_reload": {
+    "message": "Cần đồng bộ bảng Pokémon theo map. Bấm Đồng bộ sau khi tải lại tiện ích."
+  },
+  "the_local_save_is_missing_or_exceeds": {
+    "message": "Không thấy save local hoặc save quá lớn."
+  },
+  "could_not_parse_the_save_json": {
+    "message": "Không đọc được JSON save."
+  },
+  "unsupported_save_format_adv_mons_dex_team": {
+    "message": "Schema save chưa tương thích (adv, mons, dex, team)."
+  },
+  "empty": {
+    "message": "trống"
+  },
+  "array": {
+    "message": "mảng("
+  },
+  "table": {
+    "message": "bảng("
+  },
+  "local_save_read": {
+    "message": "Đã đọc save cục bộ"
+  },
+  "open_pokecatch_to_sync_your_progress_and": {
+    "message": "Mở PokeCatch để đồng bộ tiến độ và túi Mega Stone."
+  },
+  "complete_the_kalos_league_to_unlock_mega": {
+    "message": "Vượt Liên đoàn Kalos để mở farm Mega Stone."
+  },
+  "no_fresh_reading_from_the_game_tab": {
+    "message": "Chưa nhận bản đọc mới từ tab game."
+  },
+  "mega_stone_data_is_incomplete_detected_normal": {
+    "message": "Chưa đủ dữ liệu Mega Stone. Đã xác định Normal "
+  },
+  "and_shiny": {
+    "message": " và Shiny "
+  },
+  "stone_inventory_format": {
+    "message": ". Cấu trúc túi đá: "
+  },
+  "you_own_all_normal_and_shiny_stones": {
+    "message": "Bạn đã có đủ đá Normal và Shiny trong Map Loop."
+  },
+  "no_eligible_farming_spots_for_the_remaining": {
+    "message": "Hiện chưa có điểm farm đủ điều kiện cho các đá còn thiếu."
+  },
+  "the_extension_does_not_have_access_to": {
+    "message": "Không có quyền đọc save trên tab này."
+  },
+  "connection_to_the_extension_lost": {
+    "message": "Mất kết nối với tiện ích."
+  },
+  "language": {
+    "message": "Ngôn ngữ"
+  },
+  "tieng_viet": {
+    "message": "Tiếng Việt"
+  },
+  "english": {
+    "message": "English"
+  },
+  "close_navigation_menu": {
+    "message": "Đóng menu điều hướng"
+  },
+  "navigation_menu": {
+    "message": "Menu điều hướng"
+  },
+  "navigation": {
+    "message": "Điều hướng"
+  },
+  "close_menu": {
+    "message": "Đóng menu"
+  },
+  "poke_catch_master_navigation": {
+    "message": "Điều hướng Poke catch master"
+  },
+  "mega_sections": {
+    "message": "Các mục Mega"
+  },
+  "open_pokecatch": {
+    "message": "Mở PokeCatch ↗"
+  },
+  "report_a_web_issue": {
+    "message": "Báo lỗi web ↗"
+  },
+  "version_1_2_4": {
+    "message": "Phiên bản 1.2.4"
+  },
+  "open_navigation_menu": {
+    "message": "Mở menu điều hướng"
+  },
+  "summary": {
+    "message": "Tóm tắt"
+  },
+  "dark_appearance": {
+    "message": "Giao diện tối"
+  },
+  "open_pokecatch_using_the_button_below_and": {
+    "message": "Mở PokeCatch bằng nút bên dưới, rồi chờ khoảng 30 giây. Nếu vẫn chưa kết nối, tải lại tab game và bấm Đồng bộ."
+  },
+  "quick_view": {
+    "message": "Xem nhanh"
+  },
+  "pin": {
+    "message": "Ghim"
+  },
+  "remind_before": {
+    "message": "Nhắc trước"
+  },
+  "raid": {
+    "message": "Raid: "
+  },
+  "weather": {
+    "message": "Thời tiết: "
+  },
+  "invalid_team": {
+    "message": "Đội hình không hợp lệ."
+  },
+  "choose_1_to_6_pokemon": {
+    "message": "Chọn từ 1 đến 6 Pokémon."
+  },
+  "invalid_pokemon_details": {
+    "message": "Thông tin Pokémon không hợp lệ."
+  },
+  "each_slot_can_contain_only_one_pokemon": {
+    "message": "Mỗi vị trí chỉ được có một Pokémon."
+  },
+  "a_published_team_cannot_be_edited_you": {
+    "message": "Đội hình đã đăng không thể sửa. Bạn có thể xóa và đăng đội hình mới."
+  },
+  "notes_can_contain_up_to_4_000": {
+    "message": "Ghi chú tối đa 4000 ký tự."
+  },
+  "you_do_not_have_permission_to_edit": {
+    "message": "Bạn không có quyền sửa ghi chú đội hình này."
+  },
+  "this_lineup_already_exists_for_this_boss": {
+    "message": "Đội hình này đã tồn tại cho boss này. Đổi tiêu đề hoặc thứ tự Pokémon không tạo đội hình mới."
+  },
+  "mega_raid_in_1_min": {
+    "message": "Mega Raid sau $MINUTES$ phút",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "guide_to_1_at_2": {
+    "message": "Hướng dẫn $POKEMON$ tại $LOCATION$",
+    "placeholders": {
+      "pokemon": {
+        "content": "$1",
+        "example": "Regigigas"
+      },
+      "location": {
+        "content": "$2",
+        "example": "Snowpoint Temple"
+      }
+    }
+  },
+  "current_team": {
+    "message": "Đội hình đang dùng"
+  },
+  "7_day_schedule_check_mega_raid_requirements": {
+    "message": "Lịch 7 ngày. Kiểm tra điều kiện mở Raid trong game; lịch và phần thưởng thực tế có thể thay đổi."
+  },
+  "mega_stone_farming_locations_and_their_time": {
+    "message": "Địa điểm farm Mega Stone và điều kiện thời gian, thời tiết tham khảo."
+  },
+  "top_3_unlocked_maps_with_the_most": {
+    "message": "Top 3 map đã mở có nhiều Pokémon còn thiếu đủ điều kiện gặp. Mở bảng thời tiết của chương trong game để xác nhận các loài phụ thuộc thời tiết."
+  },
+  "weekly_boss_rotation_resets_on_tuesday_paris": {
+    "message": "Raid Mega Legendary diễn ra từ 00:00 thứ Ba đến 00:00 thứ Tư theo giờ Paris."
+  },
+  "guides": {
+    "message": "Hướng dẫn"
+  },
+  "search_by_pokemon_or_location_then_open": {
+    "message": "Tìm theo tên Pokémon hoặc địa điểm rồi mở các bước thực hiện."
+  },
+  "top_teams": {
+    "message": "Top đội hình"
+  },
+  "find_teams_for_catching_legendary_pokemon_share": {
+    "message": "Tìm đội hình thu phục Legendary, chia sẻ cách đánh và đánh giá từ 1 đến 5 sao."
+  },
+  "teams_and_pokemon_synced_from_the_game": {
+    "message": "Đội hình và Pokémon đã đồng bộ từ game, gồm Normal và Shiny."
+  },
+  "track_your_mega_stones_and_owned_mega": {
+    "message": "Theo dõi Mega Stone và dạng Mega đã sở hữu."
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "game_connection_appearance_and_notifications": {
+    "message": "Kết nối game, giao diện và thông báo."
+  },
+  "personal_schedule": {
+    "message": "Lịch cá nhân"
+  },
+  "chapter_pokemon": {
+    "message": "Pokémon của chương"
+  },
+  "device_time": {
+    "message": "Giờ máy"
+  },
+  "open_game": {
+    "message": "Mở game"
+  },
+  "results": {
+    "message": "Danh sách kết quả"
+  },
+  "select": {
+    "message": "Chọn"
+  },
+  "unpin": {
+    "message": "Bỏ ghim "
+  },
+  "unpin_2": {
+    "message": "Bỏ ghim"
+  },
+  "legendary_raids_award_the_mega_form_directly": {
+    "message": "Raid Legendary trao trực tiếp dạng Mega. Trạng thái Normal/Shiny lấy từ Pokémon đã đồng bộ."
+  },
+  "you_have_both_normal_and_shiny_stones": {
+    "message": "Đã có cả đá Normal và Shiny."
+  },
+  "you_have_the_normal_stone_but_still": {
+    "message": "Đã có đá Normal, chưa có đá Shiny."
+  },
+  "you_have_the_shiny_stone_but_still": {
+    "message": "Đã có đá Shiny, chưa có đá Normal."
+  },
+  "no_normal_or_shiny_stone_recorded": {
+    "message": "Chưa ghi nhận đá Normal hoặc Shiny."
+  },
+  "ownership_is_uncertain_open_pokecatch_to_sync": {
+    "message": "Chưa xác định đủ trạng thái. Mở PokeCatch để đồng bộ túi Mega Stone."
+  },
+  "this_raid_only_drops_shiny_stones": {
+    "message": " Raid này chỉ rơi đá Shiny."
+  },
+  "you_have_both_variants_so_this_stone": {
+    "message": "Đã đủ hai màu; đá này được loại khỏi lượt rơi."
+  },
+  "the_next_drop_of_this_stone_is": {
+    "message": "Lần rơi tiếp theo của đá này chắc chắn là Shiny."
+  },
+  "the_next_drop_of_this_stone_is_2": {
+    "message": "Lần rơi tiếp theo của đá này chắc chắn là Normal."
+  },
+  "when_this_stone_drops_90_normal_10": {
+    "message": "Khi đá này rơi: 90% Normal, 10% Shiny."
+  },
+  "applies_to_regular_farming_and_team_spots": {
+    "message": " Áp dụng cho farm thường/Team Spot; không có nghĩa trận tiếp theo chắc chắn rơi đá."
+  },
+  "see_how_to_obtain_each_variant_below": {
+    "message": " Xem cách lấy đá theo từng màu bên dưới."
+  },
+  "in_a_mega_raid_the_stone_matches": {
+    "message": " Với Mega Raid, đá rơi theo màu Boss; màu đã có không được đổi thành màu còn thiếu."
+  },
+  "unknown": {
+    "message": "Chưa xác định"
+  },
+  "not_owned": {
+    "message": "Chưa có"
+  },
+  "owned": {
+    "message": "Đã sở hữu"
+  },
+  "in_inventory": {
+    "message": "Trong túi"
+  },
+  "evolved": {
+    "message": "Đã tiến hóa"
+  },
+  "search_pokemon_stones_or_maps": {
+    "message": "Tìm Pokémon, đá, map…"
+  },
+  "search": {
+    "message": "Tìm kiếm"
+  },
+  "syncing": {
+    "message": "Đang đồng bộ"
+  },
+  "progress_saved": {
+    "message": "Tiến độ đã lưu"
+  },
+  "game_disconnected": {
+    "message": "Chưa kết nối game"
+  },
+  "the_last_update_failed": {
+    "message": ". Lần cập nhật gần nhất bị lỗi"
+  },
+  "a_new_game_version_is_available": {
+    "message": ". Có phiên bản game mới"
+  },
+  "game_configuration": {
+    "message": "cấu hình từ game"
+  },
+  "reference_formula": {
+    "message": "công thức tham khảo"
+  },
+  "weather_2": {
+    "message": ". Thời tiết: "
+  },
+  "data_available": {
+    "message": "đã có dữ liệu"
+  },
+  "data_incomplete": {
+    "message": "chưa đủ dữ liệu"
+  },
+  "version": {
+    "message": ". Phiên bản: "
+  },
+  "not_received": {
+    "message": "chưa nhận"
+  },
+  "updated": {
+    "message": ". Cập nhật: "
+  },
+  "open_the_game_to_sync_progress": {
+    "message": ". Mở game để đồng bộ tiến độ."
+  },
+  "sync_error": {
+    "message": "Lỗi đồng bộ"
+  },
+  "new_build": {
+    "message": "Bản mới"
+  },
+  "opens_at": {
+    "message": "Giờ mở"
+  },
+  "location": {
+    "message": "Vị trí"
+  },
+  "weather_drop_rate": {
+    "message": "Thời tiết / tỷ lệ rơi"
+  },
+  "status": {
+    "message": "Trạng thái"
+  },
+  "no_matching_raid_times": {
+    "message": "Không có khung Raid phù hợp"
+  },
+  "try_a_different_filter_or_time_range": {
+    "message": "Hãy thử đổi bộ lọc hoặc khoảng thời gian."
+  },
+  "clear_filters": {
+    "message": "Bỏ lọc"
+  },
+  "open_now": {
+    "message": "Đang mở"
+  },
+  "next": {
+    "message": "Tiếp theo"
+  },
+  "upcoming": {
+    "message": "Sắp tới"
+  },
+  "opening_soon": {
+    "message": "Sắp mở"
+  },
+  "per_win": {
+    "message": "% / trận thắng"
+  },
+  "manual_schedule": {
+    "message": "Lịch tự thêm"
+  },
+  "selected": {
+    "message": "Đã chọn"
+  },
+  "waiting_for_data": {
+    "message": "Đang chờ dữ liệu"
+  },
+  "bosses_at_the_same_time": {
+    "message": " Boss cùng giờ"
+  },
+  "no_matching_raids": {
+    "message": "Không có Raid phù hợp."
+  },
+  "ends_in": {
+    "message": "Kết thúc sau"
+  },
+  "starts_in": {
+    "message": "Bắt đầu sau"
+  },
+  "choose_a_boss_at_this_time_selected": {
+    "message": "Chọn Boss cùng giờ. Đang chọn "
+  },
+  "schedule_calculated_from_the_game_formula_mega": {
+    "message": "Lịch tính từ công thức game. Cần mở khóa Mega Raid; Boss Shiny và tỷ lệ rơi không đảm bảo. Lucario kết thúc sau khi nhận Shiny Lucarionite. "
+  },
+  "threshold": {
+    "message": "Ngưỡng "
+  },
+  "version_2": {
+    "message": "% · phiên bản "
+  },
+  "unknown_2": {
+    "message": "chưa xác định"
+  },
+  "reference_threshold_7_5_the_current_version": {
+    "message": "Ngưỡng tham khảo 7,5%; chưa xác minh phiên bản hiện tại."
+  },
+  "all_weather": {
+    "message": "Mọi thời tiết"
+  },
+  "raid_schedule": {
+    "message": "Lịch Raid"
+  },
+  "24_hours": {
+    "message": "24 giờ"
+  },
+  "48_hours": {
+    "message": "48 giờ"
+  },
+  "7_days": {
+    "message": "7 ngày"
+  },
+  "all_regions": {
+    "message": "Mọi vùng"
+  },
+  "pinned_only": {
+    "message": "Chỉ đã ghim"
+  },
+  "no_matches": {
+    "message": "Không có mục phù hợp"
+  },
+  "change_your_search_or_filters": {
+    "message": "Đổi từ khóa hoặc bộ lọc."
+  },
+  "farming_locations": {
+    "message": "Địa điểm farm"
+  },
+  "show": {
+    "message": "Thêm "
+  },
+  "more_locations": {
+    "message": " địa điểm"
+  },
+  "show_less": {
+    "message": "Thu gọn"
+  },
+  "required_team": {
+    "message": "Đội hình cần: "
+  },
+  "stone_drops": {
+    "message": "Rơi đá "
+  },
+  "estimated_rate_per_eligible_attempt_actual_drops": {
+    "message": "Tỷ lệ tham khảo cho mỗi lượt đủ điều kiện, còn phụ thuộc lượt gặp và điều kiện mở khóa trong game."
+  },
+  "ownership": {
+    "message": "Sở hữu"
+  },
+  "any_time": {
+    "message": "Mọi giờ"
+  },
+  "depends_on_the_encounter_and_unlock_requirements": {
+    "message": "Còn phụ thuộc lượt gặp và điều kiện mở khóa."
+  },
+  "unknown_3": {
+    "message": "Chưa rõ"
+  },
+  "on_time": {
+    "message": "Đúng giờ"
+  },
+  "correct_weather": {
+    "message": "Đúng thời tiết"
+  },
+  "from": {
+    "message": "Từ "
+  },
+  "conditions_unmet": {
+    "message": "Chưa đúng"
+  },
+  "device_time_2": {
+    "message": " theo giờ máy."
+  },
+  "requires": {
+    "message": "Cần "
+  },
+  "no_weather_data_for_this_location": {
+    "message": ". Chưa có dữ liệu thời tiết cho địa điểm này."
+  },
+  "current_2": {
+    "message": ". Hiện tại: "
+  },
+  "no": {
+    "message": " Chưa thấy "
+  },
+  "expected_in_the_next_7_days": {
+    "message": " trong 7 ngày tới."
+  },
+  "missing_stones": {
+    "message": " đá còn thiếu"
+  },
+  "farm_until": {
+    "message": "Treo đến "
+  },
+  "no_change_expected_in_7_days": {
+    "message": "Chưa thấy đổi trong 7 ngày"
+  },
+  "team": {
+    "message": "Đội hình: "
+  },
+  "shared_rolls": {
+    "message": " lượt chung"
+  },
+  "missing": {
+    "message": "Thiếu "
+  },
+  "currently_eligible_to_farm": {
+    "message": "Đang đủ điều kiện farm "
+  },
+  "here_ties_favor_the_spot_that_stays": {
+    "message": " tại điểm này. Khi bằng số đá, điểm còn đủ điều kiện lâu hơn được xếp trước."
+  },
+  "estimated_drop_rate_per_eligible_attempt": {
+    "message": "Tỷ lệ rơi tham khảo mỗi lượt đủ điều kiện"
+  },
+  "charizardite_x_and_y_share_a_drop": {
+    "message": "Charizardite X và Y dùng chung một lượt xét rơi."
+  },
+  "ranks_spots_by_how_many_missing_stones": {
+    "message": "Xếp theo số đá còn thiếu có thể farm tại cùng một điểm. Mỗi bản Normal và Shiny tính một đá. Khi bằng số đá, ưu tiên điểm còn đủ điều kiện lâu hơn. Team Spot dùng đội hình và lượt chờ đã đồng bộ. Bảng không tính Friend Safari."
+  },
+  "best_spots_to_farm_now": {
+    "message": "Nên treo máy lúc này"
+  },
+  "22_farming_targets": {
+    "message": "22 mục tiêu farm"
+  },
+  "locations_and_rates_are_estimates_day_and": {
+    "message": "Địa điểm và tỷ lệ rơi mang tính tham khảo. Giờ ngày/đêm tự cập nhật; chỉ hiển thị thời tiết khi có dữ liệu. Cần kiểm tra thêm điều kiện Safari trong game."
+  },
+  "next_week_s_boss": {
+    "message": "Boss kế tiếp"
+  },
+  "mega_legendary_bosses": {
+    "message": "Các boss Mega Legendary"
+  },
+  "other_mega_legendary_bosses": {
+    "message": "Các boss Mega Legendary khác"
+  },
+  "legendary_awaiting_announcement": {
+    "message": "Chờ công bố"
+  },
+  "time": {
+    "message": "Thời gian"
+  },
+  "location_2": {
+    "message": "Địa điểm"
+  },
+  "type": {
+    "message": "Hệ"
+  },
+  "base_pokemon": {
+    "message": "Pokémon gốc"
+  },
+  "to": {
+    "message": "đến "
+  },
+  "not_recorded": {
+    "message": "Chưa ghi nhận"
+  },
+  "not_synced": {
+    "message": "Chưa đồng bộ"
+  },
+  "no_progress_data": {
+    "message": "Chưa có tiến độ"
+  },
+  "open_or_reload_the_game_to_sync": {
+    "message": "Mở hoặc tải lại game để đồng bộ Pokémon."
+  },
+  "no_matching_pokemon": {
+    "message": "Không có Pokémon phù hợp"
+  },
+  "try_another_filter": {
+    "message": "Thử bộ lọc khác."
+  },
+  "clear_filters_2": {
+    "message": "Xóa bộ lọc"
+  },
+  "other": {
+    "message": "Khác"
+  },
+  "species": {
+    "message": " loài"
+  },
+  "max_level": {
+    "message": "Level tối đa "
+  },
+  "max_rank": {
+    "message": "Rank tối đa "
+  },
+  "in_team": {
+    "message": "Trong đội"
+  },
+  "day": {
+    "message": "Ban ngày"
+  },
+  "night": {
+    "message": "Ban đêm"
+  },
+  "morning": {
+    "message": "Buổi sáng"
+  },
+  "spring": {
+    "message": "Mùa xuân"
+  },
+  "summer": {
+    "message": "Mùa hè"
+  },
+  "autumn": {
+    "message": "Mùa thu"
+  },
+  "winter": {
+    "message": "Mùa đông"
+  },
+  "indoors": {
+    "message": "Trong nhà"
+  },
+  "special_mission": {
+    "message": "Nhiệm vụ đặc biệt"
+  },
+  "no_pokemon_awaiting_conditions": {
+    "message": "Không có Pokémon chờ điều kiện."
+  },
+  "no_matching_pokemon_2": {
+    "message": "Không có Pokémon phù hợp."
+  },
+  "or": {
+    "message": "hoặc"
+  },
+  "conditions_met": {
+    "message": "Đang đủ điều kiện"
+  },
+  "waiting_for_conditions": {
+    "message": "Chờ điều kiện"
+  },
+  "up_to": {
+    "message": "Gặp tối đa "
+  },
+  "rate_unknown": {
+    "message": "Chưa rõ tỉ lệ"
+  },
+  "when_eligible": {
+    "message": "Khi đủ điều kiện"
+  },
+  "not_enough_data_for_map_recommendations": {
+    "message": "Chưa đủ dữ liệu đề xuất map"
+  },
+  "sync": {
+    "message": "Đồng bộ"
+  },
+  "species_available_now": {
+    "message": " loài có thể gặp lúc này"
+  },
+  "missing_species_on_this_map": {
+    "message": " loài còn thiếu trên map"
+  },
+  "available_now": {
+    "message": "Có thể gặp lúc này"
+  },
+  "conditions_unmet_2": {
+    "message": "Chưa đủ điều kiện"
+  },
+  "all_missing_pokemon": {
+    "message": "Tất cả Pokémon còn thiếu"
+  },
+  "pokemon_to_show": {
+    "message": "Pokémon hiển thị"
+  },
+  "top_3_maps_to_farm_now": {
+    "message": "3 map nên treo lúc này"
+  },
+  "no_suitable_maps_right_now": {
+    "message": "Chưa có map phù hợp lúc này"
+  },
+  "check_again_when_the_time_phase_or": {
+    "message": "Kiểm tra lại khi ngày/đêm hoặc thời tiết thay đổi."
+  },
+  "show_2": {
+    "message": "Hiển thị"
+  },
+  "compare_unlocked_maps": {
+    "message": "So sánh các map đã mở"
+  },
+  "total_missing_species": {
+    "message": "Tổng loài còn thiếu"
+  },
+  "current_conditions": {
+    "message": "Điều kiện hiện tại"
+  },
+  "you_have_all_pokemon_in_the_available": {
+    "message": "Không còn Pokémon thiếu trong các bảng phân bố đã đọc."
+  },
+  "pokemon_synced_from_your_team_pc_day": {
+    "message": "Các Pokémon đã đồng bộ từ Team, PC, Day Care và Underground"
+  },
+  "total_shiny_pokemon_synced": {
+    "message": "Tổng cá thể Shiny đã đồng bộ"
+  },
+  "number_of_registered_pokedex_species": {
+    "message": "Số loài đã đăng ký trong Pokédex"
+  },
+  "pokemon_collection": {
+    "message": "Bộ sưu tập Pokémon"
+  },
+  "updated_2": {
+    "message": "Cập nhật "
+  },
+  "unlock_level": {
+    "message": " · mức mở khóa "
+  },
+  "sync_while_the_game_is_open": {
+    "message": "Đồng bộ khi game đang mở"
+  },
+  "all": {
+    "message": "Tất cả"
+  },
+  "has_shiny": {
+    "message": "Có Shiny"
+  },
+  "search_by_name_or_id": {
+    "message": "Tìm theo tên hoặc ID…"
+  },
+  "ch_86_at_sycamore_s_lab_choose": {
+    "message": "Ch. 86 · Phòng lab Sycamore, chọn Bulbasaur và thắng trận."
+  },
+  "ch_86_at_sycamore_s_lab_choose_2": {
+    "message": "Ch. 86 · Phòng lab Sycamore, chọn Charmander và lấy đá X."
+  },
+  "ch_86_at_sycamore_s_lab_choose_3": {
+    "message": "Ch. 86 · Phòng lab Sycamore, chọn Charmander và lấy đá Y."
+  },
+  "ch_86_at_sycamore_s_lab_choose_4": {
+    "message": "Ch. 86 · Phòng lab Sycamore, chọn Squirtle và thắng trận."
+  },
+  "ch_87_at_connecting_cave_defeat_mega": {
+    "message": "Ch. 87 · Connecting Cave, thắng Mega Mawile."
+  },
+  "ch_90_at_the_tower_of_mastery": {
+    "message": "Ch. 90 · Tower of Mastery, thắng trận với Korrina."
+  },
+  "ch_96_at_victory_road_defeat_mega": {
+    "message": "Ch. 96 · Victory Road, thắng Mega Tyranitar."
+  },
+  "play_coin_pusher_after_the_kalos_league": {
+    "message": "Coin Pusher sau Liên đoàn Kalos. Đá xuất hiện ở lượt thả hợp lệ thứ 2.000; đẩy vào ô thưởng để nhận."
+  },
+  "hatch_a_kangaskhan_of_the_variant_that": {
+    "message": "Ấp nở Kangaskhan cùng màu với đá cần lấy."
+  },
+  "own_a_final_form_gardevoir_at_rank": {
+    "message": "Sở hữu Gardevoir dạng cuối ở Rank 5, cùng màu với đá cần lấy."
+  },
+  "own_a_final_form_salamence_at_rank": {
+    "message": "Sở hữu Salamence dạng cuối ở Rank 5, cùng màu với đá cần lấy."
+  },
+  "own_a_final_form_garchomp_at_rank": {
+    "message": "Sở hữu Garchomp dạng cuối ở Rank 5, cùng màu với đá cần lấy."
+  },
+  "reach_floor_165_for_normal_or_floor": {
+    "message": "Đạt tầng 165 để nhận Normal, tầng 200 để nhận Shiny."
+  },
+  "place_a_matching_audino_in_day_care": {
+    "message": "Để Audino cùng màu trong Day Care và ấp nở 25 trứng sau Liên đoàn Kalos."
+  },
+  "obtain_the_mega_form_directly_from_a": {
+    "message": "Nhận dạng Mega trực tiếp qua Legendary Raid."
+  },
+  "per_win_2": {
+    "message": "% sau khi thắng"
+  },
+  "team_2": {
+    "message": " · Đội hình: "
+  },
+  "story": {
+    "message": "Cốt truyện"
+  },
+  "after_the_kalos_league_open_a_supreme": {
+    "message": "Sau Liên đoàn Kalos, mở Supreme Geode từ tầng 150 trở đi. Lượt rơi 10% dùng chung cho ba loại đá còn thiếu trong nhóm."
+  },
+  "no_known_source_for_this_stone_variant": {
+    "message": "Chưa có nguồn được ghi nhận cho màu đá này."
+  },
+  "notes": {
+    "message": "Ghi chú…"
+  },
+  "notes_for": {
+    "message": "Ghi chú "
+  },
+  "encounter_location": {
+    "message": "Nơi gặp"
+  },
+  "how_to_get_it": {
+    "message": "Cách lấy · "
+  },
+  "no_matching_stones": {
+    "message": "Không có đá phù hợp"
+  },
+  "try_another_filter_2": {
+    "message": "Thử đổi bộ lọc."
+  },
+  "owned_2": {
+    "message": "Đã có"
+  },
+  "confirmed": {
+    "message": " đã xác nhận"
+  },
+  "mega_stone_collection": {
+    "message": "Bộ sưu tập Mega Stone"
+  },
+  "select_a_slot_to_see_how_to": {
+    "message": "Chọn một ô để xem cách lấy và tiến độ của từng màu."
+  },
+  "all_sources": {
+    "message": "Mọi nguồn"
+  },
+  "search_mega_stones_or_pokemon": {
+    "message": "Tìm Mega Stone hoặc Pokémon…"
+  },
+  "no_guides_found": {
+    "message": "Không tìm thấy hướng dẫn"
+  },
+  "try_changing_your_search_or_filters": {
+    "message": "Thử đổi từ khóa hoặc bộ lọc."
+  },
+  "sync_your_pokemon_to_identify_completed_guides": {
+    "message": "Đồng bộ Pokémon để xác định hướng dẫn đã có."
+  },
+  "guide_to": {
+    "message": "Hướng dẫn "
+  },
+  "at": {
+    "message": " tại "
+  },
+  "steps": {
+    "message": " bước"
+  },
+  "all_regions_2": {
+    "message": "Tất cả vùng"
+  },
+  "hide_owned": {
+    "message": "Ẩn đã có"
+  },
+  "search_pokemon_or_map_names": {
+    "message": "Tìm tên Pokémon hoặc map…"
+  },
+  "related_pokemon": {
+    "message": "Các Pokémon liên quan"
+  },
+  "close_guide": {
+    "message": "Đóng hướng dẫn"
+  },
+  "back": {
+    "message": "← Quay lại"
+  },
+  "next_2": {
+    "message": "Tiếp theo →"
+  },
+  "step": {
+    "message": "Bước "
+  },
+  "start_over": {
+    "message": "Xem lại từ đầu ↺"
+  },
+  "catch": {
+    "message": "Bắt "
+  },
+  "guide_steps_for": {
+    "message": "Các bước hướng dẫn "
+  },
+  "game_connection": {
+    "message": "Kết nối game"
+  },
+  "open_or_reload_the_game_then_wait": {
+    "message": "Mở hoặc tải lại game, rồi chờ khoảng 30 giây."
+  },
+  "progress": {
+    "message": "Tiến độ"
+  },
+  "updating": {
+    "message": "Đang cập nhật"
+  },
+  "not_received_2": {
+    "message": "Chưa nhận"
+  },
+  "synced_version": {
+    "message": "Phiên bản đã đồng bộ"
+  },
+  "synced_build": {
+    "message": "Mã build đã đồng bộ"
+  },
+  "new_build_2": {
+    "message": "Mã build mới"
+  },
+  "raid_configuration": {
+    "message": "Cấu hình Raid"
+  },
+  "yes": {
+    "message": "Có"
+  },
+  "no_2": {
+    "message": "Chưa"
+  },
+  "hash_marker": {
+    "message": "Dấu mốc hash"
+  },
+  "raid_definitions_found": {
+    "message": "Định nghĩa Raid nhận diện"
+  },
+  "weather_configuration": {
+    "message": "Cấu hình thời tiết"
+  },
+  "chapter_count": {
+    "message": "Số Chapter"
+  },
+  "pokemon_names": {
+    "message": "Tên Pokémon"
+  },
+  "notifications": {
+    "message": "Thông báo"
+  },
+  "checks_every_minute_while_the_browser_is": {
+    "message": "Kiểm tra mỗi phút khi trình duyệt hoạt động. Android có thể trì hoãn nhắc giờ khi chạy nền."
+  },
+  "mega_raid_reminders": {
+    "message": "Nhắc Mega Raid"
+  },
+  "remind_me_when_a_mega_raid_is": {
+    "message": "Nhắc giờ mở Mega Raid theo lịch."
+  },
+  "remind_before_2": {
+    "message": "Báo trước"
+  },
+  "1_minute": {
+    "message": "1 phút"
+  },
+  "5_minutes": {
+    "message": "5 phút"
+  },
+  "10_minutes": {
+    "message": "10 phút"
+  },
+  "15_minutes": {
+    "message": "15 phút"
+  },
+  "30_minutes": {
+    "message": "30 phút"
+  },
+  "60_minutes": {
+    "message": "60 phút"
+  },
+  "legendary_reminders": {
+    "message": "Nhắc Legendary"
+  },
+  "remind_me_when_the_weekly_boss_changes": {
+    "message": "Nhắc theo lịch Boss hằng tuần."
+  },
+  "pinned_pokemon_only": {
+    "message": "Chỉ Pokémon đã ghim"
+  },
+  "only_send_reminders_for_pinned_targets": {
+    "message": "Chỉ nhắc các mục tiêu đã ghim."
+  },
+  "skip_owned_targets": {
+    "message": "Bỏ qua mục đã sở hữu"
+  },
+  "use_ownership_data_synced_from_the_game": {
+    "message": "Dùng trạng thái sở hữu đã đồng bộ từ game."
+  },
+  "test_notification": {
+    "message": "Thử thông báo"
+  },
+  "test_notification_sent": {
+    "message": "Đã gửi thông báo thử."
+  },
+  "unable_to_send": {
+    "message": "Không gửi được."
+  },
+  "appearance": {
+    "message": "Giao diện"
+  },
+  "these_settings_only_affect_the_extension": {
+    "message": "Tùy chỉnh không ảnh hưởng game."
+  },
+  "game_images": {
+    "message": "Ảnh từ game"
+  },
+  "show_pokemon_and_item_images_from_pokecatch": {
+    "message": "Hiển thị ảnh Pokémon và vật phẩm từ PokeCatch. Tắt để ngừng tải ảnh."
+  },
+  "pokemon_images": {
+    "message": "Ảnh Pokémon"
+  },
+  "automatic": {
+    "message": "Tự động"
+  },
+  "the_shiny_count_column_always_shows_a": {
+    "message": "Cột số lượng Shiny luôn minh họa cá thể Shiny."
+  },
+  "light": {
+    "message": "Sáng"
+  },
+  "dark": {
+    "message": "Tối"
+  },
+  "accent_color": {
+    "message": "Màu nhấn"
+  },
+  "display_time_zone": {
+    "message": "Múi giờ hiển thị"
+  },
+  "vietnam_utc_7": {
+    "message": "Việt Nam UTC+7"
+  },
+  "export_settings": {
+    "message": "Xuất cài đặt"
+  },
+  "privacy_limits": {
+    "message": "Quyền riêng tư & giới hạn"
+  },
+  "provides_information_only_it_does_not_play": {
+    "message": "Chỉ hỗ trợ thông tin. Không tự chơi, không đăng nhập game hoặc ghi save."
+  },
+  "the_extension_reads_only_the_local_gachamon": {
+    "message": "Extension đọc duy nhất save local gachamon-save-v1 để tạo bản tóm tắt; không lưu raw save, token hay tài khoản game. Script game công khai được tải không kèm cookie và phân tích như văn bản; không thực thi."
+  },
+  "community_uses_an_anonymous_supabase_identity_stored": {
+    "message": "Cộng đồng dùng danh tính Supabase ẩn danh, lưu phiên riêng trong extension trên từng trình duyệt. Chỉ đội hình và nội dung bạn chủ động gửi được chia sẻ; không tự tải dữ liệu game lên cộng đồng. Xóa dữ liệu extension có thể mất quyền sửa bài."
+  },
+  "raid_formulas_and_chapter_and_stone_details": {
+    "message": "Nguồn tham khảo: công thức Raid và dữ kiện chapter/stone được đối chiếu với tài liệu cộng đồng, được ghi rõ nếu chưa đọc được game build. Top Mega là bảng chấm điểm mô phỏng cộng đồng, không phải data trực tiếp; v2 không tự gán xếp hạng đó."
+  },
+  "the_game_data_format_may_change_open": {
+    "message": "Game có thể đổi schema. Mở tab game, tải lại sau khi cập nhật extension; nếu chưa nhận đủ, xem mục chẩn đoán bên trên."
+  },
+  "syncing_game_data": {
+    "message": "Đang đồng bộ dữ liệu game…"
+  },
+  "open_this_page_in_the_extension": {
+    "message": "Hãy chạy trong extension."
+  },
+  "game_progress_synced": {
+    "message": "Đã đồng bộ tiến độ game."
+  },
+  "open_pokecatch_to_sync_progress": {
+    "message": "Mở PokeCatch để đồng bộ tiến độ."
+  },
+  "ends": {
+    "message": "Kết thúc "
+  },
+  "currently_open_raids": {
+    "message": " Raid đang mở trong lịch"
+  },
+  "opens_at_2": {
+    "message": "Mở lúc "
+  },
+  "raids_at_the_same_time": {
+    "message": " Raid cùng giờ trong lịch"
+  },
+  "no_upcoming_raids": {
+    "message": "Chưa có lịch Raid sắp tới."
+  },
+  "no_weather_change_expected_in_7_days": {
+    "message": "Chưa thấy đổi thời tiết trong 7 ngày"
+  },
+  "could_not_save_settings_try_again": {
+    "message": "Không lưu được cài đặt. Hãy thử lại."
+  },
+  "min": {
+    "message": " phút"
+  },
+  "loading": {
+    "message": "Đang tải…"
+  },
+  "connected": {
+    "message": "Đang kết nối"
+  },
+  "progress_saved_2": {
+    "message": "Đã lưu tiến độ"
+  },
+  "disconnected": {
+    "message": "Chưa kết nối"
+  },
+  "open_mega_raid": {
+    "message": "Mở Mega Raid"
+  },
+  "open_mega_loop": {
+    "message": "Mở Mega Loop"
+  },
+  "open_full_settings": {
+    "message": "Mở cài đặt đầy đủ"
+  },
+  "syncing_2": {
+    "message": "Đang đồng bộ…"
+  },
+  "could_not_update_the_raid_schedule": {
+    "message": "Chưa cập nhật được dữ liệu lịch Raid."
+  },
+  "sync_failed_try_again": {
+    "message": "Đồng bộ chưa thành công. Hãy thử lại."
+  },
+  "could_not_read_poke_catch_master_data": {
+    "message": "Không đọc được dữ liệu Poke catch master."
+  },
+  "open_community_in_the_poke_catch_master": {
+    "message": "Mở Cộng đồng trong extension Poke catch master để kết nối."
+  },
+  "the_extension_background_is_out_of_date": {
+    "message": "Extension đang chạy bản nền cũ. Tải lại tiện ích Poke catch master trong trình duyệt rồi mở lại dashboard. Ghi chú chưa được gửi."
+  },
+  "could_not_connect_to_community_reload_the": {
+    "message": "Không kết nối được cộng đồng. Hãy tải lại extension."
+  },
+  "supabase_is_not_configured_for_community": {
+    "message": "Cộng đồng chưa được cấu hình Supabase."
+  },
+  "changes_saved": {
+    "message": "Đã lưu thay đổi."
+  },
+  "catch_2": {
+    "message": "Thu phục"
+  },
+  "teams": {
+    "message": " đội hình →"
+  },
+  "boss_not_found": {
+    "message": "Không tìm thấy boss"
+  },
+  "try_another_legendary_pokemon_or_location": {
+    "message": "Thử tên Legendary hoặc địa điểm khác."
+  },
+  "out_of_5_stars": {
+    "message": " trên 5 sao, "
+  },
+  "ratings": {
+    "message": " đánh giá"
+  },
+  "no_ratings_yet": {
+    "message": "Chưa có đánh giá"
+  },
+  "version_unknown": {
+    "message": "Chưa xác định phiên bản"
+  },
+  "game_version_read_only": {
+    "message": "Phiên bản game · chỉ đọc"
+  },
+  "version_3": {
+    "message": "Phiên bản: "
+  },
+  "looking_up_version": {
+    "message": "Đang tra phiên bản…"
+  },
+  "your_post": {
+    "message": "Bài của bạn"
+  },
+  "your_rating": {
+    "message": "Bạn đã đánh giá "
+  },
+  "recommended": {
+    "message": "Đề xuất"
+  },
+  "newest": {
+    "message": "Mới nhất"
+  },
+  "most_rated": {
+    "message": "Nhiều đánh giá"
+  },
+  "teams_2": {
+    "message": " đội hình"
+  },
+  "sync_the_game_to_include_pokemon_you": {
+    "message": "Đồng bộ game để cộng điểm Pokémon đã sở hữu."
+  },
+  "select_a_team_to_see_details": {
+    "message": "Chọn đội hình để xem chi tiết"
+  },
+  "sort_teams": {
+    "message": "Sắp xếp đội hình"
+  },
+  "balanced_star_rating_1_point_for_each": {
+    "message": "Điểm sao cân bằng + 1 điểm cho mỗi Pokémon đã sở hữu đúng dạng thường/Shiny"
+  },
+  "reload_teams": {
+    "message": "Tải lại đội hình"
+  },
+  "share_a_team": {
+    "message": "Chia sẻ đội hình"
+  },
+  "legendary_teams": {
+    "message": "Đội hình Legendary"
+  },
+  "find_bosses_and_browse_teams_shared_by": {
+    "message": "Tìm boss và tham khảo đội hình do người chơi chia sẻ."
+  },
+  "could_not_load_community": {
+    "message": "Chưa tải được cộng đồng"
+  },
+  "try_again": {
+    "message": "Thử lại"
+  },
+  "loading_community": {
+    "message": "Đang tải cộng đồng…"
+  },
+  "catalog_in_preparation": {
+    "message": "Danh mục đang được chuẩn bị"
+  },
+  "no_legendary_bosses_in_community_yet": {
+    "message": "Chưa có boss Legendary trong cộng đồng."
+  },
+  "no_matching_teams": {
+    "message": "Chưa có đội hình phù hợp"
+  },
+  "share_your_team_or_clear_the_filters": {
+    "message": "Chia sẻ đội hình của bạn hoặc thử bỏ bộ lọc."
+  },
+  "previous": {
+    "message": "← Trước"
+  },
+  "next_3": {
+    "message": "Tiếp →"
+  },
+  "search_rayquaza_mewtwo_arceus_or_a_location": {
+    "message": "Tìm Rayquaza, Mewtwo, Arceus, địa điểm…"
+  },
+  "find_a_legendary_boss": {
+    "message": "Tìm boss Legendary"
+  },
+  "no_sign_in_required_published_teams_cannot": {
+    "message": "Không cần đăng nhập. Đội hình đã đăng không thể sửa. Danh tính ẩn danh lưu trên thiết bị giữ quyền xóa bài. Chỉ đội hình và thông tin bạn gửi được chia sẻ."
+  },
+  "close": {
+    "message": "Đóng"
+  },
+  "you_reported_this_team": {
+    "message": "Bạn đã báo cáo đội hình này."
+  },
+  "report_team": {
+    "message": "Báo cáo đội hình"
+  },
+  "spam_advertising": {
+    "message": "Spam / quảng cáo"
+  },
+  "incorrect_information": {
+    "message": "Thông tin sai"
+  },
+  "inappropriate_content": {
+    "message": "Nội dung không phù hợp"
+  },
+  "other_reason": {
+    "message": "Lý do khác"
+  },
+  "report_reason": {
+    "message": "Lý do báo cáo"
+  },
+  "submit_report": {
+    "message": "Gửi báo cáo"
+  },
+  "sending": {
+    "message": "Đang gửi…"
+  },
+  "report_sent_for_moderator_review": {
+    "message": "Đã gửi báo cáo để quản trị viên xem xét."
+  },
+  "c_means_you_own_the_matching_normal": {
+    "message": "C: đã sở hữu đúng dạng thường/Shiny. Rê chuột hoặc chạm để xem thông tin."
+  },
+  "no_notes_yet": {
+    "message": "Chưa có ghi chú."
+  },
+  "notes_2": {
+    "message": "Ghi chú"
+  },
+  "team_notes": {
+    "message": "Ghi chú đội hình"
+  },
+  "share_strategies_moves_or_tips_for_using": {
+    "message": "Chia sẻ cách đánh, kỹ năng hoặc lưu ý khi dùng đội hình…"
+  },
+  "edit_notes": {
+    "message": "Sửa ghi chú"
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "save_notes": {
+    "message": "Lưu ghi chú"
+  },
+  "saving": {
+    "message": "Đang lưu…"
+  },
+  "notes_saved": {
+    "message": "Đã lưu ghi chú."
+  },
+  "you_can_update_the_notes_for_a": {
+    "message": "Đội hình đã đăng được giữ nguyên. Bạn có thể cập nhật ghi chú."
+  },
+  "delete_team": {
+    "message": "Xóa đội hình"
+  },
+  "delete_this_team": {
+    "message": "Xóa đội hình này?"
+  },
+  "the_team_and_all_its_ratings_will": {
+    "message": "Đội hình và các đánh giá sẽ bị xóa vĩnh viễn."
+  },
+  "confirm_deletion": {
+    "message": "Xác nhận xóa"
+  },
+  "rating_saved": {
+    "message": "Đã lưu đánh giá."
+  },
+  "rating_removed": {
+    "message": "Đã gỡ đánh giá."
+  },
+  "confirm_rating": {
+    "message": "Xác nhận đánh giá"
+  },
+  "remove_rating": {
+    "message": "Gỡ đánh giá"
+  },
+  "confirm_to_remove_your_rating": {
+    "message": "Bấm xác nhận để gỡ đánh giá."
+  },
+  "rating_pending_confirm_to_submit": {
+    "message": "Chưa lưu. Bấm xác nhận để gửi đánh giá."
+  },
+  "remove_current_rating": {
+    "message": "Gỡ đánh giá hiện tại"
+  },
+  "no_stars_selected": {
+    "message": "Chưa chọn sao"
+  },
+  "confirm_removal": {
+    "message": "Xác nhận gỡ"
+  },
+  "rate_team": {
+    "message": "Đánh giá đội hình"
+  },
+  "your_rating_2": {
+    "message": "Đánh giá của bạn"
+  },
+  "choose_1_to_5_stars": {
+    "message": "Chọn số sao từ 1 đến 5"
+  },
+  "team_shared": {
+    "message": "Đã chia sẻ đội hình."
+  },
+  "ownership_unknown_sync_the_game_first": {
+    "message": "Chưa xác định sở hữu — cần đồng bộ game"
+  },
+  "not_owned_2": {
+    "message": "Chưa sở hữu"
+  },
+  "on_this_device": {
+    "message": "Trên máy bạn: "
+  },
+  "max_lv": {
+    "message": "Lv. tối đa "
+  },
+  "reference_stats_for_the_base_species": {
+    "message": "Chỉ số tham khảo của loài gốc."
+  },
+  "six_team_slots": {
+    "message": "Sáu vị trí đội hình"
+  },
+  "slot": {
+    "message": "Vị trí "
+  },
+  "empty_2": {
+    "message": " trống"
+  },
+  "remove": {
+    "message": "Bỏ "
+  },
+  "from_slot": {
+    "message": " khỏi vị trí "
+  },
+  "name_your_team": {
+    "message": "Đặt tên cho đội hình…"
+  },
+  "strategy_moves_or_tips_for_using_this": {
+    "message": "Cách đánh, kỹ năng hoặc lưu ý khi dùng đội hình…"
+  },
+  "publish_team": {
+    "message": "Đăng đội hình"
+  },
+  "this_pokemon_is_already_in_the_team": {
+    "message": "Pokémon này đã có trong đội. Có thể thêm một bản thường và một bản Shiny."
+  },
+  "show_more_pokemon": {
+    "message": "Xem thêm Pokémon"
+  },
+  "sync_the_game_to_filter_pokemon_by": {
+    "message": "Đồng bộ game để lọc Pokémon theo sở hữu."
+  },
+  "no_matching_pokemon_try_different_filters": {
+    "message": "Không có Pokémon phù hợp. Thử đổi bộ lọc."
+  },
+  "search_by_pokemon_name_or_id": {
+    "message": "Tìm tên Pokémon hoặc #ID…"
+  },
+  "find_pokemon_in_the_pokedex": {
+    "message": "Tìm Pokémon trong Pokédex"
+  },
+  "filters": {
+    "message": "Bộ lọc"
+  },
+  "region": {
+    "message": "Vùng"
+  },
+  "form": {
+    "message": "Dạng"
+  },
+  "base": {
+    "message": "Cơ bản"
+  },
+  "use_current_team": {
+    "message": "Dùng đội hiện tại"
+  },
+  "no_current_team_found_in_your_synced": {
+    "message": "Chưa có đội đang dùng trong bản đồng bộ. Hãy đồng bộ game trước."
+  },
+  "filled_using_data_grouped_by_species_check": {
+    "message": "Đã điền theo dữ liệu gộp theo loài. Kiểm tra lại vị trí trước khi đăng."
+  },
+  "select_at_least_one_pokemon": {
+    "message": "Chọn ít nhất một Pokémon."
+  },
+  "you_can_add_each_normal_or_shiny": {
+    "message": "Mỗi Pokémon cùng dạng thường/Shiny chỉ được thêm một lần."
+  },
+  "title": {
+    "message": "Tiêu đề"
+  },
+  "select_a_slot_then_choose_a_pokemon": {
+    "message": "Chọn vị trí rồi chọn Pokémon bên dưới. Kéo thả hoặc Alt + ← / → để đổi chỗ."
+  },
+  "c_means_you_own_the_matching_variant": {
+    "message": "C: đã sở hữu đúng dạng · Sau khi đăng chỉ sửa được ghi chú."
+  },
+  "guide_regigigas_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_regigigas_1_title": {
+    "message": "Đưa cả ba Regi vào đội"
+  },
+  "guide_regigigas_1_detail": {
+    "message": "Vượt Sinnoh League, rồi đưa cả ba Pokémon vào đội phiêu lưu."
+  },
+  "guide_regigigas_2_label": {
+    "message": "Đến đền"
+  },
+  "guide_regigigas_2_title": {
+    "message": "Tới bia đá trong đền"
+  },
+  "guide_regigigas_2_detail": {
+    "message": "Tại khu vực Icicle Badge của Sinnoh, tìm Snowpoint Temple rồi vào phòng bia đá."
+  },
+  "guide_regigigas_3_label": {
+    "message": "Mở cửa"
+  },
+  "guide_regigigas_3_title": {
+    "message": "Chọn một trong ba Regi"
+  },
+  "guide_regigigas_3_detail": {
+    "message": "Bấm Show Pokémon, chọn bất kỳ Pokémon nào ở trên. Giữ đủ cả ba trong đội để cửa mở."
+  },
+  "guide_regigigas_4_label": {
+    "message": "Bắt Regigigas"
+  },
+  "guide_regigigas_4_title": {
+    "message": "Vào khu vực Regigigas"
+  },
+  "guide_regigigas_4_detail": {
+    "message": "Đi qua cửa đã mở tới khu vực huyền thoại Snowpoint Temple để gặp và bắt Regigigas cấp 100."
+  },
+  "guide_regirock_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_regirock_1_title": {
+    "message": "Mang một Pokémon hệ Fighting"
+  },
+  "guide_regirock_1_detail": {
+    "message": "Có Balance Badge. Đưa Pokémon hệ Fighting vào đội, ví dụ Machop."
+  },
+  "guide_regirock_2_label": {
+    "message": "Đến đền"
+  },
+  "guide_regirock_2_title": {
+    "message": "Vào phòng bia đá Desert Ruins"
+  },
+  "guide_regirock_2_detail": {
+    "message": "Tìm Desert Ruins ở gần Route 111 rồi vào phòng bia đá."
+  },
+  "guide_regirock_3_label": {
+    "message": "Mở cửa"
+  },
+  "guide_regirock_3_title": {
+    "message": "Cho bia đá xem Pokémon hệ Fighting"
+  },
+  "guide_regirock_3_detail": {
+    "message": "Bấm Show Pokémon và chọn Pokémon hệ Fighting. Cửa mở để tiếp cận Regirock."
+  },
+  "guide_regice_1_label": {
+    "message": "Đến hang"
+  },
+  "guide_regice_1_title": {
+    "message": "Tìm phòng bia đá Island Cave"
+  },
+  "guide_regice_1_detail": {
+    "message": "Có Knuckle Badge, tới Island Cave gần Routes 105–106."
+  },
+  "guide_regice_2_label": {
+    "message": "Chờ"
+  },
+  "guide_regice_2_title": {
+    "message": "Bấm Wait và ở lại 2 phút"
+  },
+  "guide_regice_2_detail": {
+    "message": "Chọn Wait tại bia đá rồi ở trong phòng đủ 120 giây để hoàn tất bộ đếm."
+  },
+  "guide_regice_3_label": {
+    "message": "Qua cửa"
+  },
+  "guide_regice_3_title": {
+    "message": "Vào khu vực Regice"
+  },
+  "guide_regice_3_detail": {
+    "message": "Hết thời gian chờ, cửa tự mở. Tiếp tục vào khu vực Regice để bắt."
+  },
+  "guide_registeel_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_registeel_1_title": {
+    "message": "Mang một Pokémon hệ Flying"
+  },
+  "guide_registeel_1_detail": {
+    "message": "Có Feather Badge. Đưa Pokémon hệ Flying vào đội, ví dụ Pidgey."
+  },
+  "guide_registeel_2_label": {
+    "message": "Đến mộ"
+  },
+  "guide_registeel_2_title": {
+    "message": "Vào phòng bia đá Ancient Tomb"
+  },
+  "guide_registeel_2_detail": {
+    "message": "Tìm Ancient Tomb ở gần Route 120."
+  },
+  "guide_registeel_3_label": {
+    "message": "Mở cửa"
+  },
+  "guide_registeel_3_title": {
+    "message": "Cho bia đá xem Pokémon hệ Flying"
+  },
+  "guide_registeel_3_detail": {
+    "message": "Bấm Show Pokémon và chọn Pokémon hệ Flying để mở cửa tới Registeel."
+  },
+  "guide_keldeo_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_keldeo_1_title": {
+    "message": "Mang đủ ba kiếm sĩ vào đội"
+  },
+  "guide_keldeo_1_detail": {
+    "message": "Vượt Unova League rồi đưa Cobalion, Terrakion và Virizion vào đội phiêu lưu."
+  },
+  "guide_keldeo_2_label": {
+    "message": "Đến đền"
+  },
+  "guide_keldeo_2_title": {
+    "message": "Tìm bia đá tại Moor of Icirrus"
+  },
+  "guide_keldeo_2_detail": {
+    "message": "Vào phòng bia đá có dòng The three swords."
+  },
+  "guide_keldeo_3_label": {
+    "message": "Mở cửa"
+  },
+  "guide_keldeo_3_title": {
+    "message": "Chọn một trong ba kiếm sĩ"
+  },
+  "guide_keldeo_3_detail": {
+    "message": "Bấm Show Pokémon và chọn một trong ba. Giữ đủ bộ ba trong đội để mở cửa tới Keldeo."
+  },
+  "guide_landorus_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_landorus_1_title": {
+    "message": "Mang Tornadus và Thundurus"
+  },
+  "guide_landorus_1_detail": {
+    "message": "Vượt Unova League rồi đưa cả Tornadus và Thundurus vào đội phiêu lưu."
+  },
+  "guide_landorus_2_label": {
+    "message": "Đến đền"
+  },
+  "guide_landorus_2_title": {
+    "message": "Vào phòng bia đá Abundant Shrine"
+  },
+  "guide_landorus_2_detail": {
+    "message": "Tới bia đá có dòng The wind and the lightning."
+  },
+  "guide_landorus_3_label": {
+    "message": "Mở cửa"
+  },
+  "guide_landorus_3_title": {
+    "message": "Cho bia đá xem một trong hai"
+  },
+  "guide_landorus_3_detail": {
+    "message": "Bấm Show Pokémon, chọn Tornadus hoặc Thundurus. Khi cả hai ở trong đội, cửa tới Landorus mở."
+  },
+  "guide_cubone_title": {
+    "message": "Nhận Cubone"
+  },
+  "guide_cubone_1_label": {
+    "message": "Lấy kính"
+  },
+  "guide_cubone_1_title": {
+    "message": "Hoàn thành Team Rocket Hideout"
+  },
+  "guide_cubone_1_detail": {
+    "message": "Hoàn thành phần Team Rocket Hideout ở Saffron City, Chapter 6 để nhận Silph Scope."
+  },
+  "guide_cubone_2_label": {
+    "message": "Quay lại"
+  },
+  "guide_cubone_2_title": {
+    "message": "Trở lại Pokémon Tower"
+  },
+  "guide_cubone_2_detail": {
+    "message": "Quay về Pokémon Tower ở Chapter 5. Silph Scope giúp nhận diện các Pokémon bị che khuất."
+  },
+  "guide_cubone_3_label": {
+    "message": "Nhận Cubone"
+  },
+  "guide_cubone_3_title": {
+    "message": "Hoàn thành trận Marowak ở đỉnh tháp"
+  },
+  "guide_cubone_3_detail": {
+    "message": "Hoàn thành trận gặp Marowak cấp 45 để nhận Cubone cấp 30."
+  },
+  "guide_kecleon_1_label": {
+    "message": "Cốt truyện"
+  },
+  "guide_kecleon_1_title": {
+    "message": "Theo cốt truyện Feather Badge"
+  },
+  "guide_kecleon_1_detail": {
+    "message": "Tiến tới Chapter 38 và đi qua sự kiện với Steven ở Route 120 để mở Devon Scope."
+  },
+  "guide_kecleon_2_label": {
+    "message": "Hiện hình"
+  },
+  "guide_kecleon_2_title": {
+    "message": "Hoàn thành sự kiện Devon Scope"
+  },
+  "guide_kecleon_2_detail": {
+    "message": "Sau sự kiện, Kecleon ẩn trên các route liên quan được hiện ra."
+  },
+  "guide_kecleon_3_label": {
+    "message": "Tìm bắt"
+  },
+  "guide_kecleon_3_title": {
+    "message": "Khám phá Routes 119, 120 hoặc 123"
+  },
+  "guide_kecleon_3_detail": {
+    "message": "Quay lại một trong ba route để gặp và bắt Kecleon."
+  },
+  "guide_shoal_cave_title": {
+    "message": "Mở Ice Room"
+  },
+  "guide_shoal_cave_1_label": {
+    "message": "Đến hang"
+  },
+  "guide_shoal_cave_1_title": {
+    "message": "Tới Shoal Cave ở Chapter 40"
+  },
+  "guide_shoal_cave_1_detail": {
+    "message": "Mở khu vực Mind Badge rồi tới Shoal Cave."
+  },
+  "guide_shoal_cave_2_label": {
+    "message": "Nước rút"
+  },
+  "guide_shoal_cave_2_title": {
+    "message": "Đợi Low Tide"
+  },
+  "guide_shoal_cave_2_detail": {
+    "message": "Xem trạng thái thủy triều trong game. Nước lớn và nước rút đổi nhau mỗi 3 giờ. Vào Ice Room khi Low Tide."
+  },
+  "guide_shoal_cave_3_label": {
+    "message": "Khám phá"
+  },
+  "guide_shoal_cave_3_title": {
+    "message": "Bắt Pokémon và tìm Prism Scale"
+  },
+  "guide_shoal_cave_3_detail": {
+    "message": "Khám phá phòng băng để gặp Snorunt, Spheal và tìm Prism Scale. Vật phẩm này dùng để tiến hóa Feebas thành Milotic."
+  },
+  "guide_spiritomb_1_title": {
+    "message": "Đăng ký đủ 16 loài hệ Ghost"
+  },
+  "guide_spiritomb_1_detail": {
+    "message": "Đăng ký tất cả Pokémon bên trên trong Pokédex để mở khả năng nhặt Soul."
+  },
+  "guide_spiritomb_2_title": {
+    "message": "Thu thập đủ 108 Soul"
+  },
+  "guide_spiritomb_2_detail": {
+    "message": "Hạ Pokémon hoang dã hệ Ghost trên các route cốt truyện Sinnoh. Mỗi lần hạ có 20% cơ hội rơi một Soul."
+  },
+  "guide_spiritomb_3_label": {
+    "message": "Ban đêm"
+  },
+  "guide_spiritomb_3_title": {
+    "message": "Tới Hallowed Tower vào ban đêm"
+  },
+  "guide_spiritomb_3_detail": {
+    "message": "Mang đủ 108 Soul, tới tháp ở Route 209, Chapter 52 lúc 20:00–07:59 theo giờ game."
+  },
+  "guide_spiritomb_4_label": {
+    "message": "Gặp Spiritomb"
+  },
+  "guide_spiritomb_4_title": {
+    "message": "Hoàn thành trận Spiritomb"
+  },
+  "guide_spiritomb_4_detail": {
+    "message": "Gặp Spiritomb cấp 30 tại tháp. Hoàn thành nhiệm vụ để mở gặp Spiritomb hoang dã ban đêm và sinh sản tại Day Care."
+  },
+  "guide_rotom_1_label": {
+    "message": "Đến lâu đài"
+  },
+  "guide_rotom_1_title": {
+    "message": "Tới Old Chateau"
+  },
+  "guide_rotom_1_detail": {
+    "message": "Mở Chapter 50, khu vực Forest Badge và tới Old Chateau."
+  },
+  "guide_rotom_2_label": {
+    "message": "Ban đêm"
+  },
+  "guide_rotom_2_title": {
+    "message": "Đi tới sự kiện chiếc TV"
+  },
+  "guide_rotom_2_detail": {
+    "message": "Đến lúc ban đêm trong game, 20:00–07:59, để gặp sự kiện TV tự bật."
+  },
+  "guide_rotom_2_place_2": {
+    "message": "Ban đêm"
+  },
+  "guide_rotom_3_label": {
+    "message": "Bắt Rotom"
+  },
+  "guide_rotom_3_title": {
+    "message": "Gặp Rotom cấp 20"
+  },
+  "guide_rotom_3_detail": {
+    "message": "Thực hiện sự kiện TV để gặp và bắt Rotom. Cần có Rotom gốc trước khi tìm các dạng thiết bị."
+  },
+  "guide_rotom_heat_1_label": {
+    "message": "Rotom gốc"
+  },
+  "guide_rotom_heat_1_title": {
+    "message": "Bắt Rotom ở Old Chateau trước"
+  },
+  "guide_rotom_heat_1_detail": {
+    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+  },
+  "guide_rotom_heat_2_label": {
+    "message": "Điều kiện"
+  },
+  "guide_rotom_heat_2_title": {
+    "message": "Nắng hoặc tro núi lửa"
+  },
+  "guide_rotom_heat_2_detail": {
+    "message": "Tới Route 227 khi thời tiết là nắng (sun) hoặc tro núi lửa (ash)."
+  },
+  "guide_rotom_heat_3_label": {
+    "message": "Tìm dạng"
+  },
+  "guide_rotom_heat_3_title": {
+    "message": "Lặp lại route đến khi gặp sự kiện"
+  },
+  "guide_rotom_heat_3_detail": {
+    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+  },
+  "guide_rotom_wash_1_label": {
+    "message": "Rotom gốc"
+  },
+  "guide_rotom_wash_1_title": {
+    "message": "Bắt Rotom ở Old Chateau trước"
+  },
+  "guide_rotom_wash_1_detail": {
+    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+  },
+  "guide_rotom_wash_2_label": {
+    "message": "Điều kiện"
+  },
+  "guide_rotom_wash_2_title": {
+    "message": "Mưa hoặc bão"
+  },
+  "guide_rotom_wash_2_detail": {
+    "message": "Tới Route 213 khi Rain hoặc Storm."
+  },
+  "guide_rotom_wash_3_label": {
+    "message": "Tìm dạng"
+  },
+  "guide_rotom_wash_3_title": {
+    "message": "Lặp lại route đến khi gặp sự kiện"
+  },
+  "guide_rotom_wash_3_detail": {
+    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+  },
+  "guide_rotom_frost_1_label": {
+    "message": "Rotom gốc"
+  },
+  "guide_rotom_frost_1_title": {
+    "message": "Bắt Rotom ở Old Chateau trước"
+  },
+  "guide_rotom_frost_1_detail": {
+    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+  },
+  "guide_rotom_frost_2_label": {
+    "message": "Điều kiện"
+  },
+  "guide_rotom_frost_2_title": {
+    "message": "Ban đêm và Blizzard"
+  },
+  "guide_rotom_frost_2_detail": {
+    "message": "Tới Route 217 vào ban đêm, 20:00–07:59, khi có Blizzard."
+  },
+  "guide_rotom_frost_3_label": {
+    "message": "Tìm dạng"
+  },
+  "guide_rotom_frost_3_title": {
+    "message": "Lặp lại route đến khi gặp sự kiện"
+  },
+  "guide_rotom_frost_3_detail": {
+    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+  },
+  "guide_rotom_fan_1_label": {
+    "message": "Rotom gốc"
+  },
+  "guide_rotom_fan_1_title": {
+    "message": "Bắt Rotom ở Old Chateau trước"
+  },
+  "guide_rotom_fan_1_detail": {
+    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+  },
+  "guide_rotom_fan_2_label": {
+    "message": "Điều kiện"
+  },
+  "guide_rotom_fan_2_title": {
+    "message": "Chờ Storm"
+  },
+  "guide_rotom_fan_2_detail": {
+    "message": "Tới Valley Windworks khi thời tiết là Storm."
+  },
+  "guide_rotom_fan_3_label": {
+    "message": "Tìm dạng"
+  },
+  "guide_rotom_fan_3_title": {
+    "message": "Lặp lại route đến khi gặp sự kiện"
+  },
+  "guide_rotom_fan_3_detail": {
+    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+  },
+  "guide_rotom_mow_1_label": {
+    "message": "Rotom gốc"
+  },
+  "guide_rotom_mow_1_title": {
+    "message": "Bắt Rotom ở Old Chateau trước"
+  },
+  "guide_rotom_mow_1_detail": {
+    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+  },
+  "guide_rotom_mow_2_label": {
+    "message": "Điều kiện"
+  },
+  "guide_rotom_mow_2_title": {
+    "message": "Tới vào ban ngày"
+  },
+  "guide_rotom_mow_2_detail": {
+    "message": "Tới Trophy Garden vào ban ngày trong game, 08:00–19:59."
+  },
+  "guide_rotom_mow_3_label": {
+    "message": "Tìm dạng"
+  },
+  "guide_rotom_mow_3_title": {
+    "message": "Lặp lại route đến khi gặp sự kiện"
+  },
+  "guide_rotom_mow_3_detail": {
+    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+  },
+  "guide_manaphy_phione_title": {
+    "message": "Nhận Manaphy & Phione"
+  },
+  "guide_manaphy_phione_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_manaphy_phione_1_title": {
+    "message": "Vượt Sinnoh League và ấp 20 trứng"
+  },
+  "guide_manaphy_phione_1_detail": {
+    "message": "Hoàn thành Sinnoh League, đồng thời đạt tổng 20 trứng đã nở ở Day Care."
+  },
+  "guide_manaphy_phione_2_label": {
+    "message": "Nhận trứng"
+  },
+  "guide_manaphy_phione_2_title": {
+    "message": "Khám phá một trong ba thủy lộ"
+  },
+  "guide_manaphy_phione_2_detail": {
+    "message": "Đi Route 220, 223 hoặc 226 để nhận trứng Manaphy một lần. Trứng được chuyển tới khu ấp của Day Care."
+  },
+  "guide_manaphy_phione_3_title": {
+    "message": "Ấp trứng để nhận Manaphy"
+  },
+  "guide_manaphy_phione_3_detail": {
+    "message": "Đợi trứng đặc biệt nở trong khu ấp để nhận Manaphy."
+  },
+  "guide_manaphy_phione_4_title": {
+    "message": "Cho Manaphy sinh sản cùng Ditto"
+  },
+  "guide_manaphy_phione_4_detail": {
+    "message": "Đặt Manaphy và Ditto vào Day Care, nhận và ấp trứng Phione. Phione cũng có thể sinh sản với Ditto để tạo trứng Phione."
+  },
+  "guide_larvesta_title": {
+    "message": "Nhận Larvesta"
+  },
+  "guide_larvesta_1_label": {
+    "message": "Mở khu vực"
+  },
+  "guide_larvesta_1_title": {
+    "message": "Vượt Unova League"
+  },
+  "guide_larvesta_1_detail": {
+    "message": "Hoàn thành Unova League rồi quay lại Desert Resort, Chapter 70."
+  },
+  "guide_larvesta_2_label": {
+    "message": "Nhận trứng"
+  },
+  "guide_larvesta_2_title": {
+    "message": "Khám phá Desert Resort khi có nắng"
+  },
+  "guide_larvesta_2_detail": {
+    "message": "Trong thời tiết nắng (sun), khám phá route để nhận trứng Larvesta một lần."
+  },
+  "guide_larvesta_3_label": {
+    "message": "Ấp trứng"
+  },
+  "guide_larvesta_3_title": {
+    "message": "Nhận Larvesta tại khu ấp"
+  },
+  "guide_larvesta_3_detail": {
+    "message": "Trứng vào khu ấp Day Care hoặc hàng chờ nếu khu ấp đầy. Đợi trứng nở để nhận Larvesta."
+  },
+  "guide_axew_1_label": {
+    "message": "Đến hang"
+  },
+  "guide_axew_1_title": {
+    "message": "Khám phá Mistralton Cave"
+  },
+  "guide_axew_1_detail": {
+    "message": "Tới Chapter 73, khu vực Jet Badge, rồi đi vào Mistralton Cave."
+  },
+  "guide_axew_2_label": {
+    "message": "10 răng"
+  },
+  "guide_axew_2_title": {
+    "message": "Thu thập 10 Broken Fang"
+  },
+  "guide_axew_2_detail": {
+    "message": "Tiếp tục khám phá hang. Mỗi bước có 10% cơ hội tìm được một Broken Fang."
+  },
+  "guide_axew_3_label": {
+    "message": "Tìm tổ"
+  },
+  "guide_axew_3_title": {
+    "message": "Kích hoạt cuộc gặp tại tổ Axew"
+  },
+  "guide_axew_3_detail": {
+    "message": "Khi có đủ 10 Broken Fang, tiếp tục sự kiện trong hang để gặp và bắt Axew."
+  },
+  "guide_spiky_pichu_name": {
+    "message": "Pichu tai nhọn"
+  },
+  "guide_spiky_pichu_title": {
+    "message": "Nhận Pichu tai nhọn"
+  },
+  "guide_spiky_pichu_1_label": {
+    "message": "Bố mẹ"
+  },
+  "guide_spiky_pichu_1_title": {
+    "message": "Đặt Pikachu hoặc Raichu vào Day Care"
+  },
+  "guide_spiky_pichu_1_detail": {
+    "message": "Dùng Pikachu hoặc Raichu làm bố/mẹ sinh trứng Pichu tại Day Care."
+  },
+  "guide_spiky_pichu_2_label": {
+    "message": "Ấp trứng"
+  },
+  "guide_spiky_pichu_2_title": {
+    "message": "Ấp các trứng Pichu nhận được"
+  },
+  "guide_spiky_pichu_2_detail": {
+    "message": "Mỗi trứng Pichu từ các bố/mẹ trên có 1% cơ hội nở thành Pichu tai nhọn."
+  },
+  "guide_spiky_pichu_3_label": {
+    "message": "Nhận Pichu"
+  },
+  "guide_spiky_pichu_3_title": {
+    "message": "Kiểm tra Pichu tai nhọn sau khi nở"
+  },
+  "guide_spiky_pichu_3_detail": {
+    "message": "Mỗi save giữ tối đa một Pichu tai nhọn. Dạng này không tiến hóa và không sinh trứng."
+  },
+  "guide_cresselia_1_label": {
+    "message": "Mở đảo"
+  },
+  "guide_cresselia_1_title": {
+    "message": "Vượt Sinnoh League"
+  },
+  "guide_cresselia_1_detail": {
+    "message": "Hoàn thành Sinnoh League để đáp ứng điều kiện mở khu vực Cresselia."
+  },
+  "guide_cresselia_2_label": {
+    "message": "Trăng tròn"
+  },
+  "guide_cresselia_2_title": {
+    "message": "Chờ đêm trăng tròn trong game"
+  },
+  "guide_cresselia_2_detail": {
+    "message": "Xem pha trăng trong game. Đến Fullmoon Island vào đêm Full Moon."
+  },
+  "guide_cresselia_3_label": {
+    "message": "Gặp Cresselia"
+  },
+  "guide_cresselia_3_title": {
+    "message": "Vào khu vực Cresselia"
+  },
+  "guide_cresselia_3_detail": {
+    "message": "Khi đảo mở đúng pha trăng, vào khu vực huyền thoại để gặp và bắt Cresselia cấp 100."
+  },
+  "guide_darkrai_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_darkrai_1_title": {
+    "message": "Bắt Cresselia trước"
+  },
+  "guide_darkrai_1_detail": {
+    "message": "Cần sở hữu Cresselia để mở điều kiện tới Newmoon Island."
+  },
+  "guide_darkrai_2_label": {
+    "message": "Trăng non"
+  },
+  "guide_darkrai_2_title": {
+    "message": "Chờ đêm trăng non trong game"
+  },
+  "guide_darkrai_2_detail": {
+    "message": "Xem pha trăng và đến Newmoon Island vào đêm New Moon."
+  },
+  "guide_darkrai_3_label": {
+    "message": "Gặp Darkrai"
+  },
+  "guide_darkrai_3_title": {
+    "message": "Vào khu vực Darkrai"
+  },
+  "guide_darkrai_3_detail": {
+    "message": "Khi điều kiện và pha trăng đều đúng, vào khu vực huyền thoại để gặp và bắt Darkrai cấp 100."
+  },
+  "guide_zygarde_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_zygarde_1_title": {
+    "message": "Sở hữu Xerneas và Yveltal"
+  },
+  "guide_zygarde_1_detail": {
+    "message": "Sau Kalos League, mở Xerneas bằng mốc 50 trứng nở và Yveltal bằng mốc hạ 30.000 Pokémon. Bắt đủ cả hai."
+  },
+  "guide_zygarde_2_label": {
+    "message": "100 tế bào"
+  },
+  "guide_zygarde_2_title": {
+    "message": "Nhặt đủ 100 Zygarde Cell"
+  },
+  "guide_zygarde_2_detail": {
+    "message": "Khi sở hữu cả hai Pokémon trên, chiến đấu ở Kalos. Mỗi trận có 5% cơ hội rơi một Zygarde Cell."
+  },
+  "guide_zygarde_3_label": {
+    "message": "Mở hang"
+  },
+  "guide_zygarde_3_title": {
+    "message": "Vào Terminus Cave"
+  },
+  "guide_zygarde_3_detail": {
+    "message": "Có đủ 100 tế bào và vẫn sở hữu Xerneas, Yveltal để mở khu vực Zygarde."
+  },
+  "guide_zygarde_4_label": {
+    "message": "Bắt Zygarde"
+  },
+  "guide_zygarde_4_title": {
+    "message": "Gặp Zygarde cấp 100"
+  },
+  "guide_zygarde_4_detail": {
+    "message": "Vào khu vực huyền thoại đã mở để gặp và bắt Zygarde."
+  },
+  "guide_diancie_title": {
+    "message": "Bắt Carbink & Diancie"
+  },
+  "guide_diancie_1_label": {
+    "message": "Đến Kalos"
+  },
+  "guide_diancie_1_title": {
+    "message": "Chiến đấu trên các route Kalos"
+  },
+  "guide_diancie_1_detail": {
+    "message": "Tiếp tục các trận trên route Kalos để gặp sự kiện Horde. Mỗi trận có 2,5% cơ hội xuất hiện bầy."
+  },
+  "guide_diancie_2_label": {
+    "message": "Bắt Carbink"
+  },
+  "guide_diancie_2_title": {
+    "message": "Bắt Carbink từ bầy Pokémon"
+  },
+  "guide_diancie_2_detail": {
+    "message": "Bầy Horde hiện có Carbink. Bắt Carbink để đáp ứng điều kiện mở khu vực Diancie."
+  },
+  "guide_diancie_3_label": {
+    "message": "Gặp Diancie"
+  },
+  "guide_diancie_3_title": {
+    "message": "Vào Reflection Cave"
+  },
+  "guide_diancie_3_detail": {
+    "message": "Khi đã sở hữu Carbink, mở khu vực huyền thoại Reflection Cave để gặp Diancie cấp 100."
+  },
+  "guide_goodra_title": {
+    "message": "Tiến hóa Goodra"
+  },
+  "guide_goodra_map": {
+    "message": "Kalos · Tiến hóa Sliggoo"
+  },
+  "guide_goodra_1_label": {
+    "message": "Chuẩn bị"
+  },
+  "guide_goodra_1_title": {
+    "message": "Nuôi Sliggoo đạt cấp 50"
+  },
+  "guide_goodra_1_detail": {
+    "message": "Chuẩn bị Sliggoo cấp 50 trở lên."
+  },
+  "guide_goodra_2_label": {
+    "message": "Thời tiết"
+  },
+  "guide_goodra_2_title": {
+    "message": "Tới nơi có Rain, Storm hoặc Fog"
+  },
+  "guide_goodra_2_detail": {
+    "message": "Kiểm tra thời tiết khu vực trong game trước khi tiến hóa."
+  },
+  "guide_goodra_3_label": {
+    "message": "Tiến hóa"
+  },
+  "guide_goodra_3_title": {
+    "message": "Tiến hóa Sliggoo thành Goodra"
+  },
+  "guide_goodra_3_detail": {
+    "message": "Khi Sliggoo đủ cấp và đang đúng thời tiết yêu cầu, thực hiện tiến hóa."
+  },
+  "guide_red_gyarados_name": {
+    "message": "Gyarados đỏ"
+  },
+  "guide_red_gyarados_title": {
+    "message": "Bắt Gyarados đỏ"
+  },
+  "guide_red_gyarados_1_label": {
+    "message": "Đến hồ"
+  },
+  "guide_red_gyarados_1_title": {
+    "message": "Tới Lake of Rage"
+  },
+  "guide_red_gyarados_1_detail": {
+    "message": "Mở Chapter 21 ở Johto rồi đến Lake of Rage."
+  },
+  "guide_red_gyarados_2_label": {
+    "message": "Chờ bão"
+  },
+  "guide_red_gyarados_2_title": {
+    "message": "Khám phá hồ khi có Storm"
+  },
+  "guide_red_gyarados_2_detail": {
+    "message": "Trong thời tiết Storm, tiếp tục route để gặp sự kiện Gyarados đỏ."
+  },
+  "guide_red_gyarados_3_label": {
+    "message": "Gặp Shiny"
+  },
+  "guide_red_gyarados_3_title": {
+    "message": "Bắt Gyarados đỏ cấp 58"
+  },
+  "guide_red_gyarados_3_detail": {
+    "message": "Đây là cuộc gặp cố định với Gyarados Shiny. Bắt trong trận sự kiện khi xuất hiện."
+  },
+  "guide_snorlax_1_label": {
+    "message": "Đến route"
+  },
+  "guide_snorlax_1_title": {
+    "message": "Tới Route 12 ở Chapter 5"
+  },
+  "guide_snorlax_1_detail": {
+    "message": "Tiến cốt truyện Kanto tới Chapter 5 và đến Route 12."
+  },
+  "guide_snorlax_2_label": {
+    "message": "Chặn đường"
+  },
+  "guide_snorlax_2_title": {
+    "message": "Tiếp tục đến cuộc gặp Snorlax"
+  },
+  "guide_snorlax_2_detail": {
+    "message": "Snorlax cấp 38 xuất hiện trong trận cố định chặn đường. Thực hiện trận này để bắt."
+  },
+  "guide_sudowoodo_1_label": {
+    "message": "Đến route"
+  },
+  "guide_sudowoodo_1_title": {
+    "message": "Tới Route 36 ở Chapter 18"
+  },
+  "guide_sudowoodo_1_detail": {
+    "message": "Tiến cốt truyện Johto tới Chapter 18, rồi đi Route 36."
+  },
+  "guide_sudowoodo_2_label": {
+    "message": "Cây lạ"
+  },
+  "guide_sudowoodo_2_title": {
+    "message": "Thực hiện trận cây lạ chặn đường"
+  },
+  "guide_sudowoodo_2_detail": {
+    "message": "Tiếp tục tới sự kiện cây lạ để gặp và bắt Sudowoodo cấp 30."
+  },
+  "extension_description": {
+    "message": "Theo dõi PokeCatch trực tiếp: lịch Raid, thời tiết, tiến độ và nhắc giờ cá nhân."
+  },
+  "pin_pokemon": {
+    "message": "Ghim "
+  },
+  "chapter_join": {
+    "message": " · Chapter "
+  },
+  "roaming_legendary": {
+    "message": "Legendary lang thang"
+  },
+  "page_prefix": {
+    "message": "Trang "
+  },
+  "stars_suffix": {
+    "message": " sao"
+  },
+  "out_of_5_stars_suffix": {
+    "message": " / 5 sao"
+  },
+  "post_unavailable": {
+    "message": "Bài không còn hiển thị."
+  },
+  "team_edit_forbidden": {
+    "message": "Bạn không có quyền sửa đội hình này."
+  },
+  "team_delete_forbidden": {
+    "message": "Bạn không có quyền xóa đội hình này."
+  },
+  "boss_removed": {
+    "message": "Boss này không còn trong danh mục cộng đồng."
+  },
+  "anonymous_session_required": {
+    "message": "Cần có phiên ẩn danh để thực hiện thao tác."
+  },
+  "invalid_rating": {
+    "message": "Chọn từ 1 đến 5 sao."
+  },
+  "rating_forbidden": {
+    "message": "Không thể đánh giá bài của mình hoặc bài không còn hiển thị."
+  },
+  "web_issue_title": {
+    "message": "[Lỗi web] "
+  },
+  "web_issue_body": {
+    "message": "**Trang hoặc chức năng bị lỗi**\n(PokeCatch hoặc Poke catch master)\n\n**Các bước để gặp lỗi**\n\n**Kết quả thực tế và kết quả mong đợi**\n\n**Trình duyệt và phiên bản tiện ích**\n\nChỉ đính kèm ảnh đã che thông tin cá nhân."
+  },
+  "resource_loop_title": {
+    "message": "Loop tài nguyên"
+  },
+  "resource_loop_help": {
+    "message": "Gợi ý map đã mở theo mục tiêu farm và tiến độ của bạn."
+  },
+  "resource_recommendations": {
+    "message": "Map đề xuất"
+  },
+  "resource_goal": {
+    "message": "Mục tiêu farm"
+  },
+  "resource_goal_money": {
+    "message": "Tiền"
+  },
+  "resource_goal_xp": {
+    "message": "XP chiến đấu"
+  },
+  "resource_goal_candy": {
+    "message": "Kẹo EXP"
+  },
+  "resource_goal_mixed": {
+    "message": "Tiền, XP và kẹo"
+  },
+  "resource_goal_berry": {
+    "message": "Berry"
+  },
+  "resource_league": {
+    "message": "Liên đoàn $REGION$",
+    "placeholders": {
+      "region": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_entire_league": {
+    "message": "Loop toàn Liên đoàn"
+  },
+  "resource_berries_lap": {
+    "message": "Berry kỳ vọng/vòng"
+  },
+  "resource_berry_badges": {
+    "message": "Huy hiệu trước map"
+  },
+  "resource_rate_money": {
+    "message": "Tiền/giờ"
+  },
+  "resource_rate_xp": {
+    "message": "XP chiến đấu/giờ"
+  },
+  "resource_rate_candy": {
+    "message": "XP từ kẹo/giờ"
+  },
+  "resource_lap_time": {
+    "message": "Thời gian/vòng"
+  },
+  "resource_sync_title": {
+    "message": "Cần đồng bộ game"
+  },
+  "resource_sync_body": {
+    "message": "Mở PokeCatch rồi bấm Đồng bộ để xem những map bạn đã mở."
+  },
+  "resource_missing_table": {
+    "message": "Chưa đọc được bảng rơi Berry của bản game này. Hãy thử đồng bộ lại."
+  },
+  "resource_berry_source": {
+    "message": "Bảng rơi trên đường của bản $VERSION$. Số Berry mỗi vòng giả định đi hết map và chưa tính sự kiện thị trấn.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_benchmark_source": {
+    "message": "Số liệu mô phỏng tham khảo từ v0.6.2 (04653a29e3). Hiệu suất thực tế phụ thuộc đội hình và phiên bản game."
+  },
+  "resource_mixed_source": {
+    "message": "Ba chỉ số có trọng số ngang nhau. Mỗi chỉ số được so với mức cao nhất trong dữ liệu tham khảo."
+  },
+  "resource_no_berries": {
+    "message": "Chưa có map đã mở rơi Berry này trên đường ở điều kiện hiện tại."
+  },
+  "resource_no_benchmarks": {
+    "message": "Chưa có số liệu tham khảo cho mục tiêu này trên các map bạn đã mở."
+  },
+  "resource_tower_shop": {
+    "message": "Cửa hàng Battle Tower"
+  },
+  "resource_tower_floor": {
+    "message": "Từ tầng $FLOOR$",
+    "placeholders": {
+      "floor": {
+        "content": "$1"
+      }
+    }
+  },
+  "resource_tower_roam": {
+    "message": "Cần mở Pokémon lang thang"
+  }
+}

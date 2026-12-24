@@ -7,7 +7,7 @@ test('browser builds share content scripts, permissions and version; Firefox dep
  assert.equal(firefox.background.service_worker,undefined);
  assert.equal(firefox.background.scripts.at(-1),'background.js');
  assert.ok(firefox.background.scripts.indexOf('community.js')<firefox.background.scripts.indexOf('community-worker.js'));
- for(const file of firefox.background.scripts)assert.ok(fs.existsSync(path.join(__dirname,'..',file)),file);
+ for(const file of firefox.background.scripts)assert.ok(fs.existsSync(path.join(__dirname,'..','extension',file)),file);
  assert.equal(firefox.browser_specific_settings.gecko_android.strict_min_version,'142.0');
  assert.throws(()=>manifestFor('../invalid'),/Unknown target/);
 });
@@ -45,8 +45,15 @@ test('actual ZIP/XPI contain only reachable runtime files and their own browser 
   assert.equal(path.dirname(archive),path.join(root,'releases',target));
   assert.deepEqual([...entries.keys()].sort(),[...files,'manifest.json'].sort());
   assert.deepEqual(JSON.parse(entries.get('manifest.json').toString()),manifest);
+  assert.equal(manifest.default_locale,'vi');
+  assert.equal(manifest.description,'__MSG_extension_description__');
+  const parseLocale=language=>JSON.parse(entries.get('_locales/'+language+'/messages.json'));
+  const vietnamese=parseLocale('vi'),english=parseLocale('en');
+  assert.deepEqual(Object.keys(vietnamese),Object.keys(english));
+  assert.equal(vietnamese.settings.message,'Cài đặt');
+  assert.equal(english.settings.message,'Settings');
   for(const file of files){
-   assert.ok(entries.get(file).equals(fs.readFileSync(path.join(root,file))),file+' retains shared source');
+   assert.ok(entries.get(file).equals(fs.readFileSync(path.join(root,'extension',file))),file+' retains shared source');
    assert.ok(fs.existsSync(path.join(output,file)),file);
   }
   assert.ok(!fs.existsSync(path.join(output,'community-reference.js')),'stale build files removed');

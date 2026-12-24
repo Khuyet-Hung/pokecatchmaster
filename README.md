@@ -54,6 +54,11 @@ Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ
 
 ## Lịch sử cập nhật
 
+### v1.2.4 (chưa phát hành)
+
+- Thêm Underground, gợi ý đội theo hang và mục tiêu.
+- Tạm ẩn Loop tài nguyên.
+
 ### v1.2.3 (chưa phát hành)
 
 - Mega Raid hiện trạng thái đá Normal và Shiny. Bảng chỉ cập nhật các dòng thay đổi, đồng hồ vẫn chạy mỗi giây.

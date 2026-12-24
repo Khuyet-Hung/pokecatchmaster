@@ -10,7 +10,7 @@ const samples=[
  {stage:'capture:493',title:'[Mẫu] Arceus · đội hình tham khảo',ids:[448,68,214,286,475,73841],votes:[4,4,4,3,3]},
  {stage:'legendary:73841',title:'[Mẫu] Mega Rayquaza · đội hình hệ Băng',ids:[473,461,131,144,478,646],votes:[5,5,5,5,4,4]}
 ];
-const dex=new Map(require('../pokedex-reference.js').pokemon.map(mon=>[mon.id,mon]));
+const dex=new Map(require('../extension/pokedex-reference.js').pokemon.map(mon=>[mon.id,mon]));
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 let sql='-- Labeled synthetic teams and ratings for UI review. Run explicitly, not a migration.\n-- Fixed isolated IDs make this seed repeatable and precisely removable.\nbegin;\n';
 for(let n=1;n<=16;n++)sql+=`insert into auth.users(id) values('${uid(n)}') on conflict(id) do nothing;\n`;

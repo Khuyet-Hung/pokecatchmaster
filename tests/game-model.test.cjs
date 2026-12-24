@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const G=require('../game-model.js');
+const G=require('../extension/game-model.js');
 const hour=G.HOUR;
 const at=Date.parse('2026-12-14T05:00:00Z');
 const observed=[
@@ -10,7 +10,16 @@ const observed=[
 // Factual historical test vector: local UTC+7 schedule observed 14/12/2026.
 const generated=G.makeRaidEvents(null,at,24).filter(e=>e.start<at+24*hour).map(e=>[(e.start-at)/hour,e.key]);
 assert.deepEqual(generated,observed);
-assert.equal(G.legendWeeks(at,1)[0].name,'Primal Kyogre');
+const historicalLegend={day:'2026-12-14',bosses:{'2026-12-15':73821}};
+assert.equal(G.legendWeeks(at,1,historicalLegend)[0].name,'Primal Kyogre');
+const nextLegend={day:'2026-12-20',bosses:{'2026-12-22':73801}};
+const beforeLegend=Date.parse('2026-12-20T17:07:00Z');
+const [upcoming,following]=G.legendWeeks(beforeLegend,2,nextLegend);
+assert.equal(upcoming.name,'Mega Latias');
+assert.equal(upcoming.start,Date.parse('2026-12-21T23:00:00Z'));
+assert.equal(upcoming.end,Date.parse('2026-12-22T23:00:00Z'));
+assert.equal(following.megaId,undefined);
+assert.equal(G.legendWeeks(Date.parse('2026-12-20T23:00:00Z'),1,nextLegend)[0].megaId,undefined,'a stale DayFile does not supply a boss');
 assert.equal(G.legendWeeks(at,1)[0].start,Date.parse('2026-12-14T23:00:00Z'));
 const summer=G.legendWeeks(Date.parse('2027-03-29T20:00:00Z'),1)[0];
 assert.equal(summer.start,Date.parse('2027-03-29T22:00:00Z'));
@@ -73,7 +82,6 @@ const candidates=[
  target('otherChapter',[loc('Forest','day',2)]),
  target('offHours',[loc('Forest','night')]),
  target('unknownWeather',[loc('Forest','rain')]),
- target('safari',[loc('Friend Safari')]),
  target('gengarite',[loc('Forest','any')],{kind:'spot',baseId:94}),
  target('unknownOwnership',[loc('Forest')]),
  target('oneColorKnown',[loc('Forest')]),
@@ -97,6 +105,19 @@ assert.equal(G.farmRecommendations(null,{...farmPlayer,stoneSpots:{gengarite:{ba
 assert.equal(G.farmRecommendations(null,{...farmPlayer,mons:[]},midday,candidates)[0].targets.has('gengarite'),false);
 const uncertainSpot=target('unknownOwnership',[loc('Forest','any')],{kind:'spot',baseId:94});
 assert.equal(G.farmRecommendations(null,farmPlayer,midday,[uncertainSpot,...candidates])[0].targets.has('gengarite'),false);
+const safariPlayer={ok:true,unlocked:101,kalosLeagueDone:true,stones:{
+ tyranitarite:{normalKnown:true,shinyKnown:true},
+ mawilite:{normal:true,shinyKnown:true}
+}};
+const safariMaps=(player,now)=>G.farmRecommendations(null,player,now);
+const safari=safariMaps(safariPlayer,nightStart)[0];
+assert.equal(safari.loc.place,'Friend Safari');
+assert.equal(safari.until,new Date(2026,11,15,8).getTime());
+assert.deepEqual([...safari.targets].map(([key,{missing}])=>[key,missing]),[
+ ['tyranitarite',['Normal','Shiny']],['mawilite',['Shiny']]
+]);
+assert.ok(!safariMaps(safariPlayer,midday).some(map=>map.loc.place==='Friend Safari'));
+assert.ok(!safariMaps({...safariPlayer,unlocked:100},nightStart).some(map=>map.loc.place==='Friend Safari'));
 assert.equal(G.nextConditionTime(fixedWeatherModel,{...rainyLocation,chapter:2},at,null),null);
 assert.equal(G.nextConditionTime(fixedWeatherModel,{...rainyLocation,chapter:3},at,null),null);
 const daylightModel={weather:{...model.weather,slotMs:G.DAY,regionOff:{},climates:{field:{sun:1}},types:{sun:{daylight:true}}},chapters:[{index:0,region:'kanto',routes:[{name:'Route Daylight',climate:'field'}]}]};

@@ -1,7 +1,7 @@
 // Explicit replacement seed. Reads public game literals without executing game code.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const G=require('../game-model.js'),{literalAt}=require('./community-catalog.cjs');
-const reference=require('../community-reference.js'),dex=require('../pokedex-reference.js').pokemon;
+const G=require('../extension/game-model.js'),{literalAt}=require('./community-catalog.cjs');
+const reference=require('./community-reference.js'),dex=require('../extension/pokedex-reference.js').pokemon;
 const byId=new Map(dex.map(mon=>[mon.id,mon]));
 const root=path.join(__dirname,'../supabase/fixtures');
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";

@@ -1,5 +1,5 @@
 // Read bounded data literals from the public game bundle; never execute game code.
-const G=require('../game-model.js');
+const G=require('../extension/game-model.js');
 function literalAt(source,start){
  if(start<0)throw Error('Không tìm thấy cấu hình Legendary.');
  const stack=[],opens='{[(',closes='}])';let quote='',escaped=false;

@@ -1,8 +1,8 @@
 // Read-only live verification of the starter content. Does not create users, posts or ratings.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const expected=require('../supabase/fixtures/community-starter.json'),dex=new Map(require('../pokedex-reference.js').pokemon.map(x=>[x.id,x]));
-const context={};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../supabase-config.js'),'utf8'),context);
-const api=require('../community.js').createClient({config:context.MegaCommunityConfig,storage:{get:async()=>({}),set:async()=>{}}});
+const expected=require('../supabase/fixtures/community-starter.json'),dex=new Map(require('../extension/pokedex-reference.js').pokemon.map(x=>[x.id,x]));
+const context={};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../extension/supabase-config.js'),'utf8'),context);
+const api=require('../extension/community.js').createClient({config:context.MegaCommunityConfig,storage:{get:async()=>({}),set:async()=>{}}});
 async function main(){
  const catalog=await api.catalog();assert.equal(catalog.length,76);
  const found=[];

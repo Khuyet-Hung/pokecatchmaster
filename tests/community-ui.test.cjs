@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 test('community UI: search, rating, immutable posts, merged ownership, filters and compact screens',async()=>{
- const root=path.resolve(__dirname,'..');
+ const root=path.resolve(__dirname,'..','extension');
  const server=http.createServer((request,response)=>{
   const target=path.resolve(root,'.'+new URL(request.url,'http://localhost').pathname);
   if(!target.startsWith(root+path.sep)){response.writeHead(403);response.end();return;}

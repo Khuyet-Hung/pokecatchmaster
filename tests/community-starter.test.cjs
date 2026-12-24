@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
 const data=require('../supabase/fixtures/community-starter.json');
-const stages=require('../community-reference.js').captures;
-const dex=new Map(require('../pokedex-reference.js').pokemon.map(mon=>[mon.id,mon]));
+const stages=require('../tools/community-reference.js').captures;
+const dex=new Map(require('../extension/pokedex-reference.js').pokemon.map(mon=>[mon.id,mon]));
 test('starter content covers every boss with legal six-member teams and no fake ratings',async()=>{
  assert.equal(data.records.length,stages.length*2);
  assert.equal(new Set(data.records.map(r=>r.title)).size,data.records.length);

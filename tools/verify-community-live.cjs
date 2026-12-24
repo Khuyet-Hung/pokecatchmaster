@@ -1,13 +1,16 @@
 // Explicit opt-in only: creates two temporary anonymous identities and one test post.
-// Deletes the test post in finally; writes only test user IDs (never tokens) to a temp receipt.
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {createClient}=require('../community.js');
+// Deletes the test post in finally; writes only test user IDs (never tokens) to a local receipt.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {createClient}=require('../extension/community.js');
 if(process.env.PCM_VERIFY_COMMUNITY_LIVE!=='1')throw Error('Set PCM_VERIFY_COMMUNITY_LIVE=1 to run against the configured project.');
-const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../supabase-config.js'),'utf8'),context);
+const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../extension/supabase-config.js'),'utf8'),context);
 const config=context.MegaCommunityConfig;
 const receipt={project:config.url,startedAt:new Date().toISOString(),users:[],post:null,checks:[],postRemoved:false};
-const receiptPath=process.env.PCM_LIVE_RECEIPT||path.join(os.tmpdir(),'pcm-community-live-verification.json');
-function persist(){fs.writeFileSync(receiptPath,JSON.stringify(receipt,null,2));}
+const receiptPath=process.env.PCM_LIVE_RECEIPT||path.join(__dirname,'..','test-results','pcm-community-live-verification.json');
+function persist(){
+ fs.mkdirSync(path.dirname(receiptPath),{recursive:true});
+ fs.writeFileSync(receiptPath,JSON.stringify(receipt,null,2));
+}
 function client(){
  const values={};
  return createClient({config,storage:{get:async key=>({[key]:values[key]}),set:async data=>Object.assign(values,data)},fetch:async(url,options)=>{
