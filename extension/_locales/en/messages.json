@@ -290,8 +290,8 @@
   "report_a_web_issue": {
     "message": "Report a web issue ↗"
   },
-  "version_1_2_4": {
-    "message": "Version 1.2.4"
+  "version_1_2_5": {
+    "message": "Version 1.2.5"
   },
   "open_navigation_menu": {
     "message": "Open navigation menu"
@@ -1669,10 +1669,10 @@
     "message": "Go to the temple"
   },
   "guide_regigigas_2_title": {
-    "message": "Find the tablet inside the temple"
+    "message": "Read the inscription at Snowpoint Temple"
   },
   "guide_regigigas_2_detail": {
-    "message": "Find Snowpoint Temple in Sinnoh's Icicle Badge area and enter the stone tablet room."
+    "message": "Open Progress → Sinnoh → GYMS. Select Snowpoint Temple below Icicle Badge and click Read the inscription."
   },
   "guide_regigigas_3_label": {
     "message": "Open the door"
@@ -1681,16 +1681,16 @@
     "message": "Choose one of the three Regis"
   },
   "guide_regigigas_3_detail": {
-    "message": "Select Show Pokémon and choose any of the three above. Keep all three in your party to open the door."
+    "message": "Select Show a Pokémon and choose any of the three above. Keep all three in your party to open the door."
   },
   "guide_regigigas_4_label": {
     "message": "Catch Regigigas"
   },
   "guide_regigigas_4_title": {
-    "message": "Enter Regigigas's area"
+    "message": "Select Regigigas"
   },
   "guide_regigigas_4_detail": {
-    "message": "Go through the open door into the Legendary area of Snowpoint Temple to encounter and catch a level 100 Regigigas."
+    "message": "After opening the door, select Regigigas under GYMS and click Fight to encounter it at level 100."
   },
   "guide_regirock_1_label": {
     "message": "Prepare"
@@ -1705,10 +1705,10 @@
     "message": "Go to the temple"
   },
   "guide_regirock_2_title": {
-    "message": "Enter the tablet room in Desert Ruins"
+    "message": "Read the inscription at Desert Ruins"
   },
   "guide_regirock_2_detail": {
-    "message": "Find Desert Ruins near Route 111, then enter the stone tablet room."
+    "message": "Open Progress → Hoenn → GYMS. Select Desert Ruins below Balance Badge and click Read the inscription."
   },
   "guide_regirock_3_label": {
     "message": "Open the door"
@@ -1717,16 +1717,16 @@
     "message": "Show the tablet a Fighting-type Pokémon"
   },
   "guide_regirock_3_detail": {
-    "message": "Choose Show Pokémon and select a Fighting-type Pokémon. The door opens to Regirock."
+    "message": "Click Show a Pokémon and select a Fighting-type Pokémon. Once the door opens, select Regirock under GYMS and click Fight."
   },
   "guide_regice_1_label": {
     "message": "Go to the cave"
   },
   "guide_regice_1_title": {
-    "message": "Find the tablet room in Island Cave"
+    "message": "Read the inscription at Island Cave"
   },
   "guide_regice_1_detail": {
-    "message": "Earn the Knuckle Badge, then visit Island Cave near Routes 105–106."
+    "message": "After earning Knuckle Badge, open Progress → Hoenn → GYMS. Select Island Cave below Knuckle Badge and click Read the inscription."
   },
   "guide_regice_2_label": {
     "message": "Wait"
@@ -1741,10 +1741,10 @@
     "message": "Go through the door"
   },
   "guide_regice_3_title": {
-    "message": "Enter Regice's area"
+    "message": "Select Regice"
   },
   "guide_regice_3_detail": {
-    "message": "When the wait ends, the door opens automatically. Continue into Regice's area to catch it."
+    "message": "After 120 seconds, select Regice under GYMS and click Fight."
   },
   "guide_registeel_1_label": {
     "message": "Prepare"
@@ -1759,10 +1759,10 @@
     "message": "Go to the tomb"
   },
   "guide_registeel_2_title": {
-    "message": "Enter the tablet room in Ancient Tomb"
+    "message": "Read the inscription at Ancient Tomb"
   },
   "guide_registeel_2_detail": {
-    "message": "Find Ancient Tomb near Route 120."
+    "message": "Open Progress → Hoenn → GYMS. Select Ancient Tomb below Feather Badge and click Read the inscription."
   },
   "guide_registeel_3_label": {
     "message": "Open the door"
@@ -1771,7 +1771,7 @@
     "message": "Show the tablet a Flying-type Pokémon"
   },
   "guide_registeel_3_detail": {
-    "message": "Choose Show Pokémon and select a Flying-type Pokémon to open the door to Registeel."
+    "message": "Click Show a Pokémon and select a Flying-type Pokémon. Once the door opens, select Registeel under GYMS and click Fight."
   },
   "guide_keldeo_1_label": {
     "message": "Prepare"
@@ -1786,10 +1786,10 @@
     "message": "Go to the temple"
   },
   "guide_keldeo_2_title": {
-    "message": "Find the tablet at Moor of Icirrus"
+    "message": "Read the inscription at Moor of Icirrus"
   },
   "guide_keldeo_2_detail": {
-    "message": "Enter the tablet room marked The three swords."
+    "message": "Open Progress → Unova → GYMS. Select Moor of Icirrus below Dragonspiral Tower and click Read the inscription."
   },
   "guide_keldeo_3_label": {
     "message": "Open the door"
@@ -1798,7 +1798,7 @@
     "message": "Choose one of the three swordsmen"
   },
   "guide_keldeo_3_detail": {
-    "message": "Select Show Pokémon and choose any of the three. Keep all three in your party to open the door to Keldeo."
+    "message": "Click Show a Pokémon and select one of the three swordsmen. Once the door opens, select Keldeo under GYMS and click Fight."
   },
   "guide_landorus_1_label": {
     "message": "Prepare"
@@ -1813,10 +1813,10 @@
     "message": "Go to the temple"
   },
   "guide_landorus_2_title": {
-    "message": "Enter the tablet room in Abundant Shrine"
+    "message": "Read the inscription at Abundant Shrine"
   },
   "guide_landorus_2_detail": {
-    "message": "Find the tablet marked The wind and the lightning."
+    "message": "Open Progress → Unova → GYMS. Select Abundant Shrine below Giant Chasm and click Read the inscription."
   },
   "guide_landorus_3_label": {
     "message": "Open the door"
@@ -1825,7 +1825,7 @@
     "message": "Show the tablet either Pokémon"
   },
   "guide_landorus_3_detail": {
-    "message": "Select Show Pokémon and choose Tornadus or Thundurus. With both in your party, the door to Landorus opens."
+    "message": "Click Show a Pokémon and select Tornadus or Thundurus. Once the door opens, select Landorus under GYMS and click Fight."
   },
   "guide_cubone_title": {
     "message": "Obtain Cubone"
@@ -1834,19 +1834,19 @@
     "message": "Get the scope"
   },
   "guide_cubone_1_title": {
-    "message": "Complete Team Rocket Hideout"
+    "message": "Select Marsh Badge to get the Silph Scope"
   },
   "guide_cubone_1_detail": {
-    "message": "Complete Team Rocket Hideout in Saffron City, Chapter 6, to get the Silph Scope."
+    "message": "Open Progress → Kanto → GYMS → Marsh Badge, then click Continue or Replay the Chapter. Play until you receive the Silph Scope."
   },
   "guide_cubone_2_label": {
     "message": "Return"
   },
   "guide_cubone_2_title": {
-    "message": "Return to Pokémon Tower"
+    "message": "Return to Soul Badge"
   },
   "guide_cubone_2_detail": {
-    "message": "Go back to Pokémon Tower in Chapter 5. The Silph Scope reveals hidden Pokémon."
+    "message": "Open Progress → Kanto → GYMS → Soul Badge, then click Continue or Replay the Chapter. The Silph Scope reveals hidden Pokémon."
   },
   "guide_cubone_3_label": {
     "message": "Obtain Cubone"
@@ -1861,10 +1861,10 @@
     "message": "Story"
   },
   "guide_kecleon_1_title": {
-    "message": "Follow the Feather Badge story"
+    "message": "Select Feather Badge to get the Devon Scope"
   },
   "guide_kecleon_1_detail": {
-    "message": "Reach Chapter 38 and complete Steven's Route 120 event to unlock the Devon Scope."
+    "message": "Open Progress → Hoenn → GYMS → Feather Badge, then click Continue or Replay the Chapter. Play until Steven’s event to unlock the Devon Scope."
   },
   "guide_kecleon_2_label": {
     "message": "Reveal"
@@ -1873,16 +1873,16 @@
     "message": "Complete the Devon Scope event"
   },
   "guide_kecleon_2_detail": {
-    "message": "After the event, hidden Kecleon are revealed on the relevant routes."
+    "message": "After the event, the Devon Scope reveals hidden Kecleon."
   },
   "guide_kecleon_3_label": {
     "message": "Search and catch"
   },
   "guide_kecleon_3_title": {
-    "message": "Explore Routes 119, 120 or 123"
+    "message": "Replay Feather Badge"
   },
   "guide_kecleon_3_detail": {
-    "message": "Return to any of these routes to encounter and catch Kecleon."
+    "message": "Under Hoenn → GYMS, select Feather Badge and click Replay the Chapter to encounter and catch Kecleon."
   },
   "guide_shoal_cave_title": {
     "message": "Open the Ice Room"
@@ -1891,10 +1891,10 @@
     "message": "Go to the cave"
   },
   "guide_shoal_cave_1_title": {
-    "message": "Go to Shoal Cave in Chapter 40"
+    "message": "Select Mind Badge"
   },
   "guide_shoal_cave_1_detail": {
-    "message": "Unlock the Mind Badge area, then visit Shoal Cave."
+    "message": "Open Progress → Hoenn → GYMS and select Mind Badge."
   },
   "guide_shoal_cave_2_label": {
     "message": "Low tide"
@@ -1903,7 +1903,7 @@
     "message": "Wait for Low Tide"
   },
   "guide_shoal_cave_2_detail": {
-    "message": "Check the tide in-game. High and low tides alternate every 3 hours. Enter the Ice Room at Low Tide."
+    "message": "When Mind Badge shows Low Tide, click Continue or Replay the Chapter to reach the ice room. The tide changes every 3 hours."
   },
   "guide_shoal_cave_3_label": {
     "message": "Explore"
@@ -1924,16 +1924,16 @@
     "message": "Collect 108 Souls"
   },
   "guide_spiritomb_2_detail": {
-    "message": "Defeat wild Ghost-type Pokémon on Sinnoh story routes. Each defeat has a 20% chance to drop a Soul."
+    "message": "Defeat wild Ghost-type Pokémon while playing in Sinnoh. Each defeat has a 20% chance to drop a Soul."
   },
   "guide_spiritomb_3_label": {
     "message": "Night"
   },
   "guide_spiritomb_3_title": {
-    "message": "Visit Hallowed Tower at night"
+    "message": "Select Cobble Badge at night"
   },
   "guide_spiritomb_3_detail": {
-    "message": "Bring 108 Souls to the tower on Route 209, Chapter 52, from 20:00 to 07:59 in game time."
+    "message": "With 108 Souls, open Progress → Sinnoh → GYMS → Cobble Badge. Click Continue or Replay the Chapter from 20:00 to 07:59 in game time."
   },
   "guide_spiritomb_4_label": {
     "message": "Encounter Spiritomb"
@@ -1942,28 +1942,25 @@
     "message": "Complete the Spiritomb battle"
   },
   "guide_spiritomb_4_detail": {
-    "message": "Encounter a level 30 Spiritomb at the tower. Complete the quest to unlock wild Spiritomb encounters at night and breeding in Day Care."
+    "message": "The level 30 Spiritomb encounter starts automatically. Complete it to unlock wild Spiritomb at night and Day Care breeding."
   },
   "guide_rotom_1_label": {
     "message": "Go to the mansion"
   },
   "guide_rotom_1_title": {
-    "message": "Visit Old Chateau"
+    "message": "Select Forest Badge"
   },
   "guide_rotom_1_detail": {
-    "message": "Unlock Chapter 50, the Forest Badge area, and visit Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS and select Forest Badge."
   },
   "guide_rotom_2_label": {
     "message": "Night"
   },
   "guide_rotom_2_title": {
-    "message": "Find the TV event"
+    "message": "Play Forest Badge at night"
   },
   "guide_rotom_2_detail": {
-    "message": "Visit at night in the game, from 20:00 to 07:59, for the event where the TV turns itself on."
-  },
-  "guide_rotom_2_place_2": {
-    "message": "Night"
+    "message": "Click Continue or Replay the Chapter from 20:00 to 07:59 in game time to trigger the TV event."
   },
   "guide_rotom_3_label": {
     "message": "Catch Rotom"
@@ -1978,10 +1975,10 @@
     "message": "Base Rotom"
   },
   "guide_rotom_heat_1_title": {
-    "message": "Catch Rotom in Old Chateau first"
+    "message": "Catch regular Rotom first"
   },
   "guide_rotom_heat_1_detail": {
-    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS → Forest Badge and play at night to catch Rotom from the TV event."
   },
   "guide_rotom_heat_2_label": {
     "message": "Conditions"
@@ -1990,25 +1987,25 @@
     "message": "Sun or volcanic ash"
   },
   "guide_rotom_heat_2_detail": {
-    "message": "Visit Route 227 in sun or volcanic ash."
+    "message": "Open Progress → Sinnoh → GYMS and select Stark Mountain during sun or volcanic ash."
   },
   "guide_rotom_heat_3_label": {
     "message": "Find the form"
   },
   "guide_rotom_heat_3_title": {
-    "message": "Repeat the route until the event appears"
+    "message": "Play Stark Mountain to encounter Rotom"
   },
   "guide_rotom_heat_3_detail": {
-    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+    "message": "Click Continue or Replay the Chapter. Each eligible event check has a 25% chance to encounter this form."
   },
   "guide_rotom_wash_1_label": {
     "message": "Base Rotom"
   },
   "guide_rotom_wash_1_title": {
-    "message": "Catch Rotom in Old Chateau first"
+    "message": "Catch regular Rotom first"
   },
   "guide_rotom_wash_1_detail": {
-    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS → Forest Badge and play at night to catch Rotom from the TV event."
   },
   "guide_rotom_wash_2_label": {
     "message": "Conditions"
@@ -2017,25 +2014,25 @@
     "message": "Rain or Storm"
   },
   "guide_rotom_wash_2_detail": {
-    "message": "Visit Route 213 during Rain or Storm."
+    "message": "Open Progress → Sinnoh → GYMS and select Fen Badge during Rain or Storm."
   },
   "guide_rotom_wash_3_label": {
     "message": "Find the form"
   },
   "guide_rotom_wash_3_title": {
-    "message": "Repeat the route until the event appears"
+    "message": "Play Fen Badge to encounter Rotom"
   },
   "guide_rotom_wash_3_detail": {
-    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+    "message": "Click Continue or Replay the Chapter. Each eligible event check has a 25% chance to encounter this form."
   },
   "guide_rotom_frost_1_label": {
     "message": "Base Rotom"
   },
   "guide_rotom_frost_1_title": {
-    "message": "Catch Rotom in Old Chateau first"
+    "message": "Catch regular Rotom first"
   },
   "guide_rotom_frost_1_detail": {
-    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS → Forest Badge and play at night to catch Rotom from the TV event."
   },
   "guide_rotom_frost_2_label": {
     "message": "Conditions"
@@ -2044,25 +2041,25 @@
     "message": "Night and Blizzard"
   },
   "guide_rotom_frost_2_detail": {
-    "message": "Visit Route 217 at night, from 20:00 to 07:59, during a Blizzard."
+    "message": "Open Progress → Sinnoh → GYMS and select Icicle Badge from 20:00 to 07:59 in game time during a Blizzard."
   },
   "guide_rotom_frost_3_label": {
     "message": "Find the form"
   },
   "guide_rotom_frost_3_title": {
-    "message": "Repeat the route until the event appears"
+    "message": "Play Icicle Badge to encounter Rotom"
   },
   "guide_rotom_frost_3_detail": {
-    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+    "message": "Click Continue or Replay the Chapter. Each eligible event check has a 25% chance to encounter this form."
   },
   "guide_rotom_fan_1_label": {
     "message": "Base Rotom"
   },
   "guide_rotom_fan_1_title": {
-    "message": "Catch Rotom in Old Chateau first"
+    "message": "Catch regular Rotom first"
   },
   "guide_rotom_fan_1_detail": {
-    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS → Forest Badge and play at night to catch Rotom from the TV event."
   },
   "guide_rotom_fan_2_label": {
     "message": "Conditions"
@@ -2071,25 +2068,25 @@
     "message": "Wait for Storm"
   },
   "guide_rotom_fan_2_detail": {
-    "message": "Visit Valley Windworks during Storm."
+    "message": "Open Progress → Sinnoh → GYMS and select Forest Badge during Storm."
   },
   "guide_rotom_fan_3_label": {
     "message": "Find the form"
   },
   "guide_rotom_fan_3_title": {
-    "message": "Repeat the route until the event appears"
+    "message": "Play Forest Badge to encounter Rotom"
   },
   "guide_rotom_fan_3_detail": {
-    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+    "message": "Click Continue or Replay the Chapter. Each eligible event check has a 25% chance to encounter this form."
   },
   "guide_rotom_mow_1_label": {
     "message": "Base Rotom"
   },
   "guide_rotom_mow_1_title": {
-    "message": "Catch Rotom in Old Chateau first"
+    "message": "Catch regular Rotom first"
   },
   "guide_rotom_mow_1_detail": {
-    "message": "Catch the base Rotom from the nighttime TV event in Old Chateau."
+    "message": "Open Progress → Sinnoh → GYMS → Forest Badge and play at night to catch Rotom from the TV event."
   },
   "guide_rotom_mow_2_label": {
     "message": "Conditions"
@@ -2098,16 +2095,16 @@
     "message": "Visit during the day"
   },
   "guide_rotom_mow_2_detail": {
-    "message": "Visit Trophy Garden during the in-game daytime, from 08:00 to 19:59."
+    "message": "Open Progress → Sinnoh → GYMS and select Fen Badge from 08:00 to 19:59 in game time."
   },
   "guide_rotom_mow_3_label": {
     "message": "Find the form"
   },
   "guide_rotom_mow_3_title": {
-    "message": "Repeat the route until the event appears"
+    "message": "Play Fen Badge to encounter Rotom"
   },
   "guide_rotom_mow_3_detail": {
-    "message": "Each eligible event check has a 25% chance to encounter this form. Continue along the route and catch it when it appears."
+    "message": "Click Continue or Replay the Chapter. Each eligible event check has a 25% chance to encounter this form."
   },
   "guide_manaphy_phione_title": {
     "message": "Obtain Manaphy & Phione"
@@ -2119,28 +2116,55 @@
     "message": "Complete the Sinnoh League and hatch 20 eggs"
   },
   "guide_manaphy_phione_1_detail": {
-    "message": "Complete the Sinnoh League and hatch a total of 20 eggs in Day Care."
+    "message": "After completing the Sinnoh League, hatch 20 more Eggs at Day Care."
   },
   "guide_manaphy_phione_2_label": {
     "message": "Get the egg"
   },
   "guide_manaphy_phione_2_title": {
-    "message": "Explore one of the three water routes"
+    "message": "Choose one entry under GYMS"
   },
   "guide_manaphy_phione_2_detail": {
-    "message": "Explore Route 220, 223 or 226 to receive a one-time Manaphy Egg. It goes to the Day Care incubator."
+    "message": "Open Progress → Sinnoh → GYMS and choose Beacon Badge, Victory Road, or Stark Mountain. Click Replay the Chapter. The first Manaphy Egg goes to Day Care."
   },
   "guide_manaphy_phione_3_title": {
     "message": "Hatch the egg to obtain Manaphy"
   },
   "guide_manaphy_phione_3_detail": {
-    "message": "Wait for the special egg to hatch in the incubator to receive Manaphy."
+    "message": "Hatch the egg at Day Care to receive a regular Manaphy."
   },
   "guide_manaphy_phione_4_title": {
     "message": "Breed Manaphy with Ditto"
   },
   "guide_manaphy_phione_4_detail": {
     "message": "Place Manaphy and Ditto in Day Care, then collect and hatch the Phione Egg. Phione can also breed with Ditto to produce a Phione Egg."
+  },
+  "guide_shiny_manaphy_title": {
+    "message": "Obtain Shiny Manaphy"
+  },
+  "guide_shiny_manaphy_1_label": {
+    "message": "Hatch Eggs"
+  },
+  "guide_shiny_manaphy_1_title": {
+    "message": "Hatch 100 more Eggs after hatching Manaphy"
+  },
+  "guide_shiny_manaphy_1_detail": {
+    "message": "After hatching Manaphy from the first quest Egg, hatch 100 more Eggs at Day Care. Check your progress in Manaphy's in-game Pokédex entry."
+  },
+  "guide_shiny_manaphy_2_label": {
+    "message": "Get the Egg"
+  },
+  "guide_shiny_manaphy_2_title": {
+    "message": "Choose one entry under GYMS"
+  },
+  "guide_shiny_manaphy_2_detail": {
+    "message": "Put Manaphy in your active party. Open Progress → Sinnoh → GYMS and choose Beacon Badge, Victory Road, or Stark Mountain. Click Replay the Chapter. Once eligible, the second Egg goes to Day Care."
+  },
+  "guide_shiny_manaphy_3_title": {
+    "message": "Hatch the second Manaphy Egg"
+  },
+  "guide_shiny_manaphy_3_detail": {
+    "message": "The second Egg hatches into Shiny Manaphy unless all Manaphy you own are Shiny, in which case it hatches into a regular Manaphy. Shiny hatch boosts do not affect quest Eggs."
   },
   "guide_larvesta_title": {
     "message": "Obtain Larvesta"
@@ -2152,16 +2176,16 @@
     "message": "Complete the Unova League"
   },
   "guide_larvesta_1_detail": {
-    "message": "Complete the Unova League, then return to Desert Resort in Chapter 70."
+    "message": "After completing the Unova League, open Progress → Unova → GYMS and select Relic Castle."
   },
   "guide_larvesta_2_label": {
     "message": "Get the egg"
   },
   "guide_larvesta_2_title": {
-    "message": "Explore Desert Resort in sunlight"
+    "message": "Replay Relic Castle in sunny weather"
   },
   "guide_larvesta_2_detail": {
-    "message": "Explore the route during sun to receive a one-time Larvesta Egg."
+    "message": "When Relic Castle has sunny weather, click Replay the Chapter for a chance to receive the one-time Larvesta Egg."
   },
   "guide_larvesta_3_label": {
     "message": "Hatch the egg"
@@ -2176,10 +2200,10 @@
     "message": "Go to the cave"
   },
   "guide_axew_1_title": {
-    "message": "Explore Mistralton Cave"
+    "message": "Select Jet Badge"
   },
   "guide_axew_1_detail": {
-    "message": "Go to Chapter 73, the Jet Badge area, then enter Mistralton Cave."
+    "message": "Open Progress → Unova → GYMS → Jet Badge, then click Continue or Replay the Chapter. The game automatically reaches Axew’s item event."
   },
   "guide_axew_2_label": {
     "message": "10 fangs"
@@ -2188,7 +2212,7 @@
     "message": "Collect 10 Broken Fangs"
   },
   "guide_axew_2_detail": {
-    "message": "Keep exploring the cave. Each step has a 10% chance to find a Broken Fang."
+    "message": "Replay Jet Badge until you have 10 Broken Fangs. Each eligible search step has a 10% chance to drop one."
   },
   "guide_axew_3_label": {
     "message": "Find the nest"
@@ -2197,7 +2221,7 @@
     "message": "Trigger the Axew nest encounter"
   },
   "guide_axew_3_detail": {
-    "message": "Once you have 10 Broken Fangs, continue the cave event to encounter and catch Axew."
+    "message": "Once you have 10 Broken Fangs, keep playing Jet Badge to encounter and catch Axew."
   },
   "guide_spiky_pichu_name": {
     "message": "Spiky-eared Pichu"
@@ -2248,16 +2272,16 @@
     "message": "Wait for a full moon night in the game"
   },
   "guide_cresselia_2_detail": {
-    "message": "Check the in-game moon phase. Visit Fullmoon Island on a Full Moon night."
+    "message": "Open Progress → Sinnoh → GYMS and find Cresselia below Mine Badge. Wait for a Full Moon night in game."
   },
   "guide_cresselia_3_label": {
     "message": "Encounter Cresselia"
   },
   "guide_cresselia_3_title": {
-    "message": "Enter Cresselia's area"
+    "message": "Select Cresselia"
   },
   "guide_cresselia_3_detail": {
-    "message": "When the island opens during the right moon phase, enter the Legendary area to encounter and catch a level 100 Cresselia."
+    "message": "On a Full Moon night, select Cresselia and click Fight to encounter it at level 100."
   },
   "guide_darkrai_1_label": {
     "message": "Prepare"
@@ -2266,7 +2290,7 @@
     "message": "Catch Cresselia first"
   },
   "guide_darkrai_1_detail": {
-    "message": "You must own Cresselia to unlock access to Newmoon Island."
+    "message": "You need to own Cresselia to unlock the Darkrai entry."
   },
   "guide_darkrai_2_label": {
     "message": "New moon"
@@ -2275,16 +2299,16 @@
     "message": "Wait for a new moon night in the game"
   },
   "guide_darkrai_2_detail": {
-    "message": "Check the moon phase and visit Newmoon Island on a New Moon night."
+    "message": "Open Progress → Sinnoh → GYMS and find Darkrai below Mine Badge. Wait for a New Moon night in game."
   },
   "guide_darkrai_3_label": {
     "message": "Encounter Darkrai"
   },
   "guide_darkrai_3_title": {
-    "message": "Enter Darkrai's area"
+    "message": "Select Darkrai"
   },
   "guide_darkrai_3_detail": {
-    "message": "When the requirements and moon phase are right, enter the Legendary area to encounter and catch a level 100 Darkrai."
+    "message": "On a New Moon night, select Darkrai and click Fight to encounter it at level 100."
   },
   "guide_zygarde_1_label": {
     "message": "Prepare"
@@ -2308,10 +2332,10 @@
     "message": "Unlock the cave"
   },
   "guide_zygarde_3_title": {
-    "message": "Enter Terminus Cave"
+    "message": "Find Zygarde below After the League"
   },
   "guide_zygarde_3_detail": {
-    "message": "Collect all 100 cells and keep Xerneas and Yveltal to unlock Zygarde's area."
+    "message": "Open Progress → Kalos → GYMS. The Zygarde entry below After the League unlocks with 100 Zygarde Cells and both Xerneas and Yveltal owned."
   },
   "guide_zygarde_4_label": {
     "message": "Catch Zygarde"
@@ -2320,7 +2344,7 @@
     "message": "Encounter a level 100 Zygarde"
   },
   "guide_zygarde_4_detail": {
-    "message": "Enter the unlocked Legendary area to encounter and catch Zygarde."
+    "message": "Select Zygarde and click Fight to encounter it at level 100."
   },
   "guide_diancie_title": {
     "message": "Catch Carbink & Diancie"
@@ -2329,10 +2353,10 @@
     "message": "Go to Kalos"
   },
   "guide_diancie_1_title": {
-    "message": "Battle on Kalos routes"
+    "message": "Play any GYMS entry in Kalos"
   },
   "guide_diancie_1_detail": {
-    "message": "Keep battling on Kalos routes to trigger a Horde event. Each battle has a 2.5% chance to spawn a horde."
+    "message": "Open Progress → Kalos → GYMS, choose a story entry and click Continue or Replay the Chapter. Each battle has a 2.5% chance to spawn a Horde."
   },
   "guide_diancie_2_label": {
     "message": "Catch Carbink"
@@ -2347,10 +2371,10 @@
     "message": "Encounter Diancie"
   },
   "guide_diancie_3_title": {
-    "message": "Enter Reflection Cave"
+    "message": "Select Diancie below Rumble Badge"
   },
   "guide_diancie_3_detail": {
-    "message": "Once you own Carbink, open the Reflection Cave Legendary area to encounter a level 100 Diancie."
+    "message": "After catching Carbink, open Progress → Kalos → GYMS. Select Diancie below Rumble Badge and click Fight to encounter it at level 100."
   },
   "guide_goodra_title": {
     "message": "Evolve Goodra"
@@ -2395,19 +2419,19 @@
     "message": "Go to the lake"
   },
   "guide_red_gyarados_1_title": {
-    "message": "Go to Lake of Rage"
+    "message": "Select Lake of Rage"
   },
   "guide_red_gyarados_1_detail": {
-    "message": "Unlock Chapter 21 in Johto, then go to Lake of Rage."
+    "message": "Open Progress → Johto → GYMS and select Lake of Rage."
   },
   "guide_red_gyarados_2_label": {
     "message": "Wait for a storm"
   },
   "guide_red_gyarados_2_title": {
-    "message": "Explore the lake during Storm"
+    "message": "Play Lake of Rage during Storm"
   },
   "guide_red_gyarados_2_detail": {
-    "message": "While Storm is active, continue the route to trigger the Red Gyarados event."
+    "message": "When Lake of Rage has Storm, click Continue or Replay the Chapter to trigger the Red Gyarados event."
   },
   "guide_red_gyarados_3_label": {
     "message": "Encounter the Shiny"
@@ -2419,13 +2443,13 @@
     "message": "This is a fixed Shiny Gyarados encounter. Catch it when it appears in the event battle."
   },
   "guide_snorlax_1_label": {
-    "message": "Go to the route"
+    "message": "Select entry"
   },
   "guide_snorlax_1_title": {
-    "message": "Go to Route 12 in Chapter 5"
+    "message": "Select Soul Badge"
   },
   "guide_snorlax_1_detail": {
-    "message": "Advance the Kanto story to Chapter 5 and go to Route 12."
+    "message": "Open Progress → Kanto → GYMS → Soul Badge, then click Continue or Replay the Chapter. The game automatically reaches the Snorlax encounter."
   },
   "guide_snorlax_2_label": {
     "message": "Roadblock"
@@ -2437,13 +2461,13 @@
     "message": "A level 38 Snorlax appears in the fixed roadblock battle. Fight it to catch it."
   },
   "guide_sudowoodo_1_label": {
-    "message": "Go to the route"
+    "message": "Select entry"
   },
   "guide_sudowoodo_1_title": {
-    "message": "Go to Route 36 in Chapter 18"
+    "message": "Select Fog Badge"
   },
   "guide_sudowoodo_1_detail": {
-    "message": "Advance the Johto story to Chapter 18 and go to Route 36."
+    "message": "Open Progress → Johto → GYMS → Fog Badge, then click Continue or Replay the Chapter. The game automatically reaches the Sudowoodo encounter."
   },
   "guide_sudowoodo_2_label": {
     "message": "Strange tree"
@@ -2517,14 +2541,11 @@
   "resource_goal_money": {
     "message": "Money"
   },
-  "resource_goal_xp": {
-    "message": "Battle XP"
-  },
   "resource_goal_candy": {
     "message": "EXP Candy"
   },
   "resource_goal_mixed": {
-    "message": "Money, XP and candy"
+    "message": "Money, EXP Candy and berries"
   },
   "resource_goal_berry": {
     "message": "Berry"
@@ -2543,14 +2564,62 @@
   "resource_berries_lap": {
     "message": "Expected berries/lap"
   },
-  "resource_berry_badges": {
-    "message": "Badges before this map"
+  "resource_gold_mode": {
+    "message": "Farming mode"
+  },
+  "resource_gold_online": {
+    "message": "Leave game open"
+  },
+  "resource_gold_offline": {
+    "message": "Offline"
+  },
+  "resource_gold_lap": {
+    "message": "Money per loop"
+  },
+  "resource_gold_team": {
+    "message": "Suggested team"
+  },
+  "resource_gold_source": {
+    "message": "Estimated wallet earnings for the team and current conditions. Leaving the game open assumes ×4 speed. Actual times can vary."
+  },
+  "resource_gold_sync": {
+    "message": "Sync the game again to load gold farming data and eligible Pokémon."
+  },
+  "resource_gold_no_team": {
+    "message": "No eligible Pokémon were found in the synced data."
+  },
+  "resource_gold_no_maps": {
+    "message": "There is insufficient data to recommend a gold loop on unlocked maps."
+  },
+  "resource_gold_calculating": {
+    "message": "Estimating gold loops…"
+  },
+  "resource_gold_error": {
+    "message": "Gold loops could not be estimated. Sync and try again."
+  },
+  "resource_candy_lap": {
+    "message": "Candy XP per loop"
+  },
+  "resource_candy_source": {
+    "message": "Estimated XP from collected EXP Candy based on the team and event timing. Leaving the game open assumes ×4 speed."
+  },
+  "resource_candy_sync": {
+    "message": "Sync the game again to load EXP Candy data and eligible Pokémon."
+  },
+  "resource_candy_no_maps": {
+    "message": "No suitable EXP Candy loop was found on unlocked maps."
+  },
+  "resource_candy_calculating": {
+    "message": "Estimating EXP Candy loops…"
+  },
+  "resource_candy_error": {
+    "message": "EXP Candy loops could not be estimated. Sync and try again."
   },
   "resource_rate_money": {
     "message": "Money/h"
   },
-  "resource_rate_xp": {
-    "message": "Battle XP/h"
+  "resource_rate_berry": {
+    "message": "Berries/h"
   },
   "resource_rate_candy": {
     "message": "Candy XP/h"
@@ -2575,17 +2644,23 @@
       }
     }
   },
-  "resource_benchmark_source": {
-    "message": "Reference simulation from v0.6.2 (04653a29e3). Actual yields depend on your team and game version."
-  },
   "resource_mixed_source": {
-    "message": "The three metrics have equal weight. Each is scaled to its highest reference value."
+    "message": "Estimates use the suggested team and current conditions. Money, Candy XP and berries from route drops have equal weight. Leaving the game open assumes ×4 speed."
+  },
+  "resource_mixed_sync": {
+    "message": "Sync the game again to load resource data and eligible Pokémon."
+  },
+  "resource_mixed_calculating": {
+    "message": "Estimating the top farming maps…"
+  },
+  "resource_mixed_no_maps": {
+    "message": "No suitable unlocked map was found for the current conditions and data."
+  },
+  "resource_mixed_error": {
+    "message": "Farm recommendations could not be estimated. Sync and try again."
   },
   "resource_no_berries": {
     "message": "No unlocked map drops this berry on routes under the current conditions."
-  },
-  "resource_no_benchmarks": {
-    "message": "There are no reference results for this goal on your unlocked maps."
   },
   "resource_tower_shop": {
     "message": "Battle Tower shop"

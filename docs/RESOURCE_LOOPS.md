@@ -1,0 +1,23 @@
+# Nghiên cứu loop farm tài nguyên
+
+Dashboard **Loop tài nguyên** hiển thị tối đa ba map đã mở theo mục tiêu Tiền, Kẹo EXP, tổng hợp hoặc từng loại Berry. Một Liên đoàn được tính thành một loop, với mốc lọc là đã mở lượt cuối của Liên đoàn trong tiến độ đồng bộ.
+
+## Tiền, XP chiến đấu và kẹo
+
+- Mục **Tiền** xếp các map đã mở theo Pokédollar dự kiến vào ví mỗi giờ. Ba kết quả đầu hiển thị đội hình từ Pokémon có thể dùng trong save, tiền/vòng và thời gian/vòng. Có thể chọn **Treo máy** hoặc **Offline**.
+- Mục **Kẹo EXP** xếp theo XP quy đổi từ kẹo nhặt được mỗi giờ. Đội hình, thời gian/vòng và XP từ kẹo/vòng được tính theo chế độ đã chọn. Ước tính xét điểm hồi máu có sự kiện, phân phối loại và số lượng kẹo, yêu cầu huy hiệu, thời gian hồi sự kiện và hệ số XP của vùng hiện tại. Các phần thưởng nhận một lần được loại khỏi loop. [Mã game](https://pokecatch-online.app/bundle/app.c66a5bfb29.js)
+- Ước tính dùng bảng đối thủ, thưởng trainer, hệ số vùng và tiền nhặt trên đường của bản game đồng bộ. Mô hình so sức đánh, tốc độ và độ bền của các Pokémon đã đồng bộ, có xét cấp, rank, shiny, khẩu vị và chiêu đã tắt. Chế độ offline tính thêm thời gian bắt Pokémon và xử lý lượt quay vòng ở Gym. Thời gian là ước tính theo nhịp game và mô hình trận đánh rút gọn. Mốc này chưa tính hiệu ứng vật phẩm bán, sự kiện thị trấn, buff tạm thời và thời gian render thực tế.
+
+- *Auto-Replay Farming Guide* của @destryyy trong ảnh tham khảo dùng v0.6.2, build `04653a29e3`. Tác giả chạy 10 vòng mỗi đội trên engine game. Số tiền lấy đội tốt nhất trong ba đội cuối game. Số XP chiến đấu dùng Dialga Lv. 100, rank 5 với năm Pokémon đang luyện. Hai cột đại diện cho những đội khác nhau, nên điểm tổng hợp chỉ dùng để so sánh map trong bộ dữ liệu này. XP chiến đấu tại Victory Road Kanto được suy ra ở độ chính xác của ảnh, 41 triệu XP tổng trừ 17 triệu XP từ kẹo.
+- Mục **Tiền, Kẹo EXP và Berry** thử đội hình từ Pokémon đã đồng bộ trên các map đã mở. Mỗi đội dùng chung thời gian/vòng cho tiền vào ví, XP từ kẹo nhặt được và số Berry nhặt trên đường. Ba chỉ số theo giờ được chia cho mức cao nhất tương ứng trong các đội đã thử rồi lấy trung bình với trọng số bằng nhau. Mỗi quả Berry tính ngang nhau. Tiện ích giữ đội có điểm cao nhất trên mỗi map và hiển thị tối đa ba map theo chế độ **Treo máy** hoặc **Offline**.
+- Bảng cộng đồng v0.6.29 ghi nhận 69,7 triệu XP đội/giờ ở Liên đoàn Kanto với White Kyurem và năm Pokémon đang luyện, so với khoảng 73 triệu của đội Dialga trong ảnh. Bảng này còn tách tiền vào ví và tiền quy đổi từ vật phẩm, và mô tả chênh lệch giữa lần thắng đầu, replay và offline. So sánh cần giữ rõ cấu hình đội và cách tính. [Idle Farming](https://eeeeeeeedison.github.io/pokecatch-online-guide/en/guide/farming)
+- Mã game v0.6.312 lưu XP gốc Exp. Candy Big là 1.000.000 và giá gốc là 96.000. Hàm tính XP áp dụng `EXP_CANDY_MULT = 0.6` và hệ số vùng. Tiện ích giữ XP từ kẹo rơi riêng với XP chiến đấu và không dùng phép đổi tiền sang kẹo trong thứ hạng. [Bundle game app.9c5cbb99cb](https://pokecatch-online.app/bundle/app.9c5cbb99cb.js)
+
+## Berry
+
+- `STORY.CHAPTERS` mô tả các route, điểm nhặt vật phẩm, điều kiện ngày đêm/thủy triều, và thứ tự huy hiệu trong từng vùng. Game lọc bằng số chương có huy hiệu **trước chương đang xét** trong cùng vùng. Ví dụ, bảng v0.6.312 đặt Pecha, Golden Razz và Bluk ở mốc 3, Sitrus, Nanab và Enigma ở mốc 6, Starf ở mốc 8. [Bundle game app.9c5cbb99cb](https://pokecatch-online.app/bundle/app.9c5cbb99cb.js)
+- Một route có `item` sinh lượt nhặt thông thường với xác suất `ITEM_EVENT_CHANCE`. Bảng `ITEM_TABLE` chứa trọng số, gồm nhóm Berry từ Nhà Trẻ, tiền và đá. Ước tính mỗi vòng bằng số route đủ điều kiện × xác suất sinh lượt nhặt × trọng số Berry chia tổng trọng số đủ điều kiện. Đây là giá trị trung bình của bảng rơi cơ bản cho một vòng đi hết map. Sự kiện thị trấn, lần nhặt đặc biệt, tốc độ đội và thất bại có thể làm kết quả thực tế khác đi. [Bundle game app.9c5cbb99cb](https://pokecatch-online.app/bundle/app.9c5cbb99cb.js)
+- Ví dụ ở Giant Chasm ban ngày, bản v0.6.312 có sáu route nhặt vật phẩm, qua mốc tám huy hiệu. Ước tính Starf theo bảng rơi cơ bản là `6 × 0,7 × 0,75 ÷ 95,5 ≈ 0,033 Berry/vòng`. Thứ hạng Berry hiện dùng sản lượng mỗi vòng vì chưa có thời gian hoàn thành theo đội hình người chơi. [Bundle game app.9c5cbb99cb](https://pokecatch-online.app/bundle/app.9c5cbb99cb.js)
+- Bộ chọn Berry chỉ hiển thị các loại có trong bảng rơi thông thường khi loop map.
+
+Extension đọc các bảng công khai bằng bộ phân tích literal sẵn có. Tiến độ lọc lấy từ bản tóm tắt save đã đồng bộ. Người chơi chọn chương và bật nút loop trong game. Trạng thái thiếu dữ liệu xuất hiện khi chưa đồng bộ hoặc định dạng bảng Berry thay đổi.

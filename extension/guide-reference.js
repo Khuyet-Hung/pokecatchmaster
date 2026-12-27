@@ -52,18 +52,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Đến đền",
-          "title": "Tới bia đá trong đền",
-          "detail": "Tại khu vực Icicle Badge của Sinnoh, tìm Snowpoint Temple rồi vào phòng bia đá.",
-          "places": [
-            "Sinnoh",
-            "Icicle Badge",
-            "Snowpoint Temple"
-          ]
+          "title": "Đọc bia tại Snowpoint Temple",
+          "detail": "Vào Progress → Sinnoh → GYMS. Chọn Snowpoint Temple ở dưới Icicle Badge rồi bấm Read the inscription."
         },
         {
           "label": "Mở cửa",
           "title": "Chọn một trong ba Regi",
-          "detail": "Bấm Show Pokémon, chọn bất kỳ Pokémon nào ở trên. Giữ đủ cả ba trong đội để cửa mở.",
+          "detail": "Bấm Show a Pokémon, chọn bất kỳ Pokémon nào ở trên. Giữ đủ cả ba trong đội để cửa mở.",
           "pokemon": [
             377,
             378,
@@ -72,8 +67,8 @@ const MegaGuideReference = {
         },
         {
           "label": "Bắt Regigigas",
-          "title": "Vào khu vực Regigigas",
-          "detail": "Đi qua cửa đã mở tới khu vực huyền thoại Snowpoint Temple để gặp và bắt Regigigas cấp 100.",
+          "title": "Chọn Regigigas",
+          "detail": "Sau khi mở cửa, chọn Regigigas trong GYMS rồi bấm Fight để gặp Regigigas cấp 100.",
           "pokemon": [
             486
           ]
@@ -114,18 +109,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Đến đền",
-          "title": "Vào phòng bia đá Desert Ruins",
-          "detail": "Tìm Desert Ruins ở gần Route 111 rồi vào phòng bia đá.",
-          "places": [
-            "Hoenn",
-            "Route 111",
-            "Desert Ruins"
-          ]
+          "title": "Đọc bia tại Desert Ruins",
+          "detail": "Vào Progress → Hoenn → GYMS. Chọn Desert Ruins ở dưới Balance Badge rồi bấm Read the inscription."
         },
         {
           "label": "Mở cửa",
           "title": "Cho bia đá xem Pokémon hệ Fighting",
-          "detail": "Bấm Show Pokémon và chọn Pokémon hệ Fighting. Cửa mở để tiếp cận Regirock.",
+          "detail": "Bấm Show a Pokémon rồi chọn Pokémon hệ Fighting. Sau khi cửa mở, chọn Regirock trong GYMS và bấm Fight.",
           "pokemon": [
             66,
             377
@@ -156,13 +146,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến hang",
-          "title": "Tìm phòng bia đá Island Cave",
-          "detail": "Có Knuckle Badge, tới Island Cave gần Routes 105–106.",
-          "places": [
-            "Hoenn",
-            "Routes 105–106",
-            "Island Cave"
-          ]
+          "title": "Đọc bia tại Island Cave",
+          "detail": "Sau khi có Knuckle Badge, vào Progress → Hoenn → GYMS. Chọn Island Cave ở dưới Knuckle Badge rồi bấm Read the inscription."
         },
         {
           "label": "Chờ",
@@ -174,8 +159,8 @@ const MegaGuideReference = {
         },
         {
           "label": "Qua cửa",
-          "title": "Vào khu vực Regice",
-          "detail": "Hết thời gian chờ, cửa tự mở. Tiếp tục vào khu vực Regice để bắt.",
+          "title": "Chọn Regice",
+          "detail": "Khi hết 120 giây, chọn Regice trong GYMS rồi bấm Fight.",
           "pokemon": [
             378
           ]
@@ -216,18 +201,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Đến mộ",
-          "title": "Vào phòng bia đá Ancient Tomb",
-          "detail": "Tìm Ancient Tomb ở gần Route 120.",
-          "places": [
-            "Hoenn",
-            "Route 120",
-            "Ancient Tomb"
-          ]
+          "title": "Đọc bia tại Ancient Tomb",
+          "detail": "Vào Progress → Hoenn → GYMS. Chọn Ancient Tomb ở dưới Feather Badge rồi bấm Read the inscription."
         },
         {
           "label": "Mở cửa",
           "title": "Cho bia đá xem Pokémon hệ Flying",
-          "detail": "Bấm Show Pokémon và chọn Pokémon hệ Flying để mở cửa tới Registeel.",
+          "detail": "Bấm Show a Pokémon rồi chọn Pokémon hệ Flying. Sau khi cửa mở, chọn Registeel trong GYMS và bấm Fight.",
           "pokemon": [
             16,
             379
@@ -277,17 +257,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Đến đền",
-          "title": "Tìm bia đá tại Moor of Icirrus",
-          "detail": "Vào phòng bia đá có dòng The three swords.",
-          "places": [
-            "Unova",
-            "Moor of Icirrus"
-          ]
+          "title": "Đọc bia tại Moor of Icirrus",
+          "detail": "Vào Progress → Unova → GYMS. Chọn Moor of Icirrus ở dưới Dragonspiral Tower rồi bấm Read the inscription."
         },
         {
           "label": "Mở cửa",
           "title": "Chọn một trong ba kiếm sĩ",
-          "detail": "Bấm Show Pokémon và chọn một trong ba. Giữ đủ bộ ba trong đội để mở cửa tới Keldeo.",
+          "detail": "Bấm Show a Pokémon rồi chọn một trong ba kiếm sĩ. Sau khi cửa mở, chọn Keldeo trong GYMS và bấm Fight.",
           "pokemon": [
             638,
             639,
@@ -333,17 +309,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Đến đền",
-          "title": "Vào phòng bia đá Abundant Shrine",
-          "detail": "Tới bia đá có dòng The wind and the lightning.",
-          "places": [
-            "Unova",
-            "Abundant Shrine"
-          ]
+          "title": "Đọc bia tại Abundant Shrine",
+          "detail": "Vào Progress → Unova → GYMS. Chọn Abundant Shrine ở dưới Giant Chasm rồi bấm Read the inscription."
         },
         {
           "label": "Mở cửa",
           "title": "Cho bia đá xem một trong hai",
-          "detail": "Bấm Show Pokémon, chọn Tornadus hoặc Thundurus. Khi cả hai ở trong đội, cửa tới Landorus mở.",
+          "detail": "Bấm Show a Pokémon rồi chọn Tornadus hoặc Thundurus. Sau khi cửa mở, chọn Landorus trong GYMS và bấm Fight.",
           "pokemon": [
             641,
             642
@@ -354,9 +326,10 @@ const MegaGuideReference = {
     {
       "id": "cubone",
       "name": "Marowak & Cubone",
-      "map": "Pokémon Tower",
+      "map": "Marsh Badge / Soul Badge",
       "region": "Kanto",
       "aliases": [
+        "Pokémon Tower",
         "Silph Scope",
         "Team Rocket Hideout",
         "Saffron City",
@@ -379,23 +352,13 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Lấy kính",
-          "title": "Hoàn thành Team Rocket Hideout",
-          "detail": "Hoàn thành phần Team Rocket Hideout ở Saffron City, Chapter 6 để nhận Silph Scope.",
-          "places": [
-            "Kanto",
-            "Saffron City",
-            "Team Rocket Hideout"
-          ]
+          "title": "Chọn Marsh Badge để lấy Silph Scope",
+          "detail": "Vào Progress → Kanto → GYMS → Marsh Badge, rồi bấm Continue hoặc Replay the Chapter. Chơi đến khi nhận Silph Scope."
         },
         {
           "label": "Quay lại",
-          "title": "Trở lại Pokémon Tower",
-          "detail": "Quay về Pokémon Tower ở Chapter 5. Silph Scope giúp nhận diện các Pokémon bị che khuất.",
-          "places": [
-            "Kanto",
-            "Chapter 5",
-            "Pokémon Tower"
-          ]
+          "title": "Chọn lại Soul Badge",
+          "detail": "Vào Progress → Kanto → GYMS → Soul Badge, rồi bấm Continue hoặc Replay the Chapter. Silph Scope giúp nhận diện Pokémon bị che khuất."
         },
         {
           "label": "Nhận Cubone",
@@ -411,7 +374,7 @@ const MegaGuideReference = {
     {
       "id": "kecleon",
       "name": "Kecleon",
-      "map": "Routes 119 / 120 / 123",
+      "map": "Feather Badge",
       "region": "Hoenn",
       "aliases": [
         "Devon Scope",
@@ -429,40 +392,31 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Cốt truyện",
-          "title": "Theo cốt truyện Feather Badge",
-          "detail": "Tiến tới Chapter 38 và đi qua sự kiện với Steven ở Route 120 để mở Devon Scope.",
-          "places": [
-            "Hoenn",
-            "Chapter 38",
-            "Route 120"
-          ]
+          "title": "Chọn Feather Badge để lấy Devon Scope",
+          "detail": "Vào Progress → Hoenn → GYMS → Feather Badge, rồi bấm Continue hoặc Replay the Chapter. Chơi đến sự kiện với Steven để mở Devon Scope."
         },
         {
           "label": "Hiện hình",
           "title": "Hoàn thành sự kiện Devon Scope",
-          "detail": "Sau sự kiện, Kecleon ẩn trên các route liên quan được hiện ra.",
+          "detail": "Sau sự kiện, Devon Scope giúp Kecleon ẩn xuất hiện.",
           "pokemon": [
             352
           ]
         },
         {
           "label": "Tìm bắt",
-          "title": "Khám phá Routes 119, 120 hoặc 123",
-          "detail": "Quay lại một trong ba route để gặp và bắt Kecleon.",
-          "places": [
-            "Route 119",
-            "Route 120",
-            "Route 123"
-          ]
+          "title": "Chơi lại Feather Badge",
+          "detail": "Tại Hoenn → GYMS, chọn Feather Badge rồi bấm Replay the Chapter để gặp và bắt Kecleon."
         }
       ]
     },
     {
       "id": "shoal-cave",
       "name": "Shoal Cave · Ice Room",
-      "map": "Shoal Cave",
+      "map": "Mind Badge",
       "region": "Hoenn",
       "aliases": [
+        "Shoal Cave",
         "Mind Badge",
         "Ch.40",
         "Low Tide",
@@ -495,23 +449,13 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến hang",
-          "title": "Tới Shoal Cave ở Chapter 40",
-          "detail": "Mở khu vực Mind Badge rồi tới Shoal Cave.",
-          "places": [
-            "Hoenn",
-            "Mind Badge",
-            "Shoal Cave"
-          ]
+          "title": "Chọn Mind Badge",
+          "detail": "Vào Progress → Hoenn → GYMS, chọn Mind Badge."
         },
         {
           "label": "Nước rút",
           "title": "Đợi Low Tide",
-          "detail": "Xem trạng thái thủy triều trong game. Nước lớn và nước rút đổi nhau mỗi 3 giờ. Vào Ice Room khi Low Tide.",
-          "places": [
-            "Shoal Cave",
-            "Low Tide",
-            "Ice Room"
-          ]
+          "detail": "Khi Mind Badge báo Low Tide, bấm Continue hoặc Replay the Chapter để vào phòng băng. Thủy triều đổi mỗi 3 giờ."
         },
         {
           "label": "Khám phá",
@@ -529,7 +473,7 @@ const MegaGuideReference = {
     {
       "id": "spiritomb",
       "name": "Spiritomb",
-      "map": "Hallowed Tower · Route 209",
+      "map": "Cobble Badge",
       "region": "Sinnoh",
       "aliases": [
         "Soul",
@@ -637,7 +581,7 @@ const MegaGuideReference = {
         {
           "label": "108 Souls",
           "title": "Thu thập đủ 108 Soul",
-          "detail": "Hạ Pokémon hoang dã hệ Ghost trên các route cốt truyện Sinnoh. Mỗi lần hạ có 20% cơ hội rơi một Soul.",
+          "detail": "Hạ Pokémon hoang dã hệ Ghost khi chơi ở Sinnoh. Mỗi lần hạ có 20% cơ hội rơi một Soul.",
           "pokemon": [
             92,
             200,
@@ -646,18 +590,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Ban đêm",
-          "title": "Tới Hallowed Tower vào ban đêm",
-          "detail": "Mang đủ 108 Soul, tới tháp ở Route 209, Chapter 52 lúc 20:00–07:59 theo giờ game.",
-          "places": [
-            "Sinnoh",
-            "Route 209",
-            "Hallowed Tower"
-          ]
+          "title": "Chọn Cobble Badge vào ban đêm",
+          "detail": "Sau khi có đủ 108 Soul, vào Progress → Sinnoh → GYMS → Cobble Badge. Bấm Continue hoặc Replay the Chapter lúc 20:00–07:59 theo giờ game."
         },
         {
           "label": "Gặp Spiritomb",
           "title": "Hoàn thành trận Spiritomb",
-          "detail": "Gặp Spiritomb cấp 30 tại tháp. Hoàn thành nhiệm vụ để mở gặp Spiritomb hoang dã ban đêm và sinh sản tại Day Care.",
+          "detail": "Game sẽ tự mở cuộc gặp Spiritomb cấp 30. Hoàn thành nhiệm vụ để mở gặp Spiritomb hoang dã ban đêm và sinh sản tại Day Care.",
           "pokemon": [
             442
           ]
@@ -667,9 +606,10 @@ const MegaGuideReference = {
     {
       "id": "rotom",
       "name": "Rotom",
-      "map": "Old Chateau",
+      "map": "Forest Badge",
       "region": "Sinnoh",
       "aliases": [
+        "Old Chateau",
         "Forest Badge",
         "Ch.50",
         "Vieux Château",
@@ -686,23 +626,13 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến lâu đài",
-          "title": "Tới Old Chateau",
-          "detail": "Mở Chapter 50, khu vực Forest Badge và tới Old Chateau.",
-          "places": [
-            "Sinnoh",
-            "Forest Badge",
-            "Old Chateau"
-          ]
+          "title": "Chọn Forest Badge",
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Forest Badge."
         },
         {
           "label": "Ban đêm",
-          "title": "Đi tới sự kiện chiếc TV",
-          "detail": "Đến lúc ban đêm trong game, 20:00–07:59, để gặp sự kiện TV tự bật.",
-          "places": [
-            "Old Chateau",
-            "Ban đêm",
-            "TV"
-          ]
+          "title": "Chơi Forest Badge vào ban đêm",
+          "detail": "Bấm Continue hoặc Replay the Chapter lúc 20:00–07:59 theo giờ game để gặp sự kiện TV tự bật."
         },
         {
           "label": "Bắt Rotom",
@@ -717,7 +647,7 @@ const MegaGuideReference = {
     {
       "id": "rotom-heat",
       "name": "Rotom Heat",
-      "map": "Route 227",
+      "map": "Stark Mountain",
       "region": "Sinnoh",
       "aliases": [
         "Ch.66",
@@ -739,8 +669,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Rotom gốc",
-          "title": "Bắt Rotom ở Old Chateau trước",
-          "detail": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau.",
+          "title": "Bắt Rotom gốc trước",
+          "detail": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV.",
           "pokemon": [
             479
           ]
@@ -748,16 +678,12 @@ const MegaGuideReference = {
         {
           "label": "Điều kiện",
           "title": "Nắng hoặc tro núi lửa",
-          "detail": "Tới Route 227 khi thời tiết là nắng (sun) hoặc tro núi lửa (ash).",
-          "places": [
-            "Sinnoh",
-            "Route 227"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Stark Mountain khi có nắng hoặc tro núi lửa."
         },
         {
           "label": "Tìm dạng",
-          "title": "Lặp lại route đến khi gặp sự kiện",
-          "detail": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện.",
+          "title": "Chơi Stark Mountain để gặp Rotom",
+          "detail": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này.",
           "pokemon": [
             47901
           ]
@@ -767,7 +693,7 @@ const MegaGuideReference = {
     {
       "id": "rotom-wash",
       "name": "Rotom Wash",
-      "map": "Route 213",
+      "map": "Fen Badge",
       "region": "Sinnoh",
       "aliases": [
         "Ch.53",
@@ -789,8 +715,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Rotom gốc",
-          "title": "Bắt Rotom ở Old Chateau trước",
-          "detail": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau.",
+          "title": "Bắt Rotom gốc trước",
+          "detail": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV.",
           "pokemon": [
             479
           ]
@@ -798,16 +724,12 @@ const MegaGuideReference = {
         {
           "label": "Điều kiện",
           "title": "Mưa hoặc bão",
-          "detail": "Tới Route 213 khi Rain hoặc Storm.",
-          "places": [
-            "Sinnoh",
-            "Route 213"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Fen Badge khi có Rain hoặc Storm."
         },
         {
           "label": "Tìm dạng",
-          "title": "Lặp lại route đến khi gặp sự kiện",
-          "detail": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện.",
+          "title": "Chơi Fen Badge để gặp Rotom",
+          "detail": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này.",
           "pokemon": [
             47902
           ]
@@ -817,7 +739,7 @@ const MegaGuideReference = {
     {
       "id": "rotom-frost",
       "name": "Rotom Frost",
-      "map": "Route 217",
+      "map": "Icicle Badge",
       "region": "Sinnoh",
       "aliases": [
         "Ch.56",
@@ -839,8 +761,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Rotom gốc",
-          "title": "Bắt Rotom ở Old Chateau trước",
-          "detail": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau.",
+          "title": "Bắt Rotom gốc trước",
+          "detail": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV.",
           "pokemon": [
             479
           ]
@@ -848,16 +770,12 @@ const MegaGuideReference = {
         {
           "label": "Điều kiện",
           "title": "Ban đêm và Blizzard",
-          "detail": "Tới Route 217 vào ban đêm, 20:00–07:59, khi có Blizzard.",
-          "places": [
-            "Sinnoh",
-            "Route 217"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Icicle Badge lúc 20:00–07:59 theo giờ game khi có Blizzard."
         },
         {
           "label": "Tìm dạng",
-          "title": "Lặp lại route đến khi gặp sự kiện",
-          "detail": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện.",
+          "title": "Chơi Icicle Badge để gặp Rotom",
+          "detail": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này.",
           "pokemon": [
             47903
           ]
@@ -867,9 +785,10 @@ const MegaGuideReference = {
     {
       "id": "rotom-fan",
       "name": "Rotom Fan",
-      "map": "Valley Windworks",
+      "map": "Forest Badge",
       "region": "Sinnoh",
       "aliases": [
+        "Valley Windworks",
         "Ch.50",
         "Storm",
         "Les Éoliennes",
@@ -889,8 +808,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Rotom gốc",
-          "title": "Bắt Rotom ở Old Chateau trước",
-          "detail": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau.",
+          "title": "Bắt Rotom gốc trước",
+          "detail": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV.",
           "pokemon": [
             479
           ]
@@ -898,16 +817,12 @@ const MegaGuideReference = {
         {
           "label": "Điều kiện",
           "title": "Chờ Storm",
-          "detail": "Tới Valley Windworks khi thời tiết là Storm.",
-          "places": [
-            "Sinnoh",
-            "Valley Windworks"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Forest Badge khi có Storm."
         },
         {
           "label": "Tìm dạng",
-          "title": "Lặp lại route đến khi gặp sự kiện",
-          "detail": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện.",
+          "title": "Chơi Forest Badge để gặp Rotom",
+          "detail": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này.",
           "pokemon": [
             47904
           ]
@@ -917,9 +832,10 @@ const MegaGuideReference = {
     {
       "id": "rotom-mow",
       "name": "Rotom Mow",
-      "map": "Trophy Garden",
+      "map": "Fen Badge",
       "region": "Sinnoh",
       "aliases": [
+        "Trophy Garden",
         "Ch.53",
         "Day",
         "Jardin Trophée",
@@ -939,8 +855,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Rotom gốc",
-          "title": "Bắt Rotom ở Old Chateau trước",
-          "detail": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau.",
+          "title": "Bắt Rotom gốc trước",
+          "detail": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV.",
           "pokemon": [
             479
           ]
@@ -948,16 +864,12 @@ const MegaGuideReference = {
         {
           "label": "Điều kiện",
           "title": "Tới vào ban ngày",
-          "detail": "Tới Trophy Garden vào ban ngày trong game, 08:00–19:59.",
-          "places": [
-            "Sinnoh",
-            "Trophy Garden"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Fen Badge lúc 08:00–19:59 theo giờ game."
         },
         {
           "label": "Tìm dạng",
-          "title": "Lặp lại route đến khi gặp sự kiện",
-          "detail": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện.",
+          "title": "Chơi Fen Badge để gặp Rotom",
+          "detail": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này.",
           "pokemon": [
             47905
           ]
@@ -967,10 +879,11 @@ const MegaGuideReference = {
     {
       "id": "manaphy-phione",
       "name": "Manaphy & Phione",
-      "map": "Routes 220 / 223 / 226 · Day Care",
+      "map": "Beacon Badge / Victory Road / Stark Mountain",
       "region": "Sinnoh",
       "aliases": [
         "Manaphy Egg",
+        "Day Care",
         "Trứng",
         "Pension",
         "Incubator"
@@ -996,25 +909,20 @@ const MegaGuideReference = {
         {
           "label": "Chuẩn bị",
           "title": "Vượt Sinnoh League và ấp 20 trứng",
-          "detail": "Hoàn thành Sinnoh League, đồng thời đạt tổng 20 trứng đã nở ở Day Care.",
+          "detail": "Sau khi vượt Sinnoh League, ấp thêm 20 trứng ở Day Care.",
           "pokemon": [
             490
           ]
         },
         {
           "label": "Nhận trứng",
-          "title": "Khám phá một trong ba thủy lộ",
-          "detail": "Đi Route 220, 223 hoặc 226 để nhận trứng Manaphy một lần. Trứng được chuyển tới khu ấp của Day Care.",
-          "places": [
-            "Route 220",
-            "Route 223",
-            "Route 226"
-          ]
+          "title": "Chọn một mục trong GYMS",
+          "detail": "Vào Progress → Sinnoh → GYMS, chọn Beacon Badge, Victory Road hoặc Stark Mountain rồi bấm Replay the Chapter. Trứng Manaphy đầu tiên sẽ được gửi tới Day Care."
         },
         {
           "label": "Manaphy",
           "title": "Ấp trứng để nhận Manaphy",
-          "detail": "Đợi trứng đặc biệt nở trong khu ấp để nhận Manaphy.",
+          "detail": "Ấp trứng ở Day Care để nhận Manaphy dạng thường.",
           "pokemon": [
             490
           ]
@@ -1032,11 +940,43 @@ const MegaGuideReference = {
       ]
     },
     {
+      "id": "shiny-manaphy",
+      "name": "Shiny Manaphy",
+      "map": "Beacon Badge / Victory Road / Stark Mountain",
+      "region": "Sinnoh",
+      "aliases": ["Manaphy Shiny", "Manaphy dị sắc", "Manaphy Egg", "Day Care"],
+      "pokemon": [{ "id": 490, "name": "Manaphy" }],
+      "targetId": 490,
+      "shiny": true,
+      "title": "Nhận Shiny Manaphy",
+      "steps": [
+        {
+          "label": "Ấp trứng",
+          "title": "Ấp thêm 100 trứng sau khi Manaphy nở",
+          "detail": "Sau khi ấp nở Manaphy từ trứng nhiệm vụ đầu tiên, ấp thêm 100 trứng ở Day Care. Xem tiến độ tại mục Manaphy trong Pokédex của game.",
+          "pokemon": [490]
+        },
+        {
+          "label": "Nhận trứng",
+          "title": "Chọn một mục trong GYMS",
+          "detail": "Đưa Manaphy vào đội. Vào Progress → Sinnoh → GYMS, chọn Beacon Badge, Victory Road hoặc Stark Mountain rồi bấm Replay the Chapter. Khi đủ điều kiện, trứng thứ hai sẽ được gửi tới Day Care."
+        },
+        {
+          "label": "Shiny Manaphy",
+          "title": "Ấp trứng Manaphy thứ hai",
+          "detail": "Trứng thứ hai nở ra Shiny Manaphy. Nếu tất cả Manaphy bạn đang sở hữu đều là Shiny, trứng sẽ nở ra Manaphy thường. Tăng tỉ lệ ấp Shiny không ảnh hưởng đến trứng nhiệm vụ.",
+          "pokemon": [490],
+          "shiny": true
+        }
+      ]
+    },
+    {
       "id": "larvesta",
       "name": "Larvesta",
-      "map": "Desert Resort",
+      "map": "Relic Castle",
       "region": "Unova",
       "aliases": [
+        "Desert Resort",
         "Ch.70",
         "Harsh Sunlight",
         "Sunny",
@@ -1055,17 +995,12 @@ const MegaGuideReference = {
         {
           "label": "Mở khu vực",
           "title": "Vượt Unova League",
-          "detail": "Hoàn thành Unova League rồi quay lại Desert Resort, Chapter 70.",
-          "places": [
-            "Unova",
-            "Chapter 70",
-            "Desert Resort"
-          ]
+          "detail": "Sau khi vượt Unova League, vào Progress → Unova → GYMS, chọn Relic Castle."
         },
         {
           "label": "Nhận trứng",
-          "title": "Khám phá Desert Resort khi có nắng",
-          "detail": "Trong thời tiết nắng (sun), khám phá route để nhận trứng Larvesta một lần.",
+          "title": "Chơi lại Relic Castle khi có nắng",
+          "detail": "Khi Relic Castle có nắng, bấm Replay the Chapter để có cơ hội nhận trứng Larvesta một lần.",
           "pokemon": [
             636
           ]
@@ -1083,9 +1018,10 @@ const MegaGuideReference = {
     {
       "id": "axew",
       "name": "Axew",
-      "map": "Mistralton Cave",
+      "map": "Jet Badge",
       "region": "Unova",
       "aliases": [
+        "Mistralton Cave",
         "Jet Badge",
         "Ch.73",
         "Broken Fang",
@@ -1102,18 +1038,13 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến hang",
-          "title": "Khám phá Mistralton Cave",
-          "detail": "Tới Chapter 73, khu vực Jet Badge, rồi đi vào Mistralton Cave.",
-          "places": [
-            "Unova",
-            "Jet Badge",
-            "Mistralton Cave"
-          ]
+          "title": "Chọn Jet Badge",
+          "detail": "Vào Progress → Unova → GYMS → Jet Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự đi tới phần tìm vật phẩm của Axew."
         },
         {
           "label": "10 răng",
           "title": "Thu thập 10 Broken Fang",
-          "detail": "Tiếp tục khám phá hang. Mỗi bước có 10% cơ hội tìm được một Broken Fang.",
+          "detail": "Chơi lại Jet Badge nếu chưa đủ 10 Broken Fang. Mỗi bước tìm kiếm đủ điều kiện có 10% cơ hội nhận một vật phẩm.",
           "pokemon": [
             610
           ]
@@ -1121,7 +1052,7 @@ const MegaGuideReference = {
         {
           "label": "Tìm tổ",
           "title": "Kích hoạt cuộc gặp tại tổ Axew",
-          "detail": "Khi có đủ 10 Broken Fang, tiếp tục sự kiện trong hang để gặp và bắt Axew.",
+          "detail": "Khi có đủ 10 Broken Fang, tiếp tục chơi Jet Badge để gặp và bắt Axew.",
           "pokemon": [
             610
           ]
@@ -1186,9 +1117,10 @@ const MegaGuideReference = {
     {
       "id": "cresselia",
       "name": "Cresselia",
-      "map": "Fullmoon Island",
+      "map": "Mine Badge · Cresselia",
       "region": "Sinnoh",
       "aliases": [
+        "Fullmoon Island",
         "Full Moon",
         "Trăng tròn",
         "Île Pleine Lune"
@@ -1212,17 +1144,12 @@ const MegaGuideReference = {
         {
           "label": "Trăng tròn",
           "title": "Chờ đêm trăng tròn trong game",
-          "detail": "Xem pha trăng trong game. Đến Fullmoon Island vào đêm Full Moon.",
-          "places": [
-            "Sinnoh",
-            "Full Moon",
-            "Fullmoon Island"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, tìm mục Cresselia ở dưới Mine Badge. Chờ đêm Full Moon theo giờ game."
         },
         {
           "label": "Gặp Cresselia",
-          "title": "Vào khu vực Cresselia",
-          "detail": "Khi đảo mở đúng pha trăng, vào khu vực huyền thoại để gặp và bắt Cresselia cấp 100.",
+          "title": "Chọn Cresselia",
+          "detail": "Khi đến đêm Full Moon, chọn Cresselia rồi bấm Fight để gặp Cresselia cấp 100.",
           "pokemon": [
             488
           ]
@@ -1232,9 +1159,10 @@ const MegaGuideReference = {
     {
       "id": "darkrai",
       "name": "Darkrai",
-      "map": "Newmoon Island",
+      "map": "Mine Badge · Darkrai",
       "region": "Sinnoh",
       "aliases": [
+        "Newmoon Island",
         "New Moon",
         "Trăng non",
         "Île Nouvellune"
@@ -1254,7 +1182,7 @@ const MegaGuideReference = {
         {
           "label": "Chuẩn bị",
           "title": "Bắt Cresselia trước",
-          "detail": "Cần sở hữu Cresselia để mở điều kiện tới Newmoon Island.",
+          "detail": "Cần sở hữu Cresselia để mở mục Darkrai.",
           "pokemon": [
             488
           ]
@@ -1262,17 +1190,12 @@ const MegaGuideReference = {
         {
           "label": "Trăng non",
           "title": "Chờ đêm trăng non trong game",
-          "detail": "Xem pha trăng và đến Newmoon Island vào đêm New Moon.",
-          "places": [
-            "Sinnoh",
-            "New Moon",
-            "Newmoon Island"
-          ]
+          "detail": "Vào Progress → Sinnoh → GYMS, tìm mục Darkrai ở dưới Mine Badge. Chờ đêm New Moon theo giờ game."
         },
         {
           "label": "Gặp Darkrai",
-          "title": "Vào khu vực Darkrai",
-          "detail": "Khi điều kiện và pha trăng đều đúng, vào khu vực huyền thoại để gặp và bắt Darkrai cấp 100.",
+          "title": "Chọn Darkrai",
+          "detail": "Khi đến đêm New Moon, chọn Darkrai rồi bấm Fight để gặp Darkrai cấp 100.",
           "pokemon": [
             491
           ]
@@ -1282,9 +1205,10 @@ const MegaGuideReference = {
     {
       "id": "zygarde",
       "name": "Zygarde",
-      "map": "Terminus Cave",
+      "map": "After the League · Zygarde",
       "region": "Kalos",
       "aliases": [
+        "Terminus Cave",
         "100 Cells",
         "Zygarde Cell",
         "Cellule Zygarde",
@@ -1325,18 +1249,13 @@ const MegaGuideReference = {
         },
         {
           "label": "Mở hang",
-          "title": "Vào Terminus Cave",
-          "detail": "Có đủ 100 tế bào và vẫn sở hữu Xerneas, Yveltal để mở khu vực Zygarde.",
-          "places": [
-            "Kalos",
-            "100 Zygarde Cell",
-            "Terminus Cave"
-          ]
+          "title": "Tìm Zygarde dưới After the League",
+          "detail": "Vào Progress → Kalos → GYMS. Mục Zygarde ở dưới After the League mở khi có đủ 100 Zygarde Cell và vẫn sở hữu Xerneas, Yveltal."
         },
         {
           "label": "Bắt Zygarde",
           "title": "Gặp Zygarde cấp 100",
-          "detail": "Vào khu vực huyền thoại đã mở để gặp và bắt Zygarde.",
+          "detail": "Chọn Zygarde rồi bấm Fight để gặp Zygarde cấp 100.",
           "pokemon": [
             718
           ]
@@ -1346,9 +1265,10 @@ const MegaGuideReference = {
     {
       "id": "diancie",
       "name": "Carbink & Diancie",
-      "map": "Reflection Cave",
+      "map": "Rumble Badge · Diancie",
       "region": "Kalos",
       "aliases": [
+        "Reflection Cave",
         "Horde",
         "Grotte Miroitante",
         "Bầy Pokémon",
@@ -1370,13 +1290,8 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến Kalos",
-          "title": "Chiến đấu trên các route Kalos",
-          "detail": "Tiếp tục các trận trên route Kalos để gặp sự kiện Horde. Mỗi trận có 2,5% cơ hội xuất hiện bầy.",
-          "places": [
-            "Kalos",
-            "Route",
-            "Horde"
-          ]
+          "title": "Chơi một mục GYMS ở Kalos",
+          "detail": "Vào Progress → Kalos → GYMS, chọn một chương cốt truyện rồi bấm Continue hoặc Replay the Chapter. Mỗi trận có 2,5% cơ hội xuất hiện Horde."
         },
         {
           "label": "Bắt Carbink",
@@ -1388,8 +1303,8 @@ const MegaGuideReference = {
         },
         {
           "label": "Gặp Diancie",
-          "title": "Vào Reflection Cave",
-          "detail": "Khi đã sở hữu Carbink, mở khu vực huyền thoại Reflection Cave để gặp Diancie cấp 100.",
+          "title": "Chọn Diancie dưới Rumble Badge",
+          "detail": "Sau khi bắt Carbink, vào Progress → Kalos → GYMS. Chọn Diancie dưới Rumble Badge rồi bấm Fight để gặp Diancie cấp 100.",
           "pokemon": [
             703,
             719
@@ -1476,22 +1391,13 @@ const MegaGuideReference = {
       "steps": [
         {
           "label": "Đến hồ",
-          "title": "Tới Lake of Rage",
-          "detail": "Mở Chapter 21 ở Johto rồi đến Lake of Rage.",
-          "places": [
-            "Johto",
-            "Chapter 21",
-            "Lake of Rage"
-          ]
+          "title": "Chọn Lake of Rage",
+          "detail": "Vào Progress → Johto → GYMS, chọn Lake of Rage."
         },
         {
           "label": "Chờ bão",
-          "title": "Khám phá hồ khi có Storm",
-          "detail": "Trong thời tiết Storm, tiếp tục route để gặp sự kiện Gyarados đỏ.",
-          "places": [
-            "Lake of Rage",
-            "Storm"
-          ]
+          "title": "Chơi Lake of Rage khi có Storm",
+          "detail": "Khi Lake of Rage có Storm, bấm Continue hoặc Replay the Chapter để gặp sự kiện Gyarados đỏ."
         },
         {
           "label": "Gặp Shiny",
@@ -1507,7 +1413,7 @@ const MegaGuideReference = {
     {
       "id": "snorlax",
       "name": "Snorlax",
-      "map": "Route 12",
+      "map": "Soul Badge",
       "region": "Kanto",
       "aliases": [
         "Ch.5",
@@ -1524,14 +1430,9 @@ const MegaGuideReference = {
       "targetId": 143,
       "steps": [
         {
-          "label": "Đến route",
-          "title": "Tới Route 12 ở Chapter 5",
-          "detail": "Tiến cốt truyện Kanto tới Chapter 5 và đến Route 12.",
-          "places": [
-            "Kanto",
-            "Chapter 5",
-            "Route 12"
-          ]
+          "label": "Chọn mục",
+          "title": "Chọn Soul Badge",
+          "detail": "Vào Progress → Kanto → GYMS → Soul Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự tới cuộc gặp Snorlax."
         },
         {
           "label": "Chặn đường",
@@ -1546,7 +1447,7 @@ const MegaGuideReference = {
     {
       "id": "sudowoodo",
       "name": "Sudowoodo",
-      "map": "Route 36",
+      "map": "Fog Badge",
       "region": "Johto",
       "aliases": [
         "Ch.18",
@@ -1563,14 +1464,9 @@ const MegaGuideReference = {
       "targetId": 185,
       "steps": [
         {
-          "label": "Đến route",
-          "title": "Tới Route 36 ở Chapter 18",
-          "detail": "Tiến cốt truyện Johto tới Chapter 18, rồi đi Route 36.",
-          "places": [
-            "Johto",
-            "Chapter 18",
-            "Route 36"
-          ]
+          "label": "Chọn mục",
+          "title": "Chọn Fog Badge",
+          "detail": "Vào Progress → Johto → GYMS → Fog Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự tới cuộc gặp Sudowoodo."
         },
         {
           "label": "Cây lạ",

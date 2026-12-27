@@ -159,6 +159,21 @@ test('Underground breaks total-loot ties by total matchup score across caves',()
  assert.ok(Math.abs(plan[0].rating+plan[1].rating-Math.max(...totals.map(total=>total.rating)))<1e-10);
 });
 
+test('Underground counts Legendary forms against both limits when they are Mega',()=>{
+ const cave=model.underground.themes.find(theme=>theme.key==='flooded');
+ const mock={...model,pokemon:{9:{legendary:true}}};
+ const form={...model.underground.species[9],id:70091,baseId:9,mega:true};
+ const mons=[{...roster[0],id:form.id},roster[1],roster[2]];
+ const player=G.parsePlayer(JSON.stringify({...save,mons}),time);
+ assert.equal(planCaves(mock,player,[cave],1,[form]).size,0);
+ const withOrdinary={...player,underground:{...player.underground,mons:[
+  ...player.underground.mons,{id:25,level:70,rank:0,shiny:false}
+ ]}};
+ const {team}=planCaves(mock,withOrdinary,[cave],1,[form]).get(cave.key);
+ assert.equal(team.length,3);
+ assert.equal(team.filter(member=>[9,form.id].includes(member.id)).length,1);
+});
+
 test('Underground uses at most one Mega or Primal form per team',()=>{
  const reference=[70001,70002,70003].map(id=>({...model.underground.species[25],id,baseId:25,mega:true}));
  const mons=[...reference.map(({id})=>({uid:'form-'+id,id,level:100,rank:5})),...roster];

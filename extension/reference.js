@@ -389,6 +389,18 @@
       "rate": 0.015,
       "locations": [
         {
+          "chapter": 23,
+          "region": "Johto",
+          "place": "Basement",
+          "condition": "night"
+        },
+        {
+          "chapter": 23,
+          "region": "Johto",
+          "place": "Radio Tower",
+          "condition": "night"
+        },
+        {
           "chapter": 53,
           "region": "Sinnoh",
           "place": "Route 214",

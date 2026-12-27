@@ -24,7 +24,7 @@ let featuredRaidKey='';
 let hideOwnedGuides=false;
 let catchFilter='available';
 let navigationOpen=false;
-const interacting=()=>navigationOpen||(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&document.activeElement?.id!=='catch-filter')||!!document.querySelector('.raid-chooser[open],.guide-dialog[open]');
+const interacting=()=>navigationOpen||(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&document.activeElement?.id!=='catch-filter')||!!document.querySelector('.raid-chooser[open],.guide-dialog[open],.resource-berry-picker [aria-expanded="true"]');
 function n(tag,props={},...children){const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(v==null)continue;if(k==='class')e.className=v;else if(k==='checked')e.checked=!!v;else if(k==='value')e.value=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='text')e.textContent=v;else if(k==='style')Object.assign(e.style,v);else e.setAttribute(k,v);}for(const a of children.flat(Infinity))if(a!=null)e.append(a instanceof Node?a:document.createTextNode(String(a)));return e;}
 const div=(cls,...c)=>n('div',{class:cls},...c);
 const btn=(label,fn,cls='secondary')=>n('button',{class:cls,type:'button',onclick:fn},label);
@@ -65,6 +65,33 @@ function sprite(x,size=64,forceShiny){
  const mode=prefs.settings.spriteMode||'auto',id=x.megaId??x.id??x.baseId;
  const shiny=forceShiny??(mode==='shiny'||(mode==='auto'&&(x.shinyOnly===true||!!x.shiny&&!x.normal)));
  return assetImage(V.sprite(id,shiny),'pokemon-sprite'+(shiny?' shiny-sprite':''),size);
+}
+function compactTeam(team,catalogue,detailsId){
+ const details=n('div',{class:'underground-mon-details',hidden:'',id:detailsId});
+ const labels={hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'};
+ const tiles=team.map(mon=>{
+  const level='Lv. '+mon.level,rank='R'+mon.rank;
+  const meta=[level,rank,mon.shiny?'Shiny':null].filter(Boolean).join(' · ');
+  const tile=n('button',{type:'button',class:'underground-mon','aria-expanded':'false','aria-controls':detailsId,
+   'aria-label':mon.name+' · '+meta,onclick:()=>{
+    const open=tile.getAttribute('aria-expanded')!=='true';
+    for(const other of tiles)other.setAttribute('aria-expanded',String(open&&other===tile));
+    details.hidden=!open;
+    if(!open){details.replaceChildren();return;}
+    const species=catalogue.species[mon.id]||MegaPokedexReference.pokemon.find(entry=>entry.id===mon.id);
+    const stats=Object.entries(species?.stats||{}).filter(([key])=>Object.hasOwn(labels,key));
+    details.replaceChildren(n('h3',{},mon.name),n('p',{class:'muted'},'#'+mon.id+' · '+meta),
+     div('underground-cave-types',(species?.types||[]).map(typeBadge)));
+    if(stats.length)details.append(n('dl',{class:'underground-stats','aria-label':t('underground_base_stats')},
+     stats.map(([key,value])=>div('',n('dt',{},labels[key]),n('dd',{},value)))));
+   }},
+   n('span',{class:'underground-mon-rank'},rank),
+   mon.shiny?n('span',{class:'underground-mon-shiny','aria-hidden':'true'}):null,
+   sprite(mon,34,mon.shiny)||n('span',{class:'underground-no-art'},'#'+mon.id),
+   n('span',{class:'underground-mon-level'},level));
+  return tile;
+ });
+ return {members:n('ul',{class:'underground-team'},tiles.map(tile=>n('li',{},tile))),details};
 }
 function itemIcon(key,size=20){return assetImage(V.icon(key),'item-icon',size);}
 function wx(label,cls=''){
@@ -466,64 +493,152 @@ const berryLabels={
  'pinap-berry':'Pinap','lansat-berry':'Lansat','starf-berry':'Starf','rowap-berry':'Rowap',
  'belue-berry':'Belue','pomeg-berry':'Pomeg'
 };
-const resourceIcons={money:'money',xp:'battleXp',candy:'expCandy',berry:'berry'};
+const resourceIcons={money:'money',candy:'expCandy',berry:'berry'};
 function resourceIcon(key){
  return assetImage(V.icon(key),key==='money'?'item-icon resource-money-icon':'item-icon',22);
 }
-let resourceGoal='money',resourceBerry='starf-berry';
+const resourceGoals=['mixed','money','candy','berry'];
+let resourceGoal=resourceGoals[0],resourceBerry='starf-berry',resourceMode='online';
+let resourcePlanCache;
+function resourcePlan(current,progress,options){
+ if(resourcePlanCache?.current!==current||resourcePlanCache?.progress!==progress)resourcePlanCache={current,progress,plans:new Map()};
+ const {plans}=resourcePlanCache,key=JSON.stringify(options);
+ if(!plans.has(key)){
+  const task=new Promise((resolve,reject)=>{
+   const worker=new Worker('underground.js');
+   const finish=(value,error)=>{
+    clearTimeout(timeout);
+    worker.terminate();
+    if(error)reject(Error('Resource loop estimate unavailable'));
+    else resolve(value);
+   };
+   const timeout=setTimeout(()=>finish(null,true),15000);
+   worker.onmessage=({data})=>finish(data.plan,data.error||!Array.isArray(data.plan));
+   worker.onerror=event=>{event.preventDefault();finish(null,true);};
+   try{
+    const {chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon}=current;
+    const {resourceRoster,unlocked,kalosLeagueDone}=progress;
+    worker.postMessage({kind:'resource',model:{chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon},
+     player:{resourceRoster,unlocked,kalosLeagueDone},options});
+   }catch{finish(null,true);}
+  });
+  plans.set(key,task);
+  task.catch(()=>plans.delete(key));
+ }
+ return plans.get(key);
+}
 function resourcePage(){
- const current=model(),unlocked=player()?.ok?player().unlocked:null;
- const goals=['money','xp','candy','mixed','berry'];
+ const current=model(),progress=player(),unlocked=progress?.ok?progress.unlocked:null;
+ const heading=n('span');
  const format=(value,options)=>new Intl.NumberFormat(MegaI18n.locale(),options).format(value);
  const berryTable=current?.resourceBerries;
  const berryOptions=Object.entries(berryLabels).filter(([key])=>
-  berryTable?.entries.some(row=>row.key===key)||berryTable?.shop.some(row=>row.key===key));
+  berryTable?.entries.some(row=>row.key===key&&row.weight>0));
  if(berryOptions.length&&!berryOptions.some(([key])=>key===resourceBerry))resourceBerry=berryOptions[0][0];
  const results=div('resource-results');
  results.setAttribute('aria-live','polite');
  const goalIcon=n('span',{class:'resource-select-icon'},resourceIcon(resourceIcons[resourceGoal]));
- const berryIcon=n('span',{class:'resource-select-icon'},resourceIcon(resourceBerry));
- const goalSelect=select(goals.map(key=>[key,t('resource_goal_'+key)]),resourceGoal,value=>{
+ const goalSelect=select(resourceGoals.map(key=>[key,t('resource_goal_'+key)]),resourceGoal,value=>{
   resourceGoal=value;
   goalIcon.replaceChildren(...[resourceIcon(resourceIcons[value])].filter(Boolean));
   berryField.hidden=value!=='berry'||!berryOptions.length;
+  closeBerryPicker();
+  modeField.hidden=value==='berry';
   updateResults();
  });
  goalSelect.id='resource-goal';
  goalSelect.removeAttribute('aria-label');
- const berrySelect=select(berryOptions,resourceBerry,value=>{
-  resourceBerry=value;
-  berryIcon.replaceChildren(...[resourceIcon(value)].filter(Boolean));
+ const berryChoices=n('div',{class:'resource-berry-options',id:'resource-berry-options',hidden:''});
+ const berryButton=n('button',{type:'button',id:'resource-berry','aria-expanded':'false',
+  'aria-controls':berryChoices.id,'aria-labelledby':'resource-berry-label resource-berry-value',onclick:()=>{
+   if(!berryChoices.hidden){closeBerryPicker();return;}
+   berryButton.setAttribute('aria-expanded','true');
+   berryChoices.hidden=false;
+   berryChoices.querySelector('[aria-pressed="true"]')?.focus();
+  }});
+ function closeBerryPicker(){
+  berryChoices.hidden=true;
+  berryButton.setAttribute('aria-expanded','false');
+ }
+ function showBerryChoice(){
+  berryButton.replaceChildren(resourceIcon(resourceBerry)||document.createTextNode(''),
+   n('span',{id:'resource-berry-value'},berryLabels[resourceBerry]),
+   n('span',{class:'resource-berry-chevron','aria-hidden':'true'}));
+ }
+ showBerryChoice();
+ const berryButtons=berryOptions.map(([key,label])=>n('button',{type:'button','aria-pressed':String(key===resourceBerry),
+  onclick:()=>{
+   resourceBerry=key;
+   berryButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(berryOptions[i][0]===key)));
+   showBerryChoice();
+   closeBerryPicker();
+   berryButton.focus();
+   updateResults();
+  }},resourceIcon(key),label));
+ berryChoices.append(...berryButtons);
+ const berryPicker=n('div',{class:'resource-berry-picker',onfocusout:event=>{
+  if(!event.currentTarget.contains(event.relatedTarget))closeBerryPicker();
+ },onkeydown:event=>{
+  if(berryChoices.hidden)return;
+  if(event.key==='Escape'){
+   event.preventDefault();
+   closeBerryPicker();
+   berryButton.focus();
+   return;
+  }
+  const index=berryButtons.indexOf(event.target);
+  const next={ArrowDown:index+1,ArrowUp:index<0?berryButtons.length-1:index-1,Home:0,End:berryButtons.length-1}[event.key];
+  if(next==null)return;
+  event.preventDefault();
+  berryButtons[Math.max(0,Math.min(next,berryButtons.length-1))]?.focus();
+ }},berryButton,berryChoices);
+ const berryField=n('div',{class:'field',hidden:resourceGoal!=='berry'||!berryOptions.length?'':null},
+  n('label',{id:'resource-berry-label',for:berryButton.id},t('resource_goal_berry')),berryPicker);
+ const modeSelect=select([['online',t('resource_gold_online')],['offline',t('resource_gold_offline')]],resourceMode,value=>{
+  resourceMode=value;
   updateResults();
  });
- berrySelect.id='resource-berry';
- berrySelect.removeAttribute('aria-label');
- const berryField=n('div',{class:'field',hidden:resourceGoal!=='berry'||!berryOptions.length?'':null},
-  n('label',{for:berrySelect.id},t('resource_goal_berry')),div('resource-select',berrySelect,berryIcon));
+ modeSelect.id='resource-mode';
+ modeSelect.removeAttribute('aria-label');
+ const modeField=n('div',{class:'field',hidden:resourceGoal==='berry'?'':null},
+  n('label',{for:modeSelect.id},t('resource_gold_mode')),modeSelect);
  function card(row){
   const {chapter,league}=row;
   const regionName=G.REGIONS[chapter.region]||chapter.region;
   const title=league?t('resource_league',regionName):chapter.name;
   const place=row.routes?.[0]?.name||chapter.routes?.[0]?.name||chapter.name;
   const routeNames=[...new Set(row.routes?.map(route=>route.name))];
+  let teamSection=null;
+  if(row.team?.length){
+   const team=row.team.map(mon=>({...mon,
+    name:current.names?.[mon.id]||current.underground.species[mon.id]?.name||G.nameOf(mon.id,current)}));
+   const {members,details}=compactTeam(team,current.underground,'resource-details-'+chapter.index);
+   teamSection=div('resource-team',n('h4',{},t('resource_gold_team')),members,details);
+  }
   const cell=(label,value,icon)=>div('',n('dt',{},label),n('dd',{},resourceIcon(icon),value));
   const amount=value=>format(value,{notation:'compact',maximumFractionDigits:2});
   const stats=resourceGoal==='berry'?[
-   cell(t('resource_berries_lap'),format(row.score,{maximumFractionDigits:3}),resourceBerry),
-   cell(t('resource_berry_badges'),chapter.priorBadges)
+   cell(t('resource_berries_lap'),format(row.score,{maximumFractionDigits:3}),resourceBerry)
   ]:[
-   ...['money','xp','candy'].filter(key=>row[key]!=null).map(key=>
+   ...['money','candy','berry'].filter(key=>row[key]!=null).map(key=>
     cell(t('resource_rate_'+key),(key==='money'?'₽':'')+amount(row[key]),resourceIcons[key])),
-   row.lap?cell(t('resource_lap_time'),row.lap+' s'):null
+   row.lap?cell(t('resource_lap_time'),format(row.lap,{maximumFractionDigits:1})+' s'):null,
+   row.lapMoney!=null?cell(t('resource_gold_lap'),'₽'+amount(row.lapMoney)):null,
+   row.lapCandy!=null?cell(t('resource_candy_lap'),amount(row.lapCandy)):null
   ];
   return n('article',{class:'data-card resource-card'},
    mapBanner({chapter:chapter.index+1,place,region:regionName},
     div('resource-card-title',n('h3',{},title),muted(league?t('resource_entire_league'):regionName)),{compact:true}),
    n('dl',{class:'resource-stats'},stats),
+   teamSection,
    routeNames.length&&!(routeNames.length===1&&routeNames[0]===chapter.name)
     ?n('p',{class:'muted resource-route-list'},routeNames.join(' · ')):null);
  }
+ let resultRequest=0;
  function updateResults(){
+  const request=++resultRequest;
+  const mixed=resourceGoal==='mixed';
+  heading.textContent=t(mixed?'top_3_maps_to_farm_now':'resource_recommendations');
   if(!current?.chapters?.length||!Number.isInteger(unlocked)){
    results.replaceChildren(empty(t('resource_sync_title'),t('resource_sync_body')));
    return;
@@ -532,24 +647,39 @@ function resourcePage(){
    results.replaceChildren(empty(t('resource_sync_title'),t('resource_missing_table')));
    return;
   }
-  const berry=resourceGoal==='berry',now=Date.now();
+  const now=Date.now();
   const tide=berryTable?.tideMs?Math.floor(now/berryTable.tideMs)%2===0:null;
-  const rows=berry?MegaResourceLoop.berryLoops(current.chapters,berryTable,unlocked,resourceBerry,G.phase(now),tide)
-   :MegaResourceLoop.benchmarkLoops(current.chapters,unlocked,resourceGoal);
-  const shop=berry?berryTable.shop.find(row=>row.key===resourceBerry):null;
-  const details=shop?[shop.price+' BP',shop.floor?t('resource_tower_floor',shop.floor):null,
-   shop.region?G.REGIONS[shop.region]:null,shop.roam?t('resource_tower_roam'):null].filter(Boolean).join(' · '):null;
-  results.replaceChildren(...[
-   n('p',{class:'muted resource-source'},t(berry?'resource_berry_source':'resource_benchmark_source',current.gameVersion||current.build)),
-   resourceGoal==='mixed'?n('p',{class:'muted resource-source'},t('resource_mixed_source')):null,
-   rows.length?div('resource-grid',rows.slice(0,3).map(card)):n('p',{class:'farm-empty'},t(berry?'resource_no_berries':'resource_no_benchmarks')),
-   shop?div('data-card resource-shop',n('h3',{},resourceIcon(resourceBerry),t('resource_tower_shop')),n('p',{},resourceIcon('points'),details)):null
-  ].filter(Boolean));
+  if(resourceGoal!=='berry'){
+   const candy=resourceGoal==='candy',label=key=>t((mixed?'resource_mixed_':candy?'resource_candy_':'resource_gold_')+key);
+   const note=n('p',{class:'muted resource-source'},label('source'));
+   if(!current.resourceGold||!current.underground||!progress?.resourceRoster||
+    ((candy||mixed)&&!current.resourceCandy)||(mixed&&!berryTable)){
+    results.replaceChildren(empty(t('resource_sync_title'),label('sync')));
+    return;
+   }
+   if(!progress.resourceRoster.mons.length){
+    results.replaceChildren(note,n('p',{class:'farm-empty'},t('resource_gold_no_team')));
+    return;
+   }
+   results.replaceChildren(note,n('p',{class:'farm-empty'},label('calculating')));
+   const options={goal:resourceGoal,mode:resourceMode,phase:G.phase(now),season:G.gameSeason(now).key,tide};
+   resourcePlan(current,progress,options).then(rows=>{
+    if(request!==resultRequest||!results.isConnected)return;
+    results.replaceChildren(note,rows.length?div('resource-grid',rows.map(card)):
+     n('p',{class:'farm-empty'},label('no_maps')));
+   }).catch(()=>{
+    if(request===resultRequest&&results.isConnected)results.replaceChildren(note,n('p',{class:'farm-empty'},label('error')));
+   });
+   return;
+  }
+  const rows=MegaResourceLoop.berryLoops(current.chapters,berryTable,unlocked,resourceBerry,G.phase(now),tide);
+  results.replaceChildren(n('p',{class:'muted resource-source'},t('resource_berry_source',current.gameVersion||current.build)),
+   rows.length?div('resource-grid',rows.slice(0,3).map(card)):n('p',{class:'farm-empty'},t('resource_no_berries')));
  }
  updateResults();
- return block(t('resource_recommendations'),null,div('resource-panel',
+ return block(heading,null,div('resource-panel',
   div('resource-controls',div('field',n('label',{for:goalSelect.id},t('resource_goal')),
-   div('resource-select',goalSelect,goalIcon)),berryField),results));
+   div('resource-select',goalSelect,goalIcon)),modeField,berryField),results));
 }
 let legendCalendar=null,legendCalendarPending=false;
 async function refreshLegendCalendar(){
@@ -861,7 +991,7 @@ function openGuide(id){
   count.textContent=t('step')+(current+1)+' / '+guide.steps.length;
   heading.textContent=step.title;
   detail.textContent=step.detail;
-  visual.replaceChildren(guideVisual(guide,step));
+  visual.replaceChildren(...(step.pokemon||step.places?[guideVisual(guide,step)]:[]));
   previous.disabled=current===0;
   next.textContent=current===guide.steps.length-1?t('start_over'):t('next_2');
   tabs.forEach((tab,index)=>{
@@ -893,7 +1023,7 @@ function undergroundPage(){
   const result={model:current,snapshot,plan:new Map()};
   undergroundPlanCache=result;
   if(roster.open&&caves.length&&remaining&&roster.mons.length>=3){
-   const args=[{underground:catalogue,evolutions:current.evolutions,names:current.names},
+   const args=[{underground:catalogue,evolutions:current.evolutions,names:current.names,pokemon:current.pokemon},
     {unlocked:p.unlocked,underground:roster},caves,remaining,MegaPokedexReference.pokemon];
    if(typeof Worker==='undefined')result.plan=MegaUnderground.planCaves(...args);
    else{
@@ -940,17 +1070,6 @@ function undergroundPage(){
   return src?n('img',{class:'underground-backdrop',src,alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',
    onerror:event=>{event.currentTarget.hidden=true;}}):null;
  }
- const level=mon=>'Lv. '+mon.level,rank=mon=>'R'+mon.rank;
- const monMeta=mon=>[level(mon),rank(mon),mon.shiny?'Shiny':null].filter(Boolean).join(' · ');
- function monDetails(mon){
-  const species=catalogue.species[mon.id]||MegaPokedexReference.pokemon.find(entry=>entry.id===mon.id);
-  const labels={hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'};
-  const stats=Object.entries(species?.stats||{}).filter(([key])=>Object.hasOwn(labels,key));
-  return [n('h3',{},mon.name),n('p',{class:'muted'},'#'+mon.id+' · '+monMeta(mon)),
-   div('underground-cave-types',(species?.types||[]).map(typeBadge)),
-   stats.length?n('dl',{class:'underground-stats','aria-label':t('underground_base_stats')},
-    stats.map(([key,value])=>div('',n('dt',{},labels[key]),n('dd',{},value)))):null].filter(Boolean);
- }
  function caveCard(cave){
   const suggestion=plan.get(cave.key);
   const preview=div('underground-scene-team',suggestion?.team.map(mon=>sprite(mon,58,mon.shiny)).filter(Boolean));
@@ -959,23 +1078,8 @@ function undergroundPage(){
   if(start)startLabels.set(cave.key,start);
   const info=div('underground-cave-info',n('h3',{class:'underground-cave-title'},caveName(cave)),
    div('underground-cave-types',cave.types.map(typeBadge)),start);
-  const details=n('div',{class:'underground-mon-details',hidden:'',id:'underground-details-'+cave.key});
-  const tiles=suggestion?.team.map(mon=>{
-    const tile=n('button',{type:'button',class:'underground-mon','aria-expanded':'false','aria-controls':details.id,
-     'aria-label':mon.name+' · '+monMeta(mon),onclick:()=>{
-      const open=tile.getAttribute('aria-expanded')!=='true';
-      for(const otherTile of tiles)otherTile.setAttribute('aria-expanded',String(open&&otherTile===tile));
-      details.hidden=!open;
-      details.replaceChildren(...(open?monDetails(mon):[]));
-     }},
-     n('span',{class:'underground-mon-rank'},rank(mon)),
-     mon.shiny?n('span',{class:'underground-mon-shiny','aria-hidden':'true'}):null,
-     sprite(mon,34,mon.shiny)||n('span',{class:'underground-no-art'},'#'+mon.id),
-     n('span',{class:'underground-mon-level'},level(mon)));
-    return tile;
-  });
-  const members=n('ul',{class:'underground-team'},tiles?tiles.map(tile=>n('li',{},tile)):
-   Array.from({length:3},()=>n('li',{class:'underground-empty-slot','aria-hidden':'true'},'+')));
+  const {members,details}=compactTeam(suggestion?.team||[],catalogue,'underground-details-'+cave.key);
+  if(!suggestion)members.append(...Array.from({length:3},()=>n('li',{class:'underground-empty-slot','aria-hidden':'true'},'+')));
   const status=suggestion?null:n('p',{class:'muted'},t(plan.size?'underground_unassigned':'underground_few_pokemon'));
   return n('article',{class:'underground-cave','data-cave':cave.key},
    div('underground-cave-scene',caveArt(cave),info,preview),div('underground-lineup',members,status),details);
@@ -1008,12 +1112,7 @@ function settingsPage(){
   block(t('appearance'),t('these_settings_only_affect_the_extension'),div('settings-form',toggle('graphics',t('game_images'),t('show_pokemon_and_item_images_from_pokecatch')),field(t('pokemon_images'),select([['auto',t('automatic')],['normal','Normal'],['shiny','Shiny']],s.spriteMode||'auto',v=>{s.spriteMode=v;void save();}),t('the_shiny_count_column_always_shows_a')),field(t('appearance'),select([['light',t('light')],['dark',t('dark')]],s.theme,v=>{s.theme=v;void save();})),field(t('language'),language),field(t('accent_color'),n('input',{type:'color',value:s.accent,onchange:e=>{s.accent=e.target.value;void save();}})),field(t('display_time_zone'),select([['Asia/Ho_Chi_Minh',t('vietnam_utc_7')],['UTC','UTC'],['local',t('device_time')]],s.timezone,v=>{s.timezone=v;void save();})),btn(t('export_settings'),()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}));n('a',{href:u,download:'poke-catch-master-preferences.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),500);}))),
   block(t('privacy_limits'),t('provides_information_only_it_does_not_play'),div('settings-form',n('p',{},t('the_extension_reads_only_the_local_gachamon')),n('p',{},t('community_uses_an_anonymous_supabase_identity_stored')),n('p',{class:'muted'},t('raid_formulas_and_chapter_and_stone_details')),n('p',{class:'muted'},t('the_game_data_format_may_change_open')))));
 }
-const resourceLoopEnabled=false; // Re-enable after the release.
-const views={raid:raidPage,loop:loopPage,catch:catchPage,legendary:legendPage,guides:guidesPage,underground:undergroundPage,community:MegaCommunityUI.page,pokemon:pokemonPage,collection:collectionPage,settings:settingsPage};
-if(resourceLoopEnabled){
- views.resources=resourcePage;
- document.querySelector('button[data-view="resources"]').hidden=false;
-}
+const views={raid:raidPage,loop:loopPage,catch:catchPage,resources:resourcePage,legendary:legendPage,guides:guidesPage,underground:undergroundPage,community:MegaCommunityUI.page,pokemon:pokemonPage,collection:collectionPage,settings:settingsPage};
 function applyAppearance(){
  document.documentElement.dataset.theme=prefs.settings.theme;document.documentElement.style.setProperty('--accent',prefs.settings.accent);
  $('theme').setAttribute('aria-pressed',String(prefs.settings.theme==='dark'));
@@ -1063,7 +1162,15 @@ function refreshDashboard(){
  if(JSON.stringify([...field.options].slice(1).map(option=>option.value))!==JSON.stringify(options))field.replaceWith(raidWeatherSelect(options));
  applyAppearance();sourceBar();tick();
 }
-function setView(v){if(!views[v])return;if($('guide-dialog').open)$('guide-dialog').close();if($('community-dialog').open)$('community-dialog').close();view=v;q=region=weather='';onlyFav=false;hideOwnedGuides=false;hours=24;group='all';pokemonFilter='all';if(location.hash!=='#'+v)location.hash=v;notice();render();}
+function setView(v){
+ if(!views[v])return;
+ if($('guide-dialog').open)$('guide-dialog').close();
+ if($('community-dialog').open)$('community-dialog').close();
+ if(v==='resources'&&view!==v)resourceGoal=resourceGoals[0];
+ view=v;q=region=weather='';onlyFav=false;hideOwnedGuides=false;hours=24;group='all';pokemonFilter='all';
+ if(location.hash!=='#'+v)location.hash=v;
+ notice();render();
+}
 async function saveLanguage(value){
  const restoreSettingsFocus=document.activeElement?.id==='language';
  const language=MegaI18n.normalize(value);

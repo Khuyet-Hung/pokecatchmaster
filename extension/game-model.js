@@ -158,7 +158,7 @@ function parseNames(lang){
 const mapPath=/^assets\/bg\/scenes\/[\w-]+\.webp$/;
 const trainerId=/^[\w-]+$/;
 const MAP_ART_VERSION=2;
-const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=5, RESOURCE_LOOP_VERSION=1;
+const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=5, RESOURCE_LOOP_VERSION=3;
 const terrainScenes={prairie:1,forest:12,cave:15,mountain:'johto-sentier-montagne',beach:9,pier:6,lake:4,sea:10,town:40};
 const legendaryScenes={
  71501:'mewtwo-mega-x-grotte-inconnue',71502:'mewtwo-mega-y-grotte-inconnue',
@@ -531,11 +531,96 @@ function resourceBerryTable(source){
   :items;
  if(!rows.length||rows.some(row=>!Array.isArray(row)||!finite(row[0],0,1e6)||!isObj(row[1])||
   (row[1].item?(row[1].n!==1||!finite(badges[row[1].item]??0,0,20)):(!row[1].money&&!row[1].stone))))return null;
- const entries=rows.map(([weight,loot])=>({key:str(loot.item),weight,badges:badges[loot.item]||0}));
+ const entries=rows.map(([weight,loot])=>({key:str(loot.item),weight,badges:badges[loot.item]||0,
+  ...(goldMoney(loot.money)>0?{money:goldMoney(loot.money)}:{})}));
  const tower=candidates(source,/\bSHOP\s*:\s*\[\s*\{\s*id\s*:\s*["']golden-razz-berry["']/g,'[',1)[0]||[];
  const shop=tower.filter(row=>typeof row?.id==='string'&&row.id.includes('berry')&&finite(row.price,1))
   .map(row=>({key:row.id,price:row.price,floor:finite(row.minFloor,1)?row.minFloor:null,region:str(row.region||row.ship),roam:row.roam===true}));
  return {entries,chance,tideMs:finite(tideMs,60000,DAY)?tideMs:null,shop};
+}
+function goldMoney(value){
+ return finite(value,0,1e7)?value:Array.isArray(value)&&value.length===2&&value.every(n=>finite(n,0,1e7))
+  ?(value[0]+value[1])/2:0;
+}
+function resourceGoldRules(source,regions){
+ const get=key=>literal(new RegExp('\\b'+key+'\\s*:\\s*([^,}]+)').exec(source)?.[1]);
+ const object=key=>candidates(source,new RegExp('\\b'+key+'\\s*:\\s*\\{','g'),'{',1)[0];
+ const trainer=Number(/\bTRAINER_MONEY\s*:\s*([\w$]+)\s*=>\s*(\d+(?:\.\d+)?)\s*\*\s*\1\b/.exec(source)?.[2]);
+ const multiplier=get('MONEY_GAIN'),action=get('ACTION_MS'),offline=get('OFFLINE_STEP_MS');
+ const speed=object('SPEED_PACE')?.[4];
+ if(!finite(trainer,1,1000)||!finite(multiplier,.01,10)||!finite(action,100,30000)||
+  !finite(offline,100,30000)||!finite(speed,1,20))return null;
+ const behind=candidates(source,/\bBEHIND_MONEY\s*:\s*\[/g,'[',1)[0];
+ const gym=object('GYM_TRAINERS'),league=object('LEAGUE_TRAINERS');
+ const classes=candidates(source,/\bTRAINER_CLASSES\s*:\s*\[/g,'[',1)[0]||[];
+ return {trainer,multiplier,online:action/speed,offline,capture:3,
+  gym,league,leaderReplay:get('LEADER_REPLAY_MONEY')??.1,
+  behind:Array.isArray(behind)&&behind.length&&behind.every(v=>finite(v,.01,1))?behind:[.75,.6,.5],
+  regions:regions.filter(r=>own(REGIONS,r?.key)&&Array.isArray(r.dex)&&!r.follows).map(r=>({key:r.key,dex:r.dex})),
+  types:Object.fromEntries(classes.filter(row=>typeof row?.sprite==='string'&&Array.isArray(row.types)).map(row=>[row.sprite,row.types])),
+  hpScale:get('HP_LEVEL_SCALE')??1.5,hpMax:get('HP_LEVEL_MAX')??2.5,hpBoost:get('HP_BOOST')??1.1};
+}
+function resourceCandyRules(source,regions){
+ const get=key=>literal(new RegExp('\\b'+key+'\\s*:\\s*([^,}]+)').exec(source)?.[1]);
+ const object=key=>candidates(source,new RegExp('\\b'+key+'\\s*:\\s*\\{','g'),'{',1)[0];
+ const items=Object.entries(object('EXP_CANDIES')||{}).filter(([id,row])=>id.startsWith('exp-candy-')&&
+  finite(row?.xp,1,1e8)&&finite(row.badges,0,20)).sort((a,b)=>b[1].badges-a[1].badges);
+ const towns=candidates(source,/\bTOWNS\s*:\s*\[/g,'[',1)[0];
+ const town=object('TOWN_EVENT'),berryBadges=object('BERRY_BADGES')||{};
+ const weightTotal=Object.values(town?.weights||{}).reduce((sum,weight)=>sum+weight,0);
+ const multiplier=get('EXP_CANDY_MULT'),regionXP=object('REGION_XP')||{};
+ const pace=object('PACE'),growthFrom=get('XP_GROWTH_FROM'),growthExtra=get('XP_GROWTH_EXTRA');
+ const kanto=regions.find(region=>region.key==='kanto');
+ if(!items.length||!Array.isArray(towns)||!kanto?.ace||!finite(multiplier,0,10)||!finite(town?.chance,0,1)||
+  !finite(town?.minMs,0,3600000)||!finite(town?.weights?.item,1)||!finite(weightTotal,1)||
+  !finite(town?.itemWeights?.expCandy,1)||!Array.isArray(town.candySizes)||!town.candySizes.length||
+  !town.candySizes.every(weight=>finite(weight,1))||!finite(pace?.firstMin,1)||!finite(pace?.lastMin,pace.firstMin)||
+  !finite(pace?.chapters,2)||!finite(growthFrom,1)||!finite(growthExtra,.01))return null;
+ const chapterGrowth=(pace.lastMin/pace.firstMin)**(1/(pace.chapters-1));
+ const bands=[{from:growthFrom,step:kanto.ace[1]},...regions.filter(region=>region.base&&region.ace)
+  .map(region=>({from:region.base,step:region.ace[1]}))].sort((a,b)=>a.from-b.from);
+ const scale=(region,badges)=>{
+  const level=region.ace[0]+region.ace[1]*badges;
+  // The shop values candy at each size's badge level in the active region.
+  const growth=bands.reduce((result,{from,step},i)=>result*(chapterGrowth**(1/step)*growthExtra)**(
+   Math.max(0,Math.min(level,bands[i+1]?.from??Infinity)-from)),1);
+  return Math.floor(.8*level**2.4+10)*growth*(regionXP[region.key]??region.xp??1);
+ };
+ return {towns,minMs:town.minMs,chance:town.chance,itemRate:town.weights.item/weightTotal,
+  sizes:town.candySizes,bigBadges:items.find(([id])=>id==='exp-candy-big')?.[1].badges??8,
+  weights:Object.entries(town.itemWeights).filter(([,weight])=>finite(weight,0))
+   .map(([id,weight])=>({id,weight,badges:berryBadges[id]??0})),
+  hordeRegion:object('HORDE')?.REGION,
+  values:Object.fromEntries(regions.filter(region=>region.key&&region.ace).map(region=>[region.key,
+   items.map(([id,{xp,badges}])=>({id,badges,xp:Math.round(xp*multiplier*scale(region,badges)/scale(kanto,badges))}))]))};
+}
+function resourceGoldSteps(steps,ace,leagueTeams,candy,chapter){
+ let route=0;
+ const cleanId=id=>Number.isInteger(id)&&finite(id,1,9999999);
+ const heals=steps.filter(step=>step?.kind==='heal');
+ const towns=new Set(chapter.league?[]:heals.filter(step=>candy?.towns.includes(step.name)).map(step=>step.name));
+ const fallbackTown=candy&&!chapter.league&&!towns.size&&chapter.priorBadges>=candy.bigBadges?heals[0]:null;
+ return steps.flatMap(step=>{
+  if(step?.kind==='route'&&typeof step.name==='string')return [{kind:'route',route:route++,
+   wild:finite(step.wild,0,100)?step.wild:0,trainers:finite(step.trainers,0,100)?step.trainers:0,
+   item:step.item===true,classes:Array.isArray(step.classes)?step.classes.filter(key=>typeof key==='string'):[],
+   pool:Array.isArray(step.pool)?step.pool.filter(cleanId):[],
+   ...(Array.isArray(leagueTeams)?{leagueTeams:leagueTeams.map(entry=>(Array.isArray(entry?.team)?entry.team:[]).filter(cleanId))}:{})}];
+  if(step?.kind==='heal'||step?.kind==='berry')return [{kind:'rest',
+   ...(step.kind==='heal'&&(towns.delete(step.name)||step===fallbackTown)?{candyTown:true}:{})}];
+  if(step?.kind==='find'&&!step.once&&goldMoney(step.money)>0)return [{kind:'cash',money:goldMoney(step.money)}];
+  if(step?.kind==='find'&&!step.once&&/^exp-candy-/.test(step.item||''))return [{kind:'rest',candyItem:step.item,
+   count:finite(step.n,1,999)?step.n:1}];
+  if(step?.kind==='static'&&!step.once&&cleanId(step.id)){
+   const level=[step.level,step.lv,ace].find(value=>finite(value,1,100))||5;
+   return [{kind:'static',team:[[step.id,level]],power:finite(step.power,.25,5)?step.power:1,nocatch:!!step.nocatch}];
+  }
+  if(!['trainer','gym'].includes(step?.kind))return [];
+  const team=(Array.isArray(step.team)?step.team:[]).filter(pair=>Array.isArray(pair)&&cleanId(pair[0])&&finite(pair[1],1,100));
+  if(!team.length)return [];
+  return [{kind:step.kind,team,ace:step.ace??ace,badge:str(step.badge),champion:!!step.champion,
+   power:finite(step.power,.25,5)?step.power:1,reward:goldMoney(step.reward)}];
+ });
 }
 function parsePublicBundle(source,lang='',scriptUrl=''){
  if(typeof source!=='string'||source.length<10||source.length>MAX_SOURCE)throw Error('Bundle game trống hoặc vượt giới hạn.');
@@ -559,6 +644,9 @@ function parsePublicBundle(source,lang='',scriptUrl=''){
   if(Number.isInteger(mon?.id))pokemon[mon.id]={baby:!!mon.baby,legendary:!!(mon.legendary||mon.mythical)};
  }
  const regions=candidates(source,/\bREGIONS\s*:\s*\[\s*\{\s*key\s*:/g,'[',3).find(Array.isArray)||[];
+ const resourceGold=resourceGoldRules(source,regions);
+ const resourceCandy=resourceGold?resourceCandyRules(source,regions):null;
+ const leagueTeams=resourceGold?candidates(source,/\.LEAGUE_TEAMS\s*=\s*\{/g,'{',1)[0]:null;
  const roamer=candidates(source,/MIN_LEVEL\s*:\s*100\s*,\s*WEATHER\s*:\s*\{/g,'{',3).find(isObj)||{};
  let inherited='kanto';const chapData=candidates(source,/\bCHAPTERS\s*:\s*\[/g,'[',3).find(x=>Array.isArray(x)&&x.length>10&&x.some(v=>Array.isArray(v?.steps)))||[];
  const priorBadges={};
@@ -590,6 +678,10 @@ function parsePublicBundle(source,lang='',scriptUrl=''){
   const steps=Array.isArray(ch.steps)?ch.steps:[];
   o.league=!!ch.league;
   o.priorBadges=priorBadges[inherited]||0;
+  if(resourceGold){
+   const leader=o.league?steps.findLast(step=>step?.kind==='gym')?.leader:null;
+   o.gold=resourceGoldSteps(steps,ace,leader?leagueTeams?.[inherited+':'+leader]:null,resourceCandy,o);
+  }
   if(steps.some(s=>s?.kind==='gym'&&s.badge))priorBadges[inherited]=o.priorBadges+1;
   if(!o.league)o.berryRoutes=routeSteps.filter(s=>s.item===true).map(s=>({
    name:translate(s.name),day:!!s.day,night:!!s.night,tide:str(s.tide)
@@ -614,7 +706,7 @@ function parsePublicBundle(source,lang='',scriptUrl=''){
  const underground=undergroundCatalogue(source,dex,regions,chapData,evolutions);
  const recognized=Boolean(config||wc||chapters.length||Object.keys(names).length||underground);
  return {build:versions,gameVersion:parseGameVersion(source),readAt:Date.now(),recognized,encounterVersion:ENCOUNTER_VERSION,undergroundVersion:UNDERGROUND_VERSION,underground,conditionIcons,habitats,encounters,evolutions,pokemon,mapArt:{...parseMapArt(source,translate),version:MAP_ART_VERSION},raidConfig:config?{window:config.EVENT,drop:config.GEM,shiny:config.SHINY,hashMarker:source.includes('mraid:')}:null,raidOverrides,weather:wc,chapters,roamingWeather:roamer,names,
-  resourceLoopVersion:RESOURCE_LOOP_VERSION,resourceBerries:resourceBerryTable(source),
+  resourceLoopVersion:RESOURCE_LOOP_VERSION,resourceBerries:resourceBerryTable(source),resourceGold,resourceCandy,
   diagnostics:{raidConfig:!!config,hashMarker:source.includes('mraid:'),raidDefinitions:defs.length,weather:!!wc,chapters:chapters.length,names:Object.keys(names).length}};
 }
 
@@ -753,11 +845,20 @@ function farmRecommendations(model,player,now=Date.now(),records=R.loop){
    map.missingCount+=missing.length;
   }
  }
- return [...maps.values()].filter(map=>map.missingCount).sort((a,b)=>
+ const ranked=[...maps.values()].filter(map=>map.missingCount).sort((a,b)=>
   b.missingCount-a.missingCount||
   (b.until??Infinity)-(a.until??Infinity)||
   a.loc.chapter-b.loc.chapter||a.loc.place.localeCompare(b.loc.place)
- ).slice(0,3);
+ );
+ const seenTargets=new Set(),shortlist=[];
+ for(const map of ranked){
+  const key=JSON.stringify([...map.targets.keys()].sort());
+  if(seenTargets.has(key))continue;
+  seenTargets.add(key);
+  shortlist.push(map);
+  if(shortlist.length===3)break;
+ }
+ return shortlist;
 }
 function habitatSpecies(model,ch,route,habitat,id,previous){
  const cap={kanto:151,johto:251,hoenn:386,sinnoh:493,unova:649,kalos:721}[ch.region]||721;
@@ -955,6 +1056,31 @@ async function fetchLegendCalendar(now=Date.now(),fetchFile=fetch){
  return {day,bosses};
 }
 
+function combatProfile(mon,id,level){
+ const profile={id,level,rank:finite(mon.rank,0,5)?Math.floor(mon.rank):0,shiny:mon.shiny===true||mon.shiny===1};
+ if(isObj(mon.taste))profile.taste={down:BATTLE_STATS.includes(mon.taste.h)?mon.taste.h:null,
+  up:Object.fromEntries(BATTLE_STATS.filter(stat=>finite(mon.taste.up?.[stat],0,25)).map(stat=>[stat,mon.taste.up[stat]]))};
+ if(Array.isArray(mon.ban)&&mon.ban.length)profile.ban=mon.ban.filter(key=>typeof key==='string'&&key.length<=64).slice(0,150).sort();
+ return profile;
+}
+function resourceRoster(save){
+ const region=value=>value==='kanto2'?'johto':own(REGIONS,value)?value:'kanto';
+ const busy=new Set((Array.isArray(save.candy?.run?.mons)?save.candy.run.mons:[]).map(mon=>String(mon?.src)));
+ const mons=[],seen=new Set(),copies=new Set();
+ for(const mon of save.mons.slice(0,100000)){
+  const id=Number(mon?.id),level=Number(mon?.level??mon?.lv),uid=String(mon?.uid??'');
+  if(!Number.isSafeInteger(id)||!finite(id,1,9999999)||!Number.isInteger(level)||!finite(level,1,100)||
+   !uid||mon.lent||seen.has(uid)||busy.has(uid))continue;
+  seen.add(uid);
+  const entry={...combatProfile(mon,id,level),region:region(mon.reg)};
+  const signature=JSON.stringify(entry);
+  if(copies.has(signature))continue;
+  copies.add(signature);
+  mons.push(entry);
+ }
+ const link=save.link&&own(REGIONS,save.link.to)?{to:save.link.to,from:region(save.link.from)}:null;
+ return {mons,link};
+}
 function undergroundPlayer(save,now){
  const today=calendarDate(parisDay(now));
  const used=save.under?.day===today&&isObj(save.under.used)?save.under.used:{};
@@ -968,11 +1094,7 @@ function undergroundPlayer(save,now){
   if(!Number.isSafeInteger(id)||!finite(id,1,9999999)||!Number.isInteger(level)||!finite(level,1,100)||!uid||seen.has(uid))continue;
   seen.add(uid);
   if((own(used,uid)&&used[uid])||busy.has(uid)||(link&&((region(mon.reg)===link.to)!==(region('sinnoh')===link.to))))continue;
-  const taste=isObj(mon.taste)?{down:BATTLE_STATS.includes(mon.taste.h)?mon.taste.h:null,
-   up:Object.fromEntries(BATTLE_STATS.filter(stat=>finite(mon.taste.up?.[stat],0,25)).map(stat=>[stat,mon.taste.up[stat]]))}:null;
-  const profile={id,level,rank:finite(mon.rank,0,5)?Math.floor(mon.rank):0,shiny:mon.shiny===true||mon.shiny===1};
-  if(taste)profile.taste=taste;
-  if(Array.isArray(mon.ban)&&mon.ban.length)profile.ban=mon.ban.filter(key=>typeof key==='string'&&key.length<=64).slice(0,150).sort();
+  const profile=combatProfile(mon,id,level);
   // Six bays of three is the largest set of simultaneous suggestions.
   const signature=JSON.stringify(profile),count=copies.get(signature)||0;
   if(count>=18)continue;
@@ -1064,6 +1186,7 @@ function parsePlayer(raw,capturedAt=Date.now()){
  const roam=[];for(const [id,r] of Object.entries(s.roam?.at||{})){if(/^\d{1,7}$/.test(id)&&finite(Number(r?.ch),0,10000)&&finite(Number(r?.until),0,9e15))roam.push({id,chapter:Number(r.ch),until:Number(r.until)});}
  const unlocked=finite(Number(s.adv.unlocked),0,10000)?Number(s.adv.unlocked):null;
  const kalosLeagueDone=unlocked>100||(Array.isArray(s.adv.badges)&&s.adv.badges.includes('Maître Kalos'));
+ const goldRoster=resourceRoster(s);
  const stoneSpots=safeObject(),battles=Math.max(0,Math.floor(Number(s.stats?.battles)||0));
  for(const {key,kind} of R.loop)if(kind==='spot'){
   const last=s.mega?.qb?.[key];
@@ -1071,7 +1194,7 @@ function parsePlayer(raw,capturedAt=Date.now()){
   const battlesLeft=finite(last,0,battles)?Math.max(0,15-(battles-last)):0;
   stoneSpots[key]={waiting,battlesLeft};
  }
- return {ok:true,status:'Đã đọc save cục bộ',capturedAt,underground:undergroundPlayer(s,capturedAt),chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam};
+ return {ok:true,status:'Đã đọc save cục bộ',capturedAt,resourceRoster:goldRoster,underground:undergroundPlayer(s,capturedAt),chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam};
 }
 function nameOf(id,model){return model?.names?.[id]||byId.get(Number(id))?.name||'#'+id;}
 function pokemonRegion(id){

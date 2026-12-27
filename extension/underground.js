@@ -73,6 +73,44 @@ function ownedSpecies(catalogue,forms,id){
  return catalogue.species[id]||
   (form&&stats.every(stat=>form.stats?.[stat]>0)?{...form,learn:catalogue.species[form.baseId]?.learn||[]}:null);
 }
+// A Legendary Mega uses both team slots.
+const MEGA=1,LEGENDARY=2;
+function teamLimits(pokemon,species,id,form){
+ const baseId=species.baseId??form?.baseId;
+ const legendary=species.legendary||form?.legendary||pokemon?.[id]?.legendary||pokemon?.[baseId]?.legendary;
+ return (species.mega||form?.mega?MEGA:0)|(legendary?LEGENDARY:0);
+}
+function teamShortlist(entries,size,perGroup){
+ const shortlist=new Set(entries.slice(0,size));
+ for(const limits of [0,MEGA,LEGENDARY,MEGA|LEGENDARY]){
+  for(const member of entries.filter(entry=>entry.limits===limits).slice(0,perGroup))shortlist.add(member);
+ }
+ return shortlist;
+}
+function legalTriple([a,b,c]){
+ return !(a.limits&b.limits||a.limits&c.limits||b.limits&c.limits);
+}
+function fallbackTeams(roster,limit){
+ const [ordinary,megas,legends,both]=[0,MEGA,LEGENDARY,MEGA|LEGENDARY]
+  .map(limits=>roster.filter(member=>member.limits===limits).map(member=>member.index));
+ for(let count=Math.min(limit,Math.floor(roster.length/3));count>0;count--){
+  const megaCount=Math.min(count,megas.length),legendCount=Math.min(count,legends.length);
+  // Pair separate Megas and Legendaries first. Dual forms can fill teams with both slots free.
+  const bothStart=Math.max(megaCount,legendCount),bothCount=Math.min(count-bothStart,both.length);
+  if(ordinary.length+megaCount+legendCount+bothCount<3*count)continue;
+  let nextOrdinary=0;
+  return Array.from({length:count},(_,i)=>{
+   const team=[];
+   if(i<legendCount)team.push(legends[i]);
+   if(i<megaCount)team.push(megas[i]);
+   if(i>=bothStart&&i-bothStart<bothCount)team.push(both[i-bothStart]);
+   const start=nextOrdinary;
+   nextOrdinary+=3-team.length;
+   return [...ordinary.slice(start,nextOrdinary),...team];
+  });
+ }
+ return [];
+}
 function ownedFighter(catalogue,species,mon){
  return fighter(species,mon.level,catalogue.rankMultiplier**mon.rank*(mon.shiny?1.1:1),mon.taste,mon.ban,catalogue);
 }
@@ -133,7 +171,7 @@ function caveOptions(model,player,cave,roster,baseline,starts){
   const ratings=foes.map(({foe})=>matchup(entry.fighter,foe,chart));
   return {...entry,ratings,average:sum(ratings.map((value,i)=>value*foes[i].weight))};
  }).sort((a,b)=>b.average-a.average||a.index-b.index);
- const shortlist=new Set([...candidates.slice(0,14),...candidates.filter(candidate=>!candidate.mega).slice(0,3)]);
+ const shortlist=teamShortlist(candidates,14,3);
  // Keep specialists even when their overall matchup average is lower.
  const counters=new Map();
  for(let i=0;i<foes.length;i++){
@@ -159,7 +197,7 @@ function caveOptions(model,player,cave,roster,baseline,starts){
  function* triples(entries){
   for(let i=0;i<entries.length-2;i++)for(let j=i+1;j<entries.length-1;j++)for(let k=j+1;k<entries.length;k++){
    const team=[entries[i],entries[j],entries[k]];
-   if(team.filter(member=>member.mega).length<=1)yield score(team);
+   if(legalTriple(team))yield score(team);
   }
  }
  const options=[...triples(pool)].sort((a,b)=>b.loot-a.loot||b.rating-a.rating);
@@ -178,12 +216,12 @@ function caveOptions(model,player,cave,roster,baseline,starts){
  });
  const evaluate=indices=>{
   const team=indices.map(index=>byIndex.get(index));
-  return team.filter(member=>member.mega).length<=1?score(team):null;
+  return legalTriple(team)?score(team):null;
  };
  function* alternatives(used,incumbent){
   const available=candidates.filter(candidate=>!used.has(candidate.index));
-  const local=new Set([...available.slice(0,14),...available.filter(candidate=>!candidate.mega).slice(0,3),
-   ...pool.filter(candidate=>!used.has(candidate.index))]);
+  const local=teamShortlist(available,14,3);
+  for(const candidate of pool)if(!used.has(candidate.index))local.add(candidate);
   yield* triples([...local]);
   if(!incumbent)return;
   // Try every eligible individual, including those outside both shortlists.
@@ -291,17 +329,9 @@ function planCaves(model,player,caves,remaining,reference=[]){
   if(!species)return [];
   const form=forms.get(mon.id),name=model.names?.[mon.id]||form?.name||species.name;
   const {id,level,rank,shiny}=mon;
-  return [{index,mega:!!(species.mega||form?.mega),fighter:ownedFighter(catalogue,species,mon),display:{id,name,level,rank,shiny,individual:mon}}];
+  return [{index,limits:teamLimits(model.pokemon,species,mon.id,form),fighter:ownedFighter(catalogue,species,mon),display:{id,name,level,rank,shiny,individual:mon}}];
  });
- const regular=roster.filter(mon=>!mon.mega).map(mon=>mon.index);
- const mega=roster.filter(mon=>mon.mega).map(mon=>mon.index);
- // Disjoint legal fallback teams ensure the search can fill every feasible trip.
- const baseline=[];
- while(baseline.length<Math.min(remaining,caves.length)&&regular.length>=2&&regular.length+mega.length>=3){
-  const team=regular.splice(0,2);
-  team.push(mega.length?mega.shift():regular.shift());
-  baseline.push(team);
- }
+ const baseline=fallbackTeams(roster,Math.min(remaining,caves.length));
  if(!baseline.length)return new Map();
  const unlocked=catalogue.startFloors.filter(floor=>floor===1||floor<=player.underground.best);
  const starts=Array.from({length:401},(_,index)=>{
@@ -314,12 +344,17 @@ function planCaves(model,player,caves,remaining,reference=[]){
  const plan=refineAllocation(bestAllocation(options,Math.min(baseline.length,options.length)),options);
  return new Map([...plan].sort(([a],[b])=>a.localeCompare(b)));
 }
-const api={bestStart,caveGroups,planCaves};
+const api={bestStart,caveGroups,planCaves,combat:{fighter,damage,ownedFighter,ownedSpecies,teamLimits,teamShortlist}};
 if(typeof module!=='undefined')module.exports=api;
 else root.MegaUnderground=api;
 if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){
  root.onmessage=({data})=>{
-  try{root.postMessage({plan:planCaves(...data)});}
+  try{
+   if(data?.kind==='resource'){
+    if(!root.MegaResourceLoop)importScripts('resource-loop.js');
+    root.postMessage({plan:root.MegaResourceLoop.personalLoops(data.model,data.player,data.options).slice(0,3)});
+   }else root.postMessage({plan:planCaves(...data)});
+  }
   catch{root.postMessage({error:true});}
  };
 }

@@ -1,5 +1,5 @@
-- Thêm Underground, gợi ý đội theo hang và mục tiêu.
-- Tạm ẩn Loop tài nguyên.
-- Mega Raid hiện trạng thái đá Normal và Shiny. Bảng chỉ cập nhật các dòng thay đổi, đồng hồ vẫn chạy mỗi giây.
-- Mega Loop tính riêng đá Normal và Shiny còn thiếu. Nhóm Mega giữ trạng thái mở khi chuyển mục.
-- Tự tra và lưu phiên bản game của bài đội hình cũ. Thêm nút báo lỗi và cải thiện gửi báo cáo đội hình.
+- Mở Loop tài nguyên, gợi ý map farm Tiền, Kẹo EXP và Berry theo tiến độ đã đồng bộ.
+- Thêm Underground, gợi ý đội hình theo hang và mục tiêu.
+- Mega Legendary hiển thị boss hiện tại hoặc sắp tới theo lịch game. Hướng dẫn dùng tên địa điểm có thể chọn trong game.
+- Mega Raid và Mega Loop tách đá Normal và Shiny. Top đội hình cải thiện thông tin phiên bản game và gửi báo cáo.
+- Menu điện thoại gọn hơn, dễ mở và đóng.

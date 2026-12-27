@@ -72,6 +72,7 @@ async function storeObservation(m,sender){
  // Avoid overwriting valid data from an active game tab with an empty startup/redirect tab.
  const saved=old[K.player];
  if(saved?.ok&&saved.capturedAt>capturedAt)return {ok:false,message:'Bỏ qua bản đọc cũ hơn tiến độ đã lưu.'};
+ if(saved?.resourceRoster&&player.ok&&!player.resourceRoster)return {ok:false,message:'Tab game cần cập nhật bộ đọc đội hình.'};
  const write={[K.link]:link};if(player.ok||!saved?.ok)write[K.player]=player;
  await extensionAPI.storage.local.set(write);
  if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.undergroundVersion!==G.UNDERGROUND_VERSION||old[K.model]?.resourceLoopVersion!==G.RESOURCE_LOOP_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
@@ -87,7 +88,8 @@ async function refreshPlayer(){
  for(const tab of tabs.sort((a,b)=>Number(b.active)-Number(a.active)||(b.lastAccessed||0)-(a.lastAccessed||0))){
   const startedAt=Date.now(),requestId=crypto.randomUUID();
   const read=()=>syncTimeout(extensionAPI.tabs.sendMessage(tab.id,{type:'megadesk-read-progress',requestId},{frameId:0}));
-  const fresh=result=>result?.weatherReader===true&&result.undergroundReader===G.UNDERGROUND_VERSION&&result.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
+  const fresh=result=>result?.weatherReader===true&&result.undergroundReader===G.UNDERGROUND_VERSION&&
+   result.resourceReader===G.RESOURCE_LOOP_VERSION&&result.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
   try{
    let result;
    try{result=await read();}catch{ /* Restore the reader below without reloading the game. */ }

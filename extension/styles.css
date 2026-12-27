@@ -135,6 +135,7 @@ body:has(.guide-dialog[open]){overflow:hidden}
 .guide-step-card{padding:20px 16px 14px;border:1px solid var(--border);border-radius:11px;background:var(--bg);text-align:center}
 .guide-step-content{min-height:225px}
 .guide-visual{display:flex;align-items:center;justify-content:center;height:108px;margin-bottom:16px}
+.guide-visual:empty{display:none}
 .guide-pokemon-row{display:flex;justify-content:center;gap:16px;width:100%}
 .guide-pokemon-row figure{display:grid;justify-items:center;align-content:center;gap:6px;flex:0 1 90px;min-width:0;margin:0}
 .guide-pokemon-row figcaption{font-size:11px;font-weight:600}
@@ -289,19 +290,31 @@ p{margin:0}
 .resource-select{position:relative;min-width:0}
 .resource-select-icon{position:absolute;inset-inline-start:9px;inset-block:0;display:grid;place-items:center;pointer-events:none}
 .desk .resource-select:has(.asset-frame) select{padding-inline-start:37px}
+.resource-berry-picker{position:relative;min-width:0}
+.resource-berry-picker button{appearance:none;display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:6px 9px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--text);font-size:13px;text-align:start}
+#resource-berry{border-color:var(--border);background:var(--surface)}
+#resource-berry[aria-expanded=true]{border-color:var(--accent-ink)}
+.resource-berry-options:not([hidden]){position:absolute;z-index:4;inset-inline:0;top:calc(100% + 4px);display:grid;gap:2px;max-height:min(264px,36vh);overflow:auto;scrollbar-width:thin;padding:4px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+.resource-berry-options button:focus-visible{outline-offset:-2px}
+.resource-berry-options button:hover{background:var(--surface-alt)}
+.resource-berry-options button[aria-pressed=true]{background:var(--accent-wash);color:var(--accent-ink)}
+.resource-berry-chevron{margin-inline-start:auto;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .resource-results,.resource-grid{display:grid;gap:10px}
 .resource-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-.resource-card,.resource-shop{min-width:0}
-.resource-card-title h3,.resource-shop h3{margin:0;font-size:16px}
-.resource-source,.resource-shop p,.resource-route-list{margin:0;font-size:13px}
+.resource-card{min-width:0}
+.resource-card-title h3{margin:0;font-size:16px}
+.resource-source,.resource-route-list{margin:0;font-size:13px}
 .resource-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
 .resource-stats dt{color:var(--muted);font-size:12px}
 .resource-stats dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
-.resource-stats dd,.resource-shop h3,.resource-shop p{display:flex;align-items:center;gap:5px}
+.resource-stats dd{display:flex;align-items:center;gap:5px}
 .resource-money-icon{overflow:hidden}
 /* The game uses six 32×32 frames for the money pickup animation. Show the first. */
 .asset-frame.resource-money-icon img{position:absolute;inset:0 auto auto 0;width:600%;height:100%;max-width:none}
-.resource-route-list,.resource-shop p{margin-top:8px}
+.resource-route-list{margin-top:8px}
+.resource-team{margin-top:12px;border-top:1px solid var(--border);padding-top:8px}
+.resource-team h4{margin:0;font-size:13px}
+.resource-team .underground-team{margin-top:6px}
 @media(max-width:520px){.resource-controls .field:not([hidden]){flex-basis:100%}}
 .panel-subtitle{font-size:12px;color:var(--muted);margin-top:4px}
 .filters{display:flex;gap:8px;align-items:center;padding:0 14px 10px;flex-wrap:wrap;font-size:13px}
@@ -407,7 +420,7 @@ td:last-child,th:last-child{padding-right:12px}
  .panel-head:has(>.underground-start-modes)>.panel-title{flex-basis:100%}
  .underground-start-modes button{padding-inline:8px;font-size:12px}
 }
-.underground-content p,.underground-mon-details h3{margin:0}
+.underground-content p,.underground-mon-details :is(h3,p){margin:0}
 .underground-caves{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
 .underground-cave{min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .underground-cave-scene{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;background:var(--surface-alt)}
@@ -426,7 +439,7 @@ td:last-child,th:last-child{padding-right:12px}
 .underground-lineup p{flex:1;min-width:110px}
 .underground-team{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .underground-mon{position:relative;display:grid;place-items:center;gap:1px;width:60px;min-height:62px;padding:8px 2px 3px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:11px}
-.underground-mon:hover,.underground-mon[aria-expanded=true]{border-color:var(--accent-ink);background:var(--accent-wash)}
+button.underground-mon:hover,.underground-mon[aria-expanded=true]{border-color:var(--accent-ink);background:var(--accent-wash)}
 .underground-mon .pokemon-sprite{background:transparent}
 .underground-mon-rank,.underground-mon-shiny{position:absolute;top:4px;font-size:10px;line-height:1}
 .underground-mon-rank{left:4px;font-weight:750;color:var(--accent-ink)}
@@ -435,6 +448,7 @@ td:last-child,th:last-child{padding-right:12px}
 .underground-no-art{display:grid;place-items:center;height:34px}
 .underground-empty-slot{display:grid;place-items:center;width:60px;min-height:62px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface-alt);color:var(--muted)}
 .underground-mon-details:not([hidden]){display:grid;gap:5px;margin:0 8px 8px;padding:8px;border-radius:var(--radius);background:var(--surface-alt)}
+.resource-team .underground-mon-details:not([hidden]){margin:8px 0 0}
 .underground-mon-details h3{font-size:14px}
 .underground-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:5px;margin:3px 0 0;font-size:12px}
 .underground-stats dt{color:var(--muted)}
@@ -713,7 +727,7 @@ dialog::backdrop{background:#0c2328aa}
  .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-inline:10px}
  .filters>*{max-width:100%}
  .filters input[type=search]{grid-column:1/-1;width:100%;min-width:0}
- .desk input:not([type=checkbox]):not([type=color]),.desk select,.desk textarea{min-height:44px;font-size:16px}
+ .desk input:not([type=checkbox]):not([type=color]),.desk select,.desk textarea,.desk .resource-berry-picker button{min-height:44px;font-size:16px}
  .desk .filters select{width:100%}
  .desk .check-row{min-height:44px}
  .desk input[type=checkbox]{width:20px;height:20px;flex:none}

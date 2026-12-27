@@ -268,13 +268,13 @@ vm.runInContext(`
   next.listeners.click();
   if(!text().includes('Icicle Badge')||!text().includes('Snowpoint Temple'))throw Error('temple step missing');
   next.listeners.click();
-  if(!text().includes('Show Pokémon')||images().length!==3)throw Error('door action missing');
+  if(!text().includes('Show a Pokémon')||images().length!==3)throw Error('door action missing');
   next.listeners.click();
   if(!images()[0]?.attrs.src.endsWith('/pokemon/486.png')||!text().includes('cấp 100')||!next.textContent.includes('Xem lại'))throw Error('catch step missing');
   next.listeners.click();
   if(!previous.disabled||!header.textContent.includes('Bước 1 / 4'))throw Error('restart failed');
   tabs.children[2].listeners.click();
-  if(tabs.children[2].attrs['aria-current']!=='step'||!text().includes('Show Pokémon'))throw Error('step tabs failed');
+  if(tabs.children[2].attrs['aria-current']!=='step'||!text().includes('Show a Pokémon'))throw Error('step tabs failed');
   previous.listeners.click();
   if(!header.textContent.includes('Bước 2 / 4'))throw Error('previous step failed');
   header.children[2].listeners.click();
@@ -305,16 +305,19 @@ vm.runInContext(`
  const savedGuideQuery=q,savedGuideGraphics=prefs.settings.graphics;
  try{
   prefs.settings.graphics=true;
-  if(guideLibrary.length!==28)throw Error('collected guide count');
+  if(guideLibrary.length!==29)throw Error('collected guide count');
   if(new Set(guideLibrary.map(guide=>guide.id)).size!==guideLibrary.length)throw Error('duplicate guide IDs');
   for(const guide of guideLibrary){
    if(!guide.name||!guide.map||!guide.region||guide.steps.length<2||guide.steps.length>4)throw Error('incomplete guide '+guide.id);
    if(!guide.pokemon.some(pokemon=>pokemon.id===guide.targetId))throw Error('target missing from guide '+guide.id);
    if(guide.pokemon.some(pokemon=>!pokemon.name||!Number.isInteger(pokemon.id)))throw Error('invalid Pokemon in '+guide.id);
    if(!matchingGuides(guide.name).some(found=>found.id===guide.id)||!matchingGuides(guide.map).some(found=>found.id===guide.id))throw Error('guide is not searchable '+guide.id);
+   const automaticRoute=/\\b(?:routes?|chapter|ch\\.)\\s*\\d/i;
+   if(automaticRoute.test(guide.map))throw Error('guide card points to an automatic route '+guide.id);
    for(const step of guide.steps){
     if(!step.label||!step.title||!step.detail)throw Error('missing step content '+guide.id);
-    if(Boolean(step.pokemon)===Boolean(step.places))throw Error('step must have one visual '+guide.id);
+    if(step.pokemon&&step.places)throw Error('step has conflicting visuals '+guide.id);
+    if([step.label,step.title,step.detail,...(step.places||[])].some(value=>automaticRoute.test(value)))throw Error('guide step points to an automatic route '+guide.id);
     if(step.pokemon?.some(id=>!guide.pokemon.some(pokemon=>pokemon.id===id)))throw Error('unknown step Pokemon '+guide.id);
    }
    openGuide(guide.id);
@@ -351,7 +354,7 @@ vm.runInContext(`
  }finally{q=savedGuideQuery;prefs.settings.graphics=savedGuideGraphics;$('guide-dialog').close();}
  }
 `,context);
-console.log('PASS — all 28 collected guides, Pokemon references, step navigation and special conditions');
+console.log('PASS — all 29 collected guides, Pokemon references, step navigation and special conditions');
 vm.runInContext(`
  {
  const oldData=data,oldView=view,oldQuery=q,oldRegion=region,oldHideOwned=hideOwnedGuides;
@@ -374,8 +377,11 @@ vm.runInContext(`
   const toggle=walk(page).find(node=>node.tagName==='INPUT'&&node.attrs.type==='checkbox');
   toggle.listeners.change({target:{checked:true}});
   if(!hideOwnedGuides||visible('Regigigas')||!visible('Gyarados đỏ')||!visible('Manaphy & Phione')||!visible('Carbink & Diancie')||!visible('Shoal Cave · Ice Room'))throw Error('ownership filter semantics');
+  if(!visible('Shiny Manaphy'))throw Error('regular Manaphy must not hide the Shiny guide');
   synced.mons.push({id:130,normal:0,shiny:1},{id:489,normal:0,shiny:1},{id:719,normal:1,shiny:0});
   if(visible('Gyarados đỏ')||visible('Manaphy & Phione')||visible('Carbink & Diancie'))throw Error('updated ownership not applied');
+  synced.mons.find(mon=>mon.id===490).shiny=1;
+  if(visible('Shiny Manaphy'))throw Error('Shiny Manaphy must hide the Shiny guide');
   if(guideOwned(guide('regigigas'),{ok:true,mons:[{id:486,normal:0,shiny:0}]}))throw Error('zero-count row is not owned');
   for(const unknown of [null,{ok:false,mons:synced.mons},{ok:true}]){
    data[K.player]=unknown;

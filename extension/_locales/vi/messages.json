@@ -290,8 +290,8 @@
   "report_a_web_issue": {
     "message": "Báo lỗi web ↗"
   },
-  "version_1_2_4": {
-    "message": "Phiên bản 1.2.4"
+  "version_1_2_5": {
+    "message": "Phiên bản 1.2.5"
   },
   "open_navigation_menu": {
     "message": "Mở menu điều hướng"
@@ -1669,10 +1669,10 @@
     "message": "Đến đền"
   },
   "guide_regigigas_2_title": {
-    "message": "Tới bia đá trong đền"
+    "message": "Đọc bia tại Snowpoint Temple"
   },
   "guide_regigigas_2_detail": {
-    "message": "Tại khu vực Icicle Badge của Sinnoh, tìm Snowpoint Temple rồi vào phòng bia đá."
+    "message": "Vào Progress → Sinnoh → GYMS. Chọn Snowpoint Temple ở dưới Icicle Badge rồi bấm Read the inscription."
   },
   "guide_regigigas_3_label": {
     "message": "Mở cửa"
@@ -1681,16 +1681,16 @@
     "message": "Chọn một trong ba Regi"
   },
   "guide_regigigas_3_detail": {
-    "message": "Bấm Show Pokémon, chọn bất kỳ Pokémon nào ở trên. Giữ đủ cả ba trong đội để cửa mở."
+    "message": "Bấm Show a Pokémon, chọn bất kỳ Pokémon nào ở trên. Giữ đủ cả ba trong đội để cửa mở."
   },
   "guide_regigigas_4_label": {
     "message": "Bắt Regigigas"
   },
   "guide_regigigas_4_title": {
-    "message": "Vào khu vực Regigigas"
+    "message": "Chọn Regigigas"
   },
   "guide_regigigas_4_detail": {
-    "message": "Đi qua cửa đã mở tới khu vực huyền thoại Snowpoint Temple để gặp và bắt Regigigas cấp 100."
+    "message": "Sau khi mở cửa, chọn Regigigas trong GYMS rồi bấm Fight để gặp Regigigas cấp 100."
   },
   "guide_regirock_1_label": {
     "message": "Chuẩn bị"
@@ -1705,10 +1705,10 @@
     "message": "Đến đền"
   },
   "guide_regirock_2_title": {
-    "message": "Vào phòng bia đá Desert Ruins"
+    "message": "Đọc bia tại Desert Ruins"
   },
   "guide_regirock_2_detail": {
-    "message": "Tìm Desert Ruins ở gần Route 111 rồi vào phòng bia đá."
+    "message": "Vào Progress → Hoenn → GYMS. Chọn Desert Ruins ở dưới Balance Badge rồi bấm Read the inscription."
   },
   "guide_regirock_3_label": {
     "message": "Mở cửa"
@@ -1717,16 +1717,16 @@
     "message": "Cho bia đá xem Pokémon hệ Fighting"
   },
   "guide_regirock_3_detail": {
-    "message": "Bấm Show Pokémon và chọn Pokémon hệ Fighting. Cửa mở để tiếp cận Regirock."
+    "message": "Bấm Show a Pokémon rồi chọn Pokémon hệ Fighting. Sau khi cửa mở, chọn Regirock trong GYMS và bấm Fight."
   },
   "guide_regice_1_label": {
     "message": "Đến hang"
   },
   "guide_regice_1_title": {
-    "message": "Tìm phòng bia đá Island Cave"
+    "message": "Đọc bia tại Island Cave"
   },
   "guide_regice_1_detail": {
-    "message": "Có Knuckle Badge, tới Island Cave gần Routes 105–106."
+    "message": "Sau khi có Knuckle Badge, vào Progress → Hoenn → GYMS. Chọn Island Cave ở dưới Knuckle Badge rồi bấm Read the inscription."
   },
   "guide_regice_2_label": {
     "message": "Chờ"
@@ -1741,10 +1741,10 @@
     "message": "Qua cửa"
   },
   "guide_regice_3_title": {
-    "message": "Vào khu vực Regice"
+    "message": "Chọn Regice"
   },
   "guide_regice_3_detail": {
-    "message": "Hết thời gian chờ, cửa tự mở. Tiếp tục vào khu vực Regice để bắt."
+    "message": "Khi hết 120 giây, chọn Regice trong GYMS rồi bấm Fight."
   },
   "guide_registeel_1_label": {
     "message": "Chuẩn bị"
@@ -1759,10 +1759,10 @@
     "message": "Đến mộ"
   },
   "guide_registeel_2_title": {
-    "message": "Vào phòng bia đá Ancient Tomb"
+    "message": "Đọc bia tại Ancient Tomb"
   },
   "guide_registeel_2_detail": {
-    "message": "Tìm Ancient Tomb ở gần Route 120."
+    "message": "Vào Progress → Hoenn → GYMS. Chọn Ancient Tomb ở dưới Feather Badge rồi bấm Read the inscription."
   },
   "guide_registeel_3_label": {
     "message": "Mở cửa"
@@ -1771,7 +1771,7 @@
     "message": "Cho bia đá xem Pokémon hệ Flying"
   },
   "guide_registeel_3_detail": {
-    "message": "Bấm Show Pokémon và chọn Pokémon hệ Flying để mở cửa tới Registeel."
+    "message": "Bấm Show a Pokémon rồi chọn Pokémon hệ Flying. Sau khi cửa mở, chọn Registeel trong GYMS và bấm Fight."
   },
   "guide_keldeo_1_label": {
     "message": "Chuẩn bị"
@@ -1786,10 +1786,10 @@
     "message": "Đến đền"
   },
   "guide_keldeo_2_title": {
-    "message": "Tìm bia đá tại Moor of Icirrus"
+    "message": "Đọc bia tại Moor of Icirrus"
   },
   "guide_keldeo_2_detail": {
-    "message": "Vào phòng bia đá có dòng The three swords."
+    "message": "Vào Progress → Unova → GYMS. Chọn Moor of Icirrus ở dưới Dragonspiral Tower rồi bấm Read the inscription."
   },
   "guide_keldeo_3_label": {
     "message": "Mở cửa"
@@ -1798,7 +1798,7 @@
     "message": "Chọn một trong ba kiếm sĩ"
   },
   "guide_keldeo_3_detail": {
-    "message": "Bấm Show Pokémon và chọn một trong ba. Giữ đủ bộ ba trong đội để mở cửa tới Keldeo."
+    "message": "Bấm Show a Pokémon rồi chọn một trong ba kiếm sĩ. Sau khi cửa mở, chọn Keldeo trong GYMS và bấm Fight."
   },
   "guide_landorus_1_label": {
     "message": "Chuẩn bị"
@@ -1813,10 +1813,10 @@
     "message": "Đến đền"
   },
   "guide_landorus_2_title": {
-    "message": "Vào phòng bia đá Abundant Shrine"
+    "message": "Đọc bia tại Abundant Shrine"
   },
   "guide_landorus_2_detail": {
-    "message": "Tới bia đá có dòng The wind and the lightning."
+    "message": "Vào Progress → Unova → GYMS. Chọn Abundant Shrine ở dưới Giant Chasm rồi bấm Read the inscription."
   },
   "guide_landorus_3_label": {
     "message": "Mở cửa"
@@ -1825,7 +1825,7 @@
     "message": "Cho bia đá xem một trong hai"
   },
   "guide_landorus_3_detail": {
-    "message": "Bấm Show Pokémon, chọn Tornadus hoặc Thundurus. Khi cả hai ở trong đội, cửa tới Landorus mở."
+    "message": "Bấm Show a Pokémon rồi chọn Tornadus hoặc Thundurus. Sau khi cửa mở, chọn Landorus trong GYMS và bấm Fight."
   },
   "guide_cubone_title": {
     "message": "Nhận Cubone"
@@ -1834,19 +1834,19 @@
     "message": "Lấy kính"
   },
   "guide_cubone_1_title": {
-    "message": "Hoàn thành Team Rocket Hideout"
+    "message": "Chọn Marsh Badge để lấy Silph Scope"
   },
   "guide_cubone_1_detail": {
-    "message": "Hoàn thành phần Team Rocket Hideout ở Saffron City, Chapter 6 để nhận Silph Scope."
+    "message": "Vào Progress → Kanto → GYMS → Marsh Badge, rồi bấm Continue hoặc Replay the Chapter. Chơi đến khi nhận Silph Scope."
   },
   "guide_cubone_2_label": {
     "message": "Quay lại"
   },
   "guide_cubone_2_title": {
-    "message": "Trở lại Pokémon Tower"
+    "message": "Chọn lại Soul Badge"
   },
   "guide_cubone_2_detail": {
-    "message": "Quay về Pokémon Tower ở Chapter 5. Silph Scope giúp nhận diện các Pokémon bị che khuất."
+    "message": "Vào Progress → Kanto → GYMS → Soul Badge, rồi bấm Continue hoặc Replay the Chapter. Silph Scope giúp nhận diện Pokémon bị che khuất."
   },
   "guide_cubone_3_label": {
     "message": "Nhận Cubone"
@@ -1861,10 +1861,10 @@
     "message": "Cốt truyện"
   },
   "guide_kecleon_1_title": {
-    "message": "Theo cốt truyện Feather Badge"
+    "message": "Chọn Feather Badge để lấy Devon Scope"
   },
   "guide_kecleon_1_detail": {
-    "message": "Tiến tới Chapter 38 và đi qua sự kiện với Steven ở Route 120 để mở Devon Scope."
+    "message": "Vào Progress → Hoenn → GYMS → Feather Badge, rồi bấm Continue hoặc Replay the Chapter. Chơi đến sự kiện với Steven để mở Devon Scope."
   },
   "guide_kecleon_2_label": {
     "message": "Hiện hình"
@@ -1873,16 +1873,16 @@
     "message": "Hoàn thành sự kiện Devon Scope"
   },
   "guide_kecleon_2_detail": {
-    "message": "Sau sự kiện, Kecleon ẩn trên các route liên quan được hiện ra."
+    "message": "Sau sự kiện, Devon Scope giúp Kecleon ẩn xuất hiện."
   },
   "guide_kecleon_3_label": {
     "message": "Tìm bắt"
   },
   "guide_kecleon_3_title": {
-    "message": "Khám phá Routes 119, 120 hoặc 123"
+    "message": "Chơi lại Feather Badge"
   },
   "guide_kecleon_3_detail": {
-    "message": "Quay lại một trong ba route để gặp và bắt Kecleon."
+    "message": "Tại Hoenn → GYMS, chọn Feather Badge rồi bấm Replay the Chapter để gặp và bắt Kecleon."
   },
   "guide_shoal_cave_title": {
     "message": "Mở Ice Room"
@@ -1891,10 +1891,10 @@
     "message": "Đến hang"
   },
   "guide_shoal_cave_1_title": {
-    "message": "Tới Shoal Cave ở Chapter 40"
+    "message": "Chọn Mind Badge"
   },
   "guide_shoal_cave_1_detail": {
-    "message": "Mở khu vực Mind Badge rồi tới Shoal Cave."
+    "message": "Vào Progress → Hoenn → GYMS, chọn Mind Badge."
   },
   "guide_shoal_cave_2_label": {
     "message": "Nước rút"
@@ -1903,7 +1903,7 @@
     "message": "Đợi Low Tide"
   },
   "guide_shoal_cave_2_detail": {
-    "message": "Xem trạng thái thủy triều trong game. Nước lớn và nước rút đổi nhau mỗi 3 giờ. Vào Ice Room khi Low Tide."
+    "message": "Khi Mind Badge báo Low Tide, bấm Continue hoặc Replay the Chapter để vào phòng băng. Thủy triều đổi mỗi 3 giờ."
   },
   "guide_shoal_cave_3_label": {
     "message": "Khám phá"
@@ -1924,16 +1924,16 @@
     "message": "Thu thập đủ 108 Soul"
   },
   "guide_spiritomb_2_detail": {
-    "message": "Hạ Pokémon hoang dã hệ Ghost trên các route cốt truyện Sinnoh. Mỗi lần hạ có 20% cơ hội rơi một Soul."
+    "message": "Hạ Pokémon hoang dã hệ Ghost khi chơi ở Sinnoh. Mỗi lần hạ có 20% cơ hội rơi một Soul."
   },
   "guide_spiritomb_3_label": {
     "message": "Ban đêm"
   },
   "guide_spiritomb_3_title": {
-    "message": "Tới Hallowed Tower vào ban đêm"
+    "message": "Chọn Cobble Badge vào ban đêm"
   },
   "guide_spiritomb_3_detail": {
-    "message": "Mang đủ 108 Soul, tới tháp ở Route 209, Chapter 52 lúc 20:00–07:59 theo giờ game."
+    "message": "Sau khi có đủ 108 Soul, vào Progress → Sinnoh → GYMS → Cobble Badge. Bấm Continue hoặc Replay the Chapter lúc 20:00–07:59 theo giờ game."
   },
   "guide_spiritomb_4_label": {
     "message": "Gặp Spiritomb"
@@ -1942,28 +1942,25 @@
     "message": "Hoàn thành trận Spiritomb"
   },
   "guide_spiritomb_4_detail": {
-    "message": "Gặp Spiritomb cấp 30 tại tháp. Hoàn thành nhiệm vụ để mở gặp Spiritomb hoang dã ban đêm và sinh sản tại Day Care."
+    "message": "Game sẽ tự mở cuộc gặp Spiritomb cấp 30. Hoàn thành nhiệm vụ để mở gặp Spiritomb hoang dã ban đêm và sinh sản tại Day Care."
   },
   "guide_rotom_1_label": {
     "message": "Đến lâu đài"
   },
   "guide_rotom_1_title": {
-    "message": "Tới Old Chateau"
+    "message": "Chọn Forest Badge"
   },
   "guide_rotom_1_detail": {
-    "message": "Mở Chapter 50, khu vực Forest Badge và tới Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Forest Badge."
   },
   "guide_rotom_2_label": {
     "message": "Ban đêm"
   },
   "guide_rotom_2_title": {
-    "message": "Đi tới sự kiện chiếc TV"
+    "message": "Chơi Forest Badge vào ban đêm"
   },
   "guide_rotom_2_detail": {
-    "message": "Đến lúc ban đêm trong game, 20:00–07:59, để gặp sự kiện TV tự bật."
-  },
-  "guide_rotom_2_place_2": {
-    "message": "Ban đêm"
+    "message": "Bấm Continue hoặc Replay the Chapter lúc 20:00–07:59 theo giờ game để gặp sự kiện TV tự bật."
   },
   "guide_rotom_3_label": {
     "message": "Bắt Rotom"
@@ -1978,10 +1975,10 @@
     "message": "Rotom gốc"
   },
   "guide_rotom_heat_1_title": {
-    "message": "Bắt Rotom ở Old Chateau trước"
+    "message": "Bắt Rotom gốc trước"
   },
   "guide_rotom_heat_1_detail": {
-    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV."
   },
   "guide_rotom_heat_2_label": {
     "message": "Điều kiện"
@@ -1990,25 +1987,25 @@
     "message": "Nắng hoặc tro núi lửa"
   },
   "guide_rotom_heat_2_detail": {
-    "message": "Tới Route 227 khi thời tiết là nắng (sun) hoặc tro núi lửa (ash)."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Stark Mountain khi có nắng hoặc tro núi lửa."
   },
   "guide_rotom_heat_3_label": {
     "message": "Tìm dạng"
   },
   "guide_rotom_heat_3_title": {
-    "message": "Lặp lại route đến khi gặp sự kiện"
+    "message": "Chơi Stark Mountain để gặp Rotom"
   },
   "guide_rotom_heat_3_detail": {
-    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+    "message": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này."
   },
   "guide_rotom_wash_1_label": {
     "message": "Rotom gốc"
   },
   "guide_rotom_wash_1_title": {
-    "message": "Bắt Rotom ở Old Chateau trước"
+    "message": "Bắt Rotom gốc trước"
   },
   "guide_rotom_wash_1_detail": {
-    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV."
   },
   "guide_rotom_wash_2_label": {
     "message": "Điều kiện"
@@ -2017,25 +2014,25 @@
     "message": "Mưa hoặc bão"
   },
   "guide_rotom_wash_2_detail": {
-    "message": "Tới Route 213 khi Rain hoặc Storm."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Fen Badge khi có Rain hoặc Storm."
   },
   "guide_rotom_wash_3_label": {
     "message": "Tìm dạng"
   },
   "guide_rotom_wash_3_title": {
-    "message": "Lặp lại route đến khi gặp sự kiện"
+    "message": "Chơi Fen Badge để gặp Rotom"
   },
   "guide_rotom_wash_3_detail": {
-    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+    "message": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này."
   },
   "guide_rotom_frost_1_label": {
     "message": "Rotom gốc"
   },
   "guide_rotom_frost_1_title": {
-    "message": "Bắt Rotom ở Old Chateau trước"
+    "message": "Bắt Rotom gốc trước"
   },
   "guide_rotom_frost_1_detail": {
-    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV."
   },
   "guide_rotom_frost_2_label": {
     "message": "Điều kiện"
@@ -2044,25 +2041,25 @@
     "message": "Ban đêm và Blizzard"
   },
   "guide_rotom_frost_2_detail": {
-    "message": "Tới Route 217 vào ban đêm, 20:00–07:59, khi có Blizzard."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Icicle Badge lúc 20:00–07:59 theo giờ game khi có Blizzard."
   },
   "guide_rotom_frost_3_label": {
     "message": "Tìm dạng"
   },
   "guide_rotom_frost_3_title": {
-    "message": "Lặp lại route đến khi gặp sự kiện"
+    "message": "Chơi Icicle Badge để gặp Rotom"
   },
   "guide_rotom_frost_3_detail": {
-    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+    "message": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này."
   },
   "guide_rotom_fan_1_label": {
     "message": "Rotom gốc"
   },
   "guide_rotom_fan_1_title": {
-    "message": "Bắt Rotom ở Old Chateau trước"
+    "message": "Bắt Rotom gốc trước"
   },
   "guide_rotom_fan_1_detail": {
-    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV."
   },
   "guide_rotom_fan_2_label": {
     "message": "Điều kiện"
@@ -2071,25 +2068,25 @@
     "message": "Chờ Storm"
   },
   "guide_rotom_fan_2_detail": {
-    "message": "Tới Valley Windworks khi thời tiết là Storm."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Forest Badge khi có Storm."
   },
   "guide_rotom_fan_3_label": {
     "message": "Tìm dạng"
   },
   "guide_rotom_fan_3_title": {
-    "message": "Lặp lại route đến khi gặp sự kiện"
+    "message": "Chơi Forest Badge để gặp Rotom"
   },
   "guide_rotom_fan_3_detail": {
-    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+    "message": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này."
   },
   "guide_rotom_mow_1_label": {
     "message": "Rotom gốc"
   },
   "guide_rotom_mow_1_title": {
-    "message": "Bắt Rotom ở Old Chateau trước"
+    "message": "Bắt Rotom gốc trước"
   },
   "guide_rotom_mow_1_detail": {
-    "message": "Đã bắt Rotom gốc từ sự kiện TV vào ban đêm tại Old Chateau."
+    "message": "Vào Progress → Sinnoh → GYMS → Forest Badge và chơi vào ban đêm để bắt Rotom từ sự kiện TV."
   },
   "guide_rotom_mow_2_label": {
     "message": "Điều kiện"
@@ -2098,16 +2095,16 @@
     "message": "Tới vào ban ngày"
   },
   "guide_rotom_mow_2_detail": {
-    "message": "Tới Trophy Garden vào ban ngày trong game, 08:00–19:59."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Fen Badge lúc 08:00–19:59 theo giờ game."
   },
   "guide_rotom_mow_3_label": {
     "message": "Tìm dạng"
   },
   "guide_rotom_mow_3_title": {
-    "message": "Lặp lại route đến khi gặp sự kiện"
+    "message": "Chơi Fen Badge để gặp Rotom"
   },
   "guide_rotom_mow_3_detail": {
-    "message": "Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này. Tiếp tục route rồi bắt khi xuất hiện."
+    "message": "Bấm Continue hoặc Replay the Chapter. Mỗi lần kiểm tra sự kiện đủ điều kiện có 25% cơ hội gặp dạng này."
   },
   "guide_manaphy_phione_title": {
     "message": "Nhận Manaphy & Phione"
@@ -2119,28 +2116,55 @@
     "message": "Vượt Sinnoh League và ấp 20 trứng"
   },
   "guide_manaphy_phione_1_detail": {
-    "message": "Hoàn thành Sinnoh League, đồng thời đạt tổng 20 trứng đã nở ở Day Care."
+    "message": "Sau khi vượt Sinnoh League, ấp thêm 20 trứng ở Day Care."
   },
   "guide_manaphy_phione_2_label": {
     "message": "Nhận trứng"
   },
   "guide_manaphy_phione_2_title": {
-    "message": "Khám phá một trong ba thủy lộ"
+    "message": "Chọn một mục trong GYMS"
   },
   "guide_manaphy_phione_2_detail": {
-    "message": "Đi Route 220, 223 hoặc 226 để nhận trứng Manaphy một lần. Trứng được chuyển tới khu ấp của Day Care."
+    "message": "Vào Progress → Sinnoh → GYMS, chọn Beacon Badge, Victory Road hoặc Stark Mountain rồi bấm Replay the Chapter. Trứng Manaphy đầu tiên sẽ được gửi tới Day Care."
   },
   "guide_manaphy_phione_3_title": {
     "message": "Ấp trứng để nhận Manaphy"
   },
   "guide_manaphy_phione_3_detail": {
-    "message": "Đợi trứng đặc biệt nở trong khu ấp để nhận Manaphy."
+    "message": "Ấp trứng ở Day Care để nhận Manaphy dạng thường."
   },
   "guide_manaphy_phione_4_title": {
     "message": "Cho Manaphy sinh sản cùng Ditto"
   },
   "guide_manaphy_phione_4_detail": {
     "message": "Đặt Manaphy và Ditto vào Day Care, nhận và ấp trứng Phione. Phione cũng có thể sinh sản với Ditto để tạo trứng Phione."
+  },
+  "guide_shiny_manaphy_title": {
+    "message": "Nhận Shiny Manaphy"
+  },
+  "guide_shiny_manaphy_1_label": {
+    "message": "Ấp trứng"
+  },
+  "guide_shiny_manaphy_1_title": {
+    "message": "Ấp thêm 100 trứng sau khi Manaphy nở"
+  },
+  "guide_shiny_manaphy_1_detail": {
+    "message": "Sau khi ấp nở Manaphy từ trứng nhiệm vụ đầu tiên, ấp thêm 100 trứng ở Day Care. Xem tiến độ tại mục Manaphy trong Pokédex của game."
+  },
+  "guide_shiny_manaphy_2_label": {
+    "message": "Nhận trứng"
+  },
+  "guide_shiny_manaphy_2_title": {
+    "message": "Chọn một mục trong GYMS"
+  },
+  "guide_shiny_manaphy_2_detail": {
+    "message": "Đưa Manaphy vào đội. Vào Progress → Sinnoh → GYMS, chọn Beacon Badge, Victory Road hoặc Stark Mountain rồi bấm Replay the Chapter. Khi đủ điều kiện, trứng thứ hai sẽ được gửi tới Day Care."
+  },
+  "guide_shiny_manaphy_3_title": {
+    "message": "Ấp trứng Manaphy thứ hai"
+  },
+  "guide_shiny_manaphy_3_detail": {
+    "message": "Trứng thứ hai nở ra Shiny Manaphy. Nếu tất cả Manaphy bạn đang sở hữu đều là Shiny, trứng sẽ nở ra Manaphy thường. Tăng tỉ lệ ấp Shiny không ảnh hưởng đến trứng nhiệm vụ."
   },
   "guide_larvesta_title": {
     "message": "Nhận Larvesta"
@@ -2152,16 +2176,16 @@
     "message": "Vượt Unova League"
   },
   "guide_larvesta_1_detail": {
-    "message": "Hoàn thành Unova League rồi quay lại Desert Resort, Chapter 70."
+    "message": "Sau khi vượt Unova League, vào Progress → Unova → GYMS, chọn Relic Castle."
   },
   "guide_larvesta_2_label": {
     "message": "Nhận trứng"
   },
   "guide_larvesta_2_title": {
-    "message": "Khám phá Desert Resort khi có nắng"
+    "message": "Chơi lại Relic Castle khi có nắng"
   },
   "guide_larvesta_2_detail": {
-    "message": "Trong thời tiết nắng (sun), khám phá route để nhận trứng Larvesta một lần."
+    "message": "Khi Relic Castle có nắng, bấm Replay the Chapter để có cơ hội nhận trứng Larvesta một lần."
   },
   "guide_larvesta_3_label": {
     "message": "Ấp trứng"
@@ -2176,10 +2200,10 @@
     "message": "Đến hang"
   },
   "guide_axew_1_title": {
-    "message": "Khám phá Mistralton Cave"
+    "message": "Chọn Jet Badge"
   },
   "guide_axew_1_detail": {
-    "message": "Tới Chapter 73, khu vực Jet Badge, rồi đi vào Mistralton Cave."
+    "message": "Vào Progress → Unova → GYMS → Jet Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự đi tới phần tìm vật phẩm của Axew."
   },
   "guide_axew_2_label": {
     "message": "10 răng"
@@ -2188,7 +2212,7 @@
     "message": "Thu thập 10 Broken Fang"
   },
   "guide_axew_2_detail": {
-    "message": "Tiếp tục khám phá hang. Mỗi bước có 10% cơ hội tìm được một Broken Fang."
+    "message": "Chơi lại Jet Badge nếu chưa đủ 10 Broken Fang. Mỗi bước tìm kiếm đủ điều kiện có 10% cơ hội nhận một vật phẩm."
   },
   "guide_axew_3_label": {
     "message": "Tìm tổ"
@@ -2197,7 +2221,7 @@
     "message": "Kích hoạt cuộc gặp tại tổ Axew"
   },
   "guide_axew_3_detail": {
-    "message": "Khi có đủ 10 Broken Fang, tiếp tục sự kiện trong hang để gặp và bắt Axew."
+    "message": "Khi có đủ 10 Broken Fang, tiếp tục chơi Jet Badge để gặp và bắt Axew."
   },
   "guide_spiky_pichu_name": {
     "message": "Pichu tai nhọn"
@@ -2248,16 +2272,16 @@
     "message": "Chờ đêm trăng tròn trong game"
   },
   "guide_cresselia_2_detail": {
-    "message": "Xem pha trăng trong game. Đến Fullmoon Island vào đêm Full Moon."
+    "message": "Vào Progress → Sinnoh → GYMS, tìm mục Cresselia ở dưới Mine Badge. Chờ đêm Full Moon theo giờ game."
   },
   "guide_cresselia_3_label": {
     "message": "Gặp Cresselia"
   },
   "guide_cresselia_3_title": {
-    "message": "Vào khu vực Cresselia"
+    "message": "Chọn Cresselia"
   },
   "guide_cresselia_3_detail": {
-    "message": "Khi đảo mở đúng pha trăng, vào khu vực huyền thoại để gặp và bắt Cresselia cấp 100."
+    "message": "Khi đến đêm Full Moon, chọn Cresselia rồi bấm Fight để gặp Cresselia cấp 100."
   },
   "guide_darkrai_1_label": {
     "message": "Chuẩn bị"
@@ -2266,7 +2290,7 @@
     "message": "Bắt Cresselia trước"
   },
   "guide_darkrai_1_detail": {
-    "message": "Cần sở hữu Cresselia để mở điều kiện tới Newmoon Island."
+    "message": "Cần sở hữu Cresselia để mở mục Darkrai."
   },
   "guide_darkrai_2_label": {
     "message": "Trăng non"
@@ -2275,16 +2299,16 @@
     "message": "Chờ đêm trăng non trong game"
   },
   "guide_darkrai_2_detail": {
-    "message": "Xem pha trăng và đến Newmoon Island vào đêm New Moon."
+    "message": "Vào Progress → Sinnoh → GYMS, tìm mục Darkrai ở dưới Mine Badge. Chờ đêm New Moon theo giờ game."
   },
   "guide_darkrai_3_label": {
     "message": "Gặp Darkrai"
   },
   "guide_darkrai_3_title": {
-    "message": "Vào khu vực Darkrai"
+    "message": "Chọn Darkrai"
   },
   "guide_darkrai_3_detail": {
-    "message": "Khi điều kiện và pha trăng đều đúng, vào khu vực huyền thoại để gặp và bắt Darkrai cấp 100."
+    "message": "Khi đến đêm New Moon, chọn Darkrai rồi bấm Fight để gặp Darkrai cấp 100."
   },
   "guide_zygarde_1_label": {
     "message": "Chuẩn bị"
@@ -2308,10 +2332,10 @@
     "message": "Mở hang"
   },
   "guide_zygarde_3_title": {
-    "message": "Vào Terminus Cave"
+    "message": "Tìm Zygarde dưới After the League"
   },
   "guide_zygarde_3_detail": {
-    "message": "Có đủ 100 tế bào và vẫn sở hữu Xerneas, Yveltal để mở khu vực Zygarde."
+    "message": "Vào Progress → Kalos → GYMS. Mục Zygarde ở dưới After the League mở khi có đủ 100 Zygarde Cell và vẫn sở hữu Xerneas, Yveltal."
   },
   "guide_zygarde_4_label": {
     "message": "Bắt Zygarde"
@@ -2320,7 +2344,7 @@
     "message": "Gặp Zygarde cấp 100"
   },
   "guide_zygarde_4_detail": {
-    "message": "Vào khu vực huyền thoại đã mở để gặp và bắt Zygarde."
+    "message": "Chọn Zygarde rồi bấm Fight để gặp Zygarde cấp 100."
   },
   "guide_diancie_title": {
     "message": "Bắt Carbink & Diancie"
@@ -2329,10 +2353,10 @@
     "message": "Đến Kalos"
   },
   "guide_diancie_1_title": {
-    "message": "Chiến đấu trên các route Kalos"
+    "message": "Chơi một mục GYMS ở Kalos"
   },
   "guide_diancie_1_detail": {
-    "message": "Tiếp tục các trận trên route Kalos để gặp sự kiện Horde. Mỗi trận có 2,5% cơ hội xuất hiện bầy."
+    "message": "Vào Progress → Kalos → GYMS, chọn một chương cốt truyện rồi bấm Continue hoặc Replay the Chapter. Mỗi trận có 2,5% cơ hội xuất hiện Horde."
   },
   "guide_diancie_2_label": {
     "message": "Bắt Carbink"
@@ -2347,10 +2371,10 @@
     "message": "Gặp Diancie"
   },
   "guide_diancie_3_title": {
-    "message": "Vào Reflection Cave"
+    "message": "Chọn Diancie dưới Rumble Badge"
   },
   "guide_diancie_3_detail": {
-    "message": "Khi đã sở hữu Carbink, mở khu vực huyền thoại Reflection Cave để gặp Diancie cấp 100."
+    "message": "Sau khi bắt Carbink, vào Progress → Kalos → GYMS. Chọn Diancie dưới Rumble Badge rồi bấm Fight để gặp Diancie cấp 100."
   },
   "guide_goodra_title": {
     "message": "Tiến hóa Goodra"
@@ -2395,19 +2419,19 @@
     "message": "Đến hồ"
   },
   "guide_red_gyarados_1_title": {
-    "message": "Tới Lake of Rage"
+    "message": "Chọn Lake of Rage"
   },
   "guide_red_gyarados_1_detail": {
-    "message": "Mở Chapter 21 ở Johto rồi đến Lake of Rage."
+    "message": "Vào Progress → Johto → GYMS, chọn Lake of Rage."
   },
   "guide_red_gyarados_2_label": {
     "message": "Chờ bão"
   },
   "guide_red_gyarados_2_title": {
-    "message": "Khám phá hồ khi có Storm"
+    "message": "Chơi Lake of Rage khi có Storm"
   },
   "guide_red_gyarados_2_detail": {
-    "message": "Trong thời tiết Storm, tiếp tục route để gặp sự kiện Gyarados đỏ."
+    "message": "Khi Lake of Rage có Storm, bấm Continue hoặc Replay the Chapter để gặp sự kiện Gyarados đỏ."
   },
   "guide_red_gyarados_3_label": {
     "message": "Gặp Shiny"
@@ -2419,13 +2443,13 @@
     "message": "Đây là cuộc gặp cố định với Gyarados Shiny. Bắt trong trận sự kiện khi xuất hiện."
   },
   "guide_snorlax_1_label": {
-    "message": "Đến route"
+    "message": "Chọn mục"
   },
   "guide_snorlax_1_title": {
-    "message": "Tới Route 12 ở Chapter 5"
+    "message": "Chọn Soul Badge"
   },
   "guide_snorlax_1_detail": {
-    "message": "Tiến cốt truyện Kanto tới Chapter 5 và đến Route 12."
+    "message": "Vào Progress → Kanto → GYMS → Soul Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự tới cuộc gặp Snorlax."
   },
   "guide_snorlax_2_label": {
     "message": "Chặn đường"
@@ -2437,13 +2461,13 @@
     "message": "Snorlax cấp 38 xuất hiện trong trận cố định chặn đường. Thực hiện trận này để bắt."
   },
   "guide_sudowoodo_1_label": {
-    "message": "Đến route"
+    "message": "Chọn mục"
   },
   "guide_sudowoodo_1_title": {
-    "message": "Tới Route 36 ở Chapter 18"
+    "message": "Chọn Fog Badge"
   },
   "guide_sudowoodo_1_detail": {
-    "message": "Tiến cốt truyện Johto tới Chapter 18, rồi đi Route 36."
+    "message": "Vào Progress → Johto → GYMS → Fog Badge, rồi bấm Continue hoặc Replay the Chapter. Game sẽ tự tới cuộc gặp Sudowoodo."
   },
   "guide_sudowoodo_2_label": {
     "message": "Cây lạ"
@@ -2517,14 +2541,11 @@
   "resource_goal_money": {
     "message": "Tiền"
   },
-  "resource_goal_xp": {
-    "message": "XP chiến đấu"
-  },
   "resource_goal_candy": {
     "message": "Kẹo EXP"
   },
   "resource_goal_mixed": {
-    "message": "Tiền, XP và kẹo"
+    "message": "Tiền, Kẹo EXP và Berry"
   },
   "resource_goal_berry": {
     "message": "Berry"
@@ -2543,14 +2564,62 @@
   "resource_berries_lap": {
     "message": "Berry kỳ vọng/vòng"
   },
-  "resource_berry_badges": {
-    "message": "Huy hiệu trước map"
+  "resource_gold_mode": {
+    "message": "Chế độ farm"
+  },
+  "resource_gold_online": {
+    "message": "Treo máy"
+  },
+  "resource_gold_offline": {
+    "message": "Offline"
+  },
+  "resource_gold_lap": {
+    "message": "Tiền/vòng"
+  },
+  "resource_gold_team": {
+    "message": "Đội hình đề xuất"
+  },
+  "resource_gold_source": {
+    "message": "Ước tính tiền vào ví theo đội hình và điều kiện hiện tại. Treo máy tính ở tốc độ ×4. Thời gian thực tế có thể thay đổi."
+  },
+  "resource_gold_sync": {
+    "message": "Đồng bộ lại game để tải dữ liệu tính tiền và Pokémon dùng được."
+  },
+  "resource_gold_no_team": {
+    "message": "Chưa có Pokémon dùng được trong dữ liệu đã đồng bộ."
+  },
+  "resource_gold_no_maps": {
+    "message": "Chưa đủ dữ liệu để đề xuất loop vàng cho các map đã mở."
+  },
+  "resource_gold_calculating": {
+    "message": "Đang ước tính loop vàng…"
+  },
+  "resource_gold_error": {
+    "message": "Chưa tính được loop vàng. Hãy đồng bộ và thử lại."
+  },
+  "resource_candy_lap": {
+    "message": "XP từ kẹo/vòng"
+  },
+  "resource_candy_source": {
+    "message": "Ước tính XP từ kẹo EXP nhặt được theo đội hình và nhịp sự kiện. Treo máy tính ở tốc độ ×4."
+  },
+  "resource_candy_sync": {
+    "message": "Đồng bộ lại game để tải dữ liệu kẹo EXP và Pokémon dùng được."
+  },
+  "resource_candy_no_maps": {
+    "message": "Chưa có loop kẹo EXP phù hợp trong các map đã mở."
+  },
+  "resource_candy_calculating": {
+    "message": "Đang ước tính loop Kẹo EXP…"
+  },
+  "resource_candy_error": {
+    "message": "Chưa tính được loop Kẹo EXP. Hãy đồng bộ và thử lại."
   },
   "resource_rate_money": {
     "message": "Tiền/giờ"
   },
-  "resource_rate_xp": {
-    "message": "XP chiến đấu/giờ"
+  "resource_rate_berry": {
+    "message": "Berry/giờ"
   },
   "resource_rate_candy": {
     "message": "XP từ kẹo/giờ"
@@ -2575,17 +2644,23 @@
       }
     }
   },
-  "resource_benchmark_source": {
-    "message": "Số liệu mô phỏng tham khảo từ v0.6.2 (04653a29e3). Hiệu suất thực tế phụ thuộc đội hình và phiên bản game."
-  },
   "resource_mixed_source": {
-    "message": "Ba chỉ số có trọng số ngang nhau. Mỗi chỉ số được so với mức cao nhất trong dữ liệu tham khảo."
+    "message": "Ước tính theo đội hình và điều kiện hiện tại. Tiền, XP từ kẹo và Berry trên đường có trọng số ngang nhau. Treo máy tính ở tốc độ ×4."
+  },
+  "resource_mixed_sync": {
+    "message": "Đồng bộ lại game để tải dữ liệu tài nguyên và Pokémon dùng được."
+  },
+  "resource_mixed_calculating": {
+    "message": "Đang ước tính 3 map nên treo…"
+  },
+  "resource_mixed_no_maps": {
+    "message": "Chưa có map đã mở phù hợp với dữ liệu và điều kiện hiện tại."
+  },
+  "resource_mixed_error": {
+    "message": "Chưa tính được map đề xuất. Hãy đồng bộ và thử lại."
   },
   "resource_no_berries": {
     "message": "Chưa có map đã mở rơi Berry này trên đường ở điều kiện hiện tại."
-  },
-  "resource_no_benchmarks": {
-    "message": "Chưa có số liệu tham khảo cho mục tiêu này trên các map bạn đã mở."
   },
   "resource_tower_shop": {
     "message": "Cửa hàng Battle Tower"
