@@ -32,7 +32,10 @@ function spriteFit(pixels,width,height,{pokemon=true}={}){
  const scale=pokemon?Math.min(76/visibleSize,125/Math.max(width,height)):86/visibleSize;
  return {width:width*scale+'%',height:height*scale+'%',left:50-(left+(right-left+1)/2)*scale+'%',top:50-(top+(bottom-top+1)/2)*scale+'%'};
 }
-const caves=new Set(['flooded','volcanic','crystal','dark','ancient','galleries']);
+const caves=new Set([
+ 'flooded','volcanic','crystal','dark','ancient','galleries',
+ 'lush','industrial','frozen','ossuary','hideout','meteor'
+]);
 function caveArt(key){return caves.has(key)?origin+'bg/underground/'+key+'.png':null;}
 const api={sprite,icon,weather,spriteFit,caveArt};
 root.MegaVisual=api;if(typeof module!=='undefined')module.exports=api;

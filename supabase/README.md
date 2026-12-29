@@ -6,11 +6,11 @@ Migration 008 giữ nguyên Shiny và kiểm tra mỗi cặp ID Pokémon + thư�
 
 Ghi chú tùy chọn tối đa 4000 ký tự được lưu khi đăng. Chủ bài có thể sửa hoặc xóa nội dung ghi chú bằng RPC riêng, giới hạn 20 lần/giờ. Đội hình, tiêu đề và phiên bản đã đăng vẫn giữ nguyên. Các mô tả gộp Shiny và bỏ ghi chú của migration 007 bên dưới là hành vi lịch sử.
 
-Migration 008 đã chạy thành công qua SQL Editor trên project Singapore ngày 15/12/2026. Đã xác minh API thực cho thường/Shiny, chặn trùng, sửa/xóa ghi chú, quyền chủ bài, đánh giá, report và xóa bài. Bài kiểm thử đã được dọn. Với database trống, file `setup-singapore.sql` gồm đủ 001–009 và dữ liệu mẫu.
+Migration 008 đã chạy thành công qua SQL Editor trên project Singapore ngày 15/12/2026. Đã xác minh API thực cho thường/Shiny, chặn trùng, sửa/xóa ghi chú, quyền chủ bài, đánh giá, report và xóa bài. Bài kiểm thử đã được dọn. Với database trống, file `setup-singapore.sql` gồm đủ 001–009 và danh mục boss.
 
 Extension kết nối trực tiếp Supabase Data API và Auth API bằng `fetch`, không cần bundler hay mã JavaScript từ CDN. Cấu hình public nằm trong `extension/supabase-config.js`; quyền truy cập mạng giới hạn đúng project trong `extension/manifest.json`.
 
-Cấu hình extension hiện trỏ tới project Singapore `cnhaarufkfrlfkhidfib`, đã triển khai đầy đủ và Anonymous Sign-ins hoạt động. Có 76 boss/dạng Legendary, gồm 8 Mega/Primal Legendary. Bộ khởi tạo hiện có 152 đội hình, hai đội mỗi boss và chưa có đánh giá. Dữ liệu cộng đồng cũ trên project này đã được thay toàn bộ theo yêu cầu ngày 15/12/2026. Project EU `xlsxnlurporkkhknwsvh` vẫn được giữ nguyên. Các bước thiết lập bên dưới dành cho database trống; không chạy lại migration tạo bảng trên project hiện tại.
+Cấu hình extension hiện trỏ tới project Singapore `cnhaarufkfrlfkhidfib`, đã triển khai đầy đủ và Anonymous Sign-ins hoạt động. Có 76 boss/dạng Legendary, gồm 8 Mega/Primal Legendary. Các bước thiết lập bên dưới dành cho database trống; không chạy lại migration tạo bảng trên project hiện tại.
 
 ## Thiết lập project
 
@@ -33,7 +33,7 @@ Có thể áp migration bằng Supabase CLI khi đã liên kết project bằng 
 - Mỗi thẻ boss có ảnh đúng Pokémon, tên, vùng và địa điểm. Bài chia sẻ cũng có hàng nhận diện boss riêng với các thành viên đội hình. Ảnh tuân theo cài đặt bật/tắt đồ họa.
 - Chỉ boss Legendary active được hiển thị và nhận bài/đánh giá/report, gồm Mega/Primal Legendary. Chapter và Mega Raid thông thường được lưu trữ, không xóa bài đã đăng.
 - Phiên được lưu trong `chrome.storage.local` dưới khóa `megadesk_community_session`, chỉ trusted extension contexts được đọc. Service worker dùng chung phiên cho các tab và làm mới token khi cần. Game content script không được gọi API cộng đồng; không gửi save, kho Pokémon hay dữ liệu người chơi lên Supabase tự động.
-- Khi người chơi chủ động dùng “Dùng đội hiện tại”, form chỉ điền gợi ý từ bản tóm tắt gộp theo loài. Cần kiểm tra vị trí trước khi bấm đăng.
+- Form thêm đội hình cho phép tối đa một Legendary/Mythical và một Mega/Primal. Pokémon thuộc cả hai nhóm chiếm cả hai giới hạn. Khi dùng “Dùng đội hiện tại”, form kiểm tra giới hạn trước khi điền từ bản tóm tắt gộp theo loài. Cần kiểm tra vị trí trước khi bấm đăng.
 - Form chỉ yêu cầu tiêu đề và 1–6 Pokémon. Chọn từ Pokédex (snapshot 787 Pokémon/dạng, gồm 50 Mega/Primal), tìm tên/#ID; bảng nút lọc màu theo hệ/vùng (nhiều lựa chọn OR trong mỗi nhóm), dạng và sở hữu. Các nhóm kết hợp AND. Có nút Xóa bộ lọc. Kéo thả hoặc Alt + ←/→ để đổi vị trí trước khi đăng. Các ô trống được giữ nguyên bằng trường `slot` từ 1 đến 6; bài cũ không có `slot` vẫn đọc theo thứ tự mảng. Form vừa màn hình 1366×768, danh sách Pokémon và bộ lọc cuộn riêng; dialog vẫn cuộn ở màn hình thấp.
 - Hiển thị icon Pokémon đúng dạng thường/Shiny. Rê chuột, focus bàn phím hoặc chạm để xem thông tin. Chữ C ở góc trên phải nghĩa là có Pokémon đúng dạng trong dữ liệu đồng bộ tại thiết bị; dấu hỏi nghĩa là chưa có dữ liệu, không có dấu nghĩa là chưa sở hữu. Level/rank trong tooltip là dữ liệu của người xem, không phải cấu hình của người đăng. Phiên bản game điền tự động, chỉ đọc, nhãn “Phiên bản: …”. RPC giữ chữ ký tương thích nhưng bỏ tên hiển thị/độ khó; ghi chú vẫn được lưu khi tạo bài mới.
 - Đội hình, tiêu đề và phiên bản đã đăng không thể sửa, kể cả chủ bài gọi RPC trực tiếp. Chủ bài được sửa ghi chú qua RPC riêng hoặc xóa bài. Không bình luận. Mỗi danh tính có một đánh giá 1–5 sao/bài, được đổi/gỡ; không được tự đánh giá.
@@ -46,6 +46,8 @@ Có thể áp migration bằng Supabase CLI khi đã liên kết project bằng 
 - Bản này chưa tích hợp giao diện CAPTCHA. Nếu bật CAPTCHA toàn project, cần bổ sung bước lấy token phù hợp trước khi tạo phiên; không bật rồi kỳ vọng việc tạo danh tính hiện tại tiếp tục hoạt động.
 
 ## Dữ liệu đội hình khởi tạo
+
+Đã dọn 152 đội khởi tạo bằng `fixtures/remove-generated-teams.sql` trên project Singapore. Truy vấn chỉ khớp các cặp UUID bài và tác giả của fixture. Đã đối chiếu API công khai trước và sau để xác nhận cả 5 bài ngoài bộ mẫu vẫn còn. Các fixture bên dưới lưu lịch sử và dữ liệu kiểm thử.
 
 Đã chạy `fixtures/replace-community-starter.sql` trên project Singapore qua Chrome. Script xóa toàn bộ bài cũ, đánh giá và báo cáo liên quan, giữ danh mục boss và tài khoản Auth. Sau đó thêm 152 bài, đúng hai đội cho mỗi boss, mỗi đội đủ sáu Pokémon, tối đa một Legendary/Mythical và một Mega/Primal. Không tạo đánh giá. Tên bài dùng cách viết tự nhiên, ghi chú công khai nguồn khởi tạo và giới hạn tham khảo.
 

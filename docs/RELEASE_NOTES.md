@@ -1,5 +1,3 @@
-- Mở Loop tài nguyên, gợi ý map farm Tiền, Kẹo EXP và Berry theo tiến độ đã đồng bộ.
-- Thêm Underground, gợi ý đội hình theo hang và mục tiêu.
-- Mega Legendary hiển thị boss hiện tại hoặc sắp tới theo lịch game. Hướng dẫn dùng tên địa điểm có thể chọn trong game.
-- Mega Raid và Mega Loop tách đá Normal và Shiny. Top đội hình cải thiện thông tin phiên bản game và gửi báo cáo.
-- Menu điện thoại gọn hơn, dễ mở và đóng.
+- Underground gợi ý đội cho nhiều hang cùng lúc, tính tầng xuất phát và so sánh phần thưởng với thời gian.
+- Mega Legendary cập nhật lịch boss theo dữ liệu đồng bộ từ game. Popup thêm lối mở Pokédex Loop và Loop tài nguyên.
+- Biểu mẫu đội hình cộng đồng kiểm tra giới hạn một Legendary/Mythical và một Mega/Primal.

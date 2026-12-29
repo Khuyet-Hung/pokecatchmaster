@@ -9,11 +9,12 @@ const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 function fixture(target='chrome',values={},now=Date.now){
  const notifications=[];
  const listeners=[],tabListeners=new Set(),intervals=new Set(),events=new Map();
+ let onInstalled;
  let raw=save(false),injections=0,readError=false,denied=false,legacy=false,request=0,hold;
  const hook=()=>({addListener(){}});
- const runtime={id:'own-extension',onMessage:{addListener:fn=>listeners.push(fn)},onInstalled:hook(),onStartup:hook(),getURL:file=>'chrome-extension://own-extension/'+file};
+ const runtime={id:'own-extension',onMessage:{addListener:fn=>listeners.push(fn)},onInstalled:{addListener:fn=>{onInstalled=fn;}},onStartup:hook(),getURL:file=>'chrome-extension://own-extension/'+file};
  const local={get:async keys=>Object.fromEntries(keys.filter(k=>k in values).map(k=>[k,structuredClone(values[k])])),set:async changes=>Object.assign(values,structuredClone(changes))};
- const chrome={runtime,storage:{local,onChanged:hook()},action:{setIcon:async()=>{}},alarms:{onAlarm:hook()},notifications:{onClicked:hook(),create:async (id,data)=>notifications.push({id,...data})},tabs:{query:async()=>[{id:7,active:true,url:'https://pokecatch-online.app/'}],sendMessage:async(id,message)=>{
+ const chrome={runtime,storage:{local,onChanged:hook()},action:{setIcon:async()=>{}},alarms:{onAlarm:hook(),get:async()=>null,create:async()=>{}},notifications:{onClicked:hook(),create:async (id,data)=>notifications.push({id,...data})},tabs:{query:async()=>[{id:7,active:true,url:'https://pokecatch-online.app/'}],sendMessage:async(id,message)=>{
   if(legacy)return {ok:true,requestId:message.requestId,capturedAt:Date.now(),
    ...(legacy==='resources'?{weatherReader:true,undergroundReader:G.UNDERGROUND_VERSION}:null)};
   const listener=[...tabListeners][0];
@@ -48,7 +49,7 @@ function fixture(target='chrome',values={},now=Date.now){
  const install=()=>{for(const file of ['reference.js','game-model.js','game-sync.js'])vm.runInContext(source(file),tab,{filename:file});};
  const refresh=()=>vm.runInContext('refreshPlayer()',worker);
  const observe=(capturedAt,shiny)=>{worker.payload={capturedAt,player:{ok:true,stones:{beedrillite:{normal:true,shiny}}}};return vm.runInContext("observe(payload,{url:'https://pokecatch-online.app/',frameId:0})",worker);};
- return {values,tabListeners,intervals,events,install,refresh,observe,notifications,
+ return {values,tabListeners,intervals,events,install,refresh,observe,notifications,update:()=>onInstalled({reason:'update'}),
  checkAlerts:()=>vm.runInContext('checkAlerts()',worker),
  sendMessage:message=>new Promise(resolve=>{for(const listener of listeners)listener(message,{},resolve);}),
  gameVersion:build=>vm.runInContext('(build,model)=>G.loadGameBuildVersion(build,extensionAPI.storage.local,model)',worker)(build,values.megadesk_game_model),
@@ -119,6 +120,17 @@ test('missing content script is repaired and Shiny stone is synced without any P
 test('a pre-update reader without weather sync is replaced even when the response is correlated',async()=>{
  const f=fixture();f.legacy();f.shiny();assert.equal((await f.refresh()).ok,true);assert.equal(f.injections(),1);
  assert.equal(f.values[playerKey].stones.beedrillite.shiny,true);
+});
+test('Firefox extension update restores active Rowap data from an already-open game tab',async()=>{
+ const capture=Date.now();
+ const f=fixture('firefox');
+ f.setBundle('const config={MEGA_CHAPTER:{EVENT:.075,GEM:.03,SHINY:.1}};');
+ f.setRaw(JSON.stringify({adv:{unlocked:101},mons:[],team:[],dex:{},
+  buffs:{roam:{at:capture-60_000,until:capture+G.HOUR}}}));
+ await f.update();
+ assert.equal(f.injections(),1);
+ assert.deepEqual(f.values[playerKey].raidBoosts,[[capture-60_000,capture+G.HOUR]]);
+ assert.equal(f.values.megadesk_game_model.raidVersion,G.RAID_VERSION);
 });
 test('manual sync replaces a correlated reader that lacks the gold farming roster',async()=>{
  const f=fixture('firefox');

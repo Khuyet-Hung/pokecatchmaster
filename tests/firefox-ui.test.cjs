@@ -56,7 +56,7 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    globalThis.testValues={megadesk_game_model:model,megadesk_game_player:player,megadesk_game_status:{build:model.build,state:'ready'},megadesk_v2:{settings:{theme:'light'}}};
    testValues['megadesk_game_version:ef06dd7a47']={retryAfter:Date.now()+3600000};
    globalThis.testOpened=[];globalThis.testCalls=[];
-   globalThis.reportFixture={id:'test-team',title:'Đội hình kiểm thử',game_version:'ef06dd7a47',reported:false,
+   globalThis.reportFixture={id:'test-team',title:'Đội hình kiểm thử',game_version:'v0.6.25',reported:false,
     team:[{id:25,name:'Pikachu',shiny:false}],rating_count:0,rating_average:0};
    globalThis.unknownVersionFixture={...reportFixture,id:'unknown-build-team',title:'Đội hình chưa rõ phiên bản',game_version:'deadbeef01'};
    globalThis.failReport=true;
@@ -203,6 +203,7 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   }
   const goldMode=page.getByLabel('Chế độ farm',{exact:true});
   const resourceCards=page.locator('.resource-card');
+  let resourcePopupFixture;
   async function assertResourceIcon(scope,asset){
    const selector='img[src="https://pokecatch-online.app/assets/'+asset+'"]';
    // The dashboard can replace the image while the resource view refreshes.
@@ -307,6 +308,11 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    await goldMode.selectOption('online');
    await resourceCards.first().waitFor();
    assert.equal(await resourceCards.count(),3);
+   resourcePopupFixture??={
+    values:await page.evaluate(()=>testValues),
+    now:await page.evaluate(()=>Date.now()),
+    titles:await resourceCards.locator('h3').allTextContents()
+   };
    const mixedMap=resourceCards.filter({has:page.getByRole('heading',{name:'Victory Road',exact:true})});
    const mixedLap=mixedMap.locator('dt',{hasText:'Thời gian/vòng'}).locator('..').locator('dd');
    const mixedOnline=await mixedLap.textContent();
@@ -368,7 +374,7 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   },{model,player});
   const extraMons=[58,390,394,19,20,26,59].map(id=>({uid:'extra-'+id,id,level:60,rank:0}));
   const undergroundPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,mons:[...undergroundFixture.save.mons,...extraMons],
-   under:{...undergroundFixture.save.under,slots:[],next:['dark','flooded','galleries','crystal']}}));
+   under:{...undergroundFixture.save.under,best:25,top:150,slots:[],next:['dark','flooded','galleries','crystal']}}));
   undergroundPlayer.underground.mons.find(mon=>mon.id===25).shiny=true;
   undergroundPlayer.underground.sent=7;
   await selectView('underground');
@@ -381,6 +387,7 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
     return document.querySelector('#view [role="status"]')?.textContent;
    },{model,player});
    await page.getByText('Đang phân tích đội Underground…',{exact:true}).waitFor({state:'hidden'});
+   await page.getByText('Đã chọn đội. Đang tính tầng xuất phát…',{exact:true}).waitFor({state:'hidden'});
    assert.equal(await page.getByText('Chưa phân tích được đội Underground.',{exact:true}).count(),0);
    return analyzing;
   }
@@ -389,6 +396,27 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),['dark','flooded','galleries','crystal']);
   assert.deepEqual(await visibleCaves.locator('.underground-backdrop').evaluateAll(images=>images.map(img=>new URL(img.src).pathname)),
    ['/assets/bg/underground/dark.png','/assets/bg/underground/flooded.png','/assets/bg/underground/galleries.png','/assets/bg/underground/crystal.png']);
+  await page.route(/\/assets\/bg\/underground\/(industrial|ossuary)\.png$/,serveSprite);
+  const newCaves=[{key:'industrial',name:'Industriels',types:['electric']},{key:'ossuary',name:'Ossuaire',types:['normal']},
+   {key:'meteor',name:'Météorite',types:['fire']}];
+  await setUndergroundData({...undergroundFixture.model,underground:{...undergroundFixture.model.underground,
+   themes:[...undergroundFixture.model.underground.themes,...newCaves]}},
+  {...undergroundPlayer,underground:{...undergroundPlayer.underground,
+   layout:{...undergroundPlayer.underground.layout,extra:1,next:['industrial','ossuary']}}});
+  assert.deepEqual(await page.locator('.underground-visible [data-cave] .underground-cave-title').allTextContents(),['Industrial','Boneyard']);
+  assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),
+   ['industrial','ossuary',undefined,undefined]);
+  assert.equal(await visibleCaves.getByText('Chưa mở khóa',{exact:true}).count(),2);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.underground-backdrop')].length===2&&
+   [...document.querySelectorAll('.underground-backdrop')].every(image=>image.naturalWidth>0&&!image.hidden));
+  assert.deepEqual(await visibleCaves.locator('.underground-backdrop').evaluateAll(images=>images.map(img=>new URL(img.src).pathname)),
+   ['/assets/bg/underground/industrial.png','/assets/bg/underground/ossuary.png']);
+  await setUndergroundData({...undergroundFixture.model,underground:{...undergroundFixture.model.underground,
+   themes:[...undergroundFixture.model.underground.themes,...newCaves]}},
+  {...undergroundPlayer,underground:{...undergroundPlayer.underground,
+   layout:{...undergroundPlayer.underground.layout,extra:0,next:['meteor']}}});
+  await visibleCaves.getByRole('heading',{name:'Meteorite',exact:true}).waitFor();
+  await setUndergroundData(undergroundFixture.model,undergroundPlayer);
   const floodedCard=page.locator('.underground-cave[data-cave="flooded"]');
   const names=()=>visibleCaves.locator('.underground-mon').evaluateAll(tiles=>tiles.map(tile=>tile.getAttribute('aria-label')));
   const expectedTeams=await names();
@@ -399,21 +427,15 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    await selectView('underground');
    assert.equal(await visibleCaves.locator('.underground-mon').count(),9);
    assert.equal(await visibleCaves.locator('.underground-empty-slot').count(),3);
-   assert.equal(await visibleCaves.getByText('Không xếp đội cho hang này.').count(),1);
+   const unassigned=visibleCaves.filter({hasText:'Không xếp đội cho hang này.'});
+   assert.equal(await unassigned.count(),1);
+   assert.equal(await unassigned.locator('.underground-mon, .underground-start').count(),0);
    assert.equal(await visibleCaves.getByRole('button',{name:/^(Đề xuất|Reset)$/}).count(),0);
    assert.equal(await visibleCaves.locator('.underground-start').count(),3);
    assert.equal(new Set(await names()).size,9);
    assert.deepEqual(await names(),expectedTeams);
-   assert.ok((await timeMode.boundingBox()).height>=44);
-   if(width<=390){
-    const title=await page.getByRole('heading',{name:'Đề xuất đội Underground'}).boundingBox();
-    assert.ok((await rewardMode.boundingBox()).y>=title.y+title.height);
-   }
-   await timeMode.tap();
-   assert.equal(await timeMode.getAttribute('aria-pressed'),'true');
-   assert.deepEqual(await names(),expectedTeams);
-   await rewardMode.tap();
-   assert.equal(await rewardMode.getAttribute('aria-pressed'),'true');
+   assert.equal(await rewardMode.count(),0);
+   assert.equal(await timeMode.count(),0);
    const cards=await visibleCaves.evaluateAll(nodes=>nodes.map(node=>{
     const {x,y}=node.getBoundingClientRect();
     return {x,y,sceneHeight:node.querySelector('.underground-cave-scene').getBoundingClientRect().height};
@@ -421,11 +443,12 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    const wide=width>=740;
    assert.equal(new Set(cards.map(card=>card.x)).size,wide?2:1);
    assert.equal(new Set(cards.map(card=>card.y)).size,wide?2:4);
-   assert.equal(new Set(cards.map(card=>card.sceneHeight)).size,1);
+   assert.equal(new Set(cards.map(card=>card.sceneHeight)).size,1,
+    width+'px cave heights: '+cards.map(card=>card.sceneHeight).join(', '));
    assert.equal(await page.locator('#view input[type=number]').count(),0);
    const shiny=page.getByRole('button',{name:/Pikachu.*Lv\. 100.*R5.*Shiny/});
    const shinyCard=visibleCaves.filter({has:shiny});
-   assert.match(await shinyCard.locator('.underground-start').textContent(),/Tầng xuất phát gợi ý · \d+F/);
+   assert.match(await shinyCard.locator('.underground-start').textContent(),/Tầng xuất phát · \d+F/);
    assert.equal(await shiny.locator('.underground-mon-shiny').count(),1);
    assert.equal(await shiny.locator('.pokemon-sprite').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
    const previewShiny=shinyCard.locator('.underground-scene-team .shiny-sprite');
@@ -442,6 +465,31 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    assert.ok((await shiny.boundingBox()).height>=44,'Underground controls are touch sized at '+width+'px');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    if(width===390||width===1366)await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-underground-grid-'+width+'.png')});
+   const picker=visibleCaves.locator('button.underground-start').first();
+   assert.ok((await picker.boundingBox()).height>=44);
+   await picker.tap();
+   const floorList=page.locator('#'+await picker.getAttribute('aria-controls'));
+   assert.ok(await floorList.getByRole('row').count()>2);
+   assert.equal(await floorList.getByRole('button').count(),0);
+   const baseline=floorList.locator('.underground-floor-baseline');
+   await baseline.waitFor();
+   const rowStyle=row=>row.evaluate(el=>{
+    const style=getComputedStyle(el);
+    return {border:style.borderTopWidth,radius:style.borderTopLeftRadius,color:style.borderTopColor};
+   });
+   const normal=await rowStyle(floorList.locator('.underground-floor-row:not(.underground-floor-head, .underground-floor-baseline)').first());
+   const highlighted=await rowStyle(baseline);
+   assert.equal(normal.border,'1px');
+   assert.ok(parseFloat(normal.radius)>0);
+   assert.notEqual(highlighted.color,normal.color);
+   assert.ok((await baseline.boundingBox()).height>=44);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   if(width===390||width===1366){
+    await floorList.scrollIntoViewIfNeeded();
+    await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-underground-floors-'+width+'.png')});
+   }
+   await picker.tap();
+   assert.equal(await floorList.isVisible(),false);
    assert.equal(await page.locator('.underground-cave').count(),4);
    if(width===390){
     await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,sent:6}});
@@ -451,33 +499,74 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
     assert.deepEqual(await names(),expectedTeams);
    }
   }
-  const modeModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,guardMultiplier:1.6}};
-  await setUndergroundData(modeModel,undergroundPlayer);
-  const start=floodedCard.locator('.underground-start');
-  const modeTeams=await names();
-  assert.match(await start.textContent(),/ · 1F$/);
-  await timeMode.tap();
-  assert.match(await start.textContent(),/ · 50F$/);
-  assert.deepEqual(await names(),modeTeams);
-  await rewardMode.tap();
-  assert.match(await start.textContent(),/ · 1F$/);
+  const floorModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,guardMultiplier:1.6}};
+  await setUndergroundData(floorModel,undergroundPlayer);
+  const crystalCard=page.locator('.underground-cave[data-cave="crystal"]');
+  const start=crystalCard.getByRole('button',{name:/Tầng xuất phát/});
+  const floorList=crystalCard.locator('.underground-floor-list');
+  const originalTeams=await names();
+  const otherStarts=visibleCaves.locator(':not([data-cave=crystal]) > .underground-cave-scene .underground-start');
+  const otherFloors=await otherStarts.allTextContents();
+  assert.match(await start.textContent(),/ · 1F/);
+  await start.press('Enter');
+  const rowFor=(table,floor)=>table.getByRole('row').filter({has:page.getByRole('rowheader',{name:floor,exact:true})});
+  const faster=rowFor(floorList,'50F');
+  assert.match(await faster.textContent(),/^50F-[\d,]+%-\d+ phút$/);
+  const deltaTones=row=>row.getByRole('cell').evaluateAll(values=>values.map(value=>value.className));
+  assert.deepEqual(await deltaTones(faster),['is-costly','is-beneficial']);
+  assert.deepEqual(await deltaTones(floorList.locator('.underground-floor-baseline')),['','']);
+  await faster.tap();
+  assert.match(await start.textContent(),/ · 1F/);
+  assert.equal(await start.getAttribute('aria-expanded'),'true');
+  assert.equal(await floorList.locator('[tabindex],button,a,input,select').count(),0);
+  assert.deepEqual(await names(),originalTeams);
+  assert.deepEqual(await otherStarts.allTextContents(),otherFloors);
+  await page.evaluate(()=>render());
+  assert.match(await start.textContent(),/ · 1F/);
+  await start.tap();
+  assert.deepEqual(await rowFor(floorList,'1F').getByRole('cell').allTextContents(),['0%','0 phút']);
+  await start.tap();
+  assert.equal(await floorList.isVisible(),false);
+  const rankTwo=[25,3,9].map((id,i)=>({id,level:100,rank:2,shiny:i>0}));
+  await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,
+   mons:rankTwo,layout:{...undergroundPlayer.underground.layout,extra:0,next:['flooded']}}});
+  const rankTwoStart=floodedCard.getByRole('button',{name:/Tầng xuất phát/});
+  assert.match(await rankTwoStart.textContent(),/ · 1F/);
+  await rankTwoStart.tap();
+  const from75=rowFor(floodedCard.getByRole('table'),'75F');
+  const loss=(await from75.textContent()).match(/^75F-([\d,]+)%-\d+ phút$/);
+  assert.ok(loss&&Number(loss[1].replace(',','.'))<50);
+  await from75.tap();
+  assert.match(await rankTwoStart.textContent(),/ · 1F/);
+  assert.equal(await from75.isVisible(),true);
   await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,mons:undergroundPlayer.underground.mons.slice(0,2)}});
   assert.equal(await visibleCaves.count(),4);
   assert.equal(await visibleCaves.locator('.underground-empty-slot').count(),12);
+  assert.equal(await visibleCaves.locator('.underground-start').count(),0);
   await floodedCard.getByText('Chưa có đủ 3 Pokémon khả dụng có dữ liệu để lập đội.').waitFor();
   await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,
    layout:{...undergroundPlayer.underground.layout,extra:0}}});
-  assert.equal(await visibleCaves.count(),1);
+  assert.equal(await visibleCaves.count(),4);
+  assert.equal(await visibleCaves.getByText('Chưa mở khóa',{exact:true}).count(),3);
   const threeBusy={...undergroundPlayer,underground:{...undergroundPlayer.underground,
    layout:{...undergroundPlayer.underground.layout,active:[{bay:0,theme:'dark'},{bay:2,theme:'galleries'},{bay:3,theme:'crystal'}]}}};
   await setUndergroundData(undergroundFixture.model,threeBusy);
-  assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),['flooded']);
-  assert.equal(await page.locator('.underground-cave').count(),1);
+  assert.deepEqual(await visibleCaves.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),
+   ['dark','flooded','galleries','crystal']);
+  for(const width of [320,360,390,844,1366]){
+   await page.setViewportSize({width,height:width===844?390:844});
+   const active=visibleCaves.filter({hasText:'Đang thám hiểm'});
+   assert.deepEqual(await active.evaluateAll(caves=>caves.map(cave=>cave.dataset.cave)),['dark','galleries','crystal']);
+   assert.equal(await active.locator('.underground-mon, .underground-start').count(),0);
+   assert.equal(await floodedCard.locator('button.underground-start').count(),1);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
   await setUndergroundData(undergroundFixture.model,{...threeBusy,underground:{...threeBusy.underground,sent:10}});
-  await page.getByRole('status').filter({hasText:'Hiện không có hang nào có thể cử đội.'}).waitFor();
-  assert.equal(await visibleCaves.count(),0);
+  await floodedCard.getByText('Đã hết lượt hôm nay',{exact:true}).waitFor();
+  assert.equal(await visibleCaves.getByText('Đang thám hiểm',{exact:true}).count(),3);
+  assert.equal(await visibleCaves.locator('.underground-start').count(),0);
   await setUndergroundData(undergroundFixture.model,{...undergroundPlayer,underground:{...undergroundPlayer.underground,layout:null}});
-  assert.equal(await visibleCaves.count(),0);
+  assert.equal(await visibleCaves.getByText('Chưa xác nhận được hang',{exact:true}).count(),4);
   await page.getByText('Mở mục Underground trong game rồi bấm Đồng bộ để cập nhật các hang đang hiện.').waitFor();
   const tiedModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,depth:null}};
   const tiedPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,
@@ -487,6 +576,15 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   const volcanicCard=page.locator('.underground-visible .underground-cave[data-cave="volcanic"]');
   assert.equal(await volcanicCard.getByRole('button',{name:/Blastoise.*R5/}).count(),1);
   assert.equal(await floodedCard.getByRole('button',{name:/Blastoise.*R5/}).count(),0);
+  assert.equal(new Set(await names()).size,6);
+  const matchupMons=[[9,90,4],[25,85,0],[3,60,4],[6,98,2],[19,58,0],[394,88,4],[390,87,4],[58,93,5]]
+   .map(([id,level,rank])=>({uid:String(id),id,level,rank}));
+  const matchupPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,mons:matchupMons,
+   under:{...undergroundFixture.save.under,extra:1,slots:[],next:['flooded','volcanic']}}));
+  await setUndergroundData(undergroundFixture.model,matchupPlayer);
+  assert.equal(await floodedCard.getByRole('button',{name:/Pikachu.*Lv\. 85/}).count(),1);
+  assert.equal(await volcanicCard.getByRole('button',{name:/Blastoise.*Lv\. 90.*R4/}).count(),1);
+  assert.equal(await floodedCard.getByRole('button',{name:/Blastoise/}).count(),0);
   assert.equal(new Set(await names()).size,6);
   const limitedSpecies={...tiedModel.underground.species,
    6:{...tiedModel.underground.species[6],mega:true},
@@ -504,6 +602,103 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    assert.equal(await card.getByRole('button',{name:/Charizard|Venusaur/}).count(),1);
   }
   assert.equal(await visibleCaves.getByRole('button',{name:/Raichu/}).count(),0);
+  const crowded=undergroundFixture.crowdedShortlist();
+  const crowdedPlayer=G.parsePlayer(JSON.stringify(crowded.save));
+  crowdedPlayer.underground.sent=6;
+  await setUndergroundData(crowded.model,crowdedPlayer);
+  assert.equal(await visibleCaves.count(),4);
+  assert.equal(await visibleCaves.locator('.underground-mon').count(),12);
+  assert.equal(await visibleCaves.locator('.underground-start').count(),4);
+  await page.evaluate(async ({model,player})=>{
+   const NativeWorker=window.Worker;
+   window.Worker=class extends NativeWorker{
+    constructor(url){
+     super(url);
+     if(url!=='underground.js')return;
+     this.addEventListener('message',event=>{
+      event.stopImmediatePropagation();
+      if(event.data.pending){
+       globalThis.showUndergroundTeamsTest=()=>this.onmessage({data:event.data});
+       return;
+      }
+      globalThis.finishUndergroundTest=()=>{
+       window.Worker=NativeWorker;
+       this.onmessage({data:event.data});
+      };
+     });
+    }
+   };
+   Object.assign(testValues,{megadesk_game_model:model,megadesk_game_player:player,
+    megadesk_game_status:{build:model.build,state:'ready'}});
+   await load();
+   render();
+  },{model:tiedModel,player:tiedPlayer});
+  const progressCard=page.locator('.underground-progress');
+  const analyzingBar=page.getByRole('progressbar',{name:'Đang phân tích đội Underground…'});
+  await analyzingBar.waitFor();
+  assert.equal(await visibleCaves.count(),4);
+  assert.equal(await analyzingBar.getAttribute('aria-valuenow'),null);
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   const card=await progressCard.boundingBox();
+   assert.ok(Math.abs(card.x+card.width/2-width/2)<1);
+   assert.ok(Math.abs(card.y+card.height/2-height/2)<1);
+   assert.ok(card.x>=16&&card.x+card.width<=width-16);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   assert.equal(await progressCard.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+   if(width===390){
+    const theme=await page.evaluate(()=>document.documentElement.dataset.theme);
+    for(const mode of ['light','dark']){
+     await page.evaluate(value=>{document.documentElement.dataset.theme=value;},mode);
+     await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-underground-progress-'+mode+'.png')});
+    }
+    await page.evaluate(value=>{
+     if(value===undefined)delete document.documentElement.dataset.theme;
+     else document.documentElement.dataset.theme=value;
+    },theme);
+   }
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await analyzingBar.locator('span').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(()=>typeof globalThis.showUndergroundTeamsTest==='function'&&typeof globalThis.finishUndergroundTest==='function');
+  await page.evaluate(()=>globalThis.showUndergroundTeamsTest());
+  const optimizing=page.getByRole('status').filter({hasText:'Đã chọn đội. Đang tính tầng xuất phát…'});
+  await optimizing.waitFor();
+  await page.getByRole('progressbar',{name:'Đã chọn đội. Đang tính tầng xuất phát…'}).waitFor();
+  assert.equal(await visibleCaves.locator('.underground-mon').count(),6);
+  assert.equal(await visibleCaves.locator('.underground-start').count(),0);
+  assert.equal(await page.evaluate(async ()=>{
+   const worker=undergroundPlanCache.worker;
+   testValues.megadesk_game_model={...structuredClone(testValues.megadesk_game_model),readAt:Date.now()};
+   testValues.megadesk_game_player={...structuredClone(testValues.megadesk_game_player),capturedAt:Date.now()};
+   await load();
+   render();
+   return undergroundPlanCache.worker===worker;
+  }),true);
+  const firstTile=await visibleCaves.locator('.underground-mon').first().elementHandle();
+  const selectedTeams=await names();
+  await page.evaluate(()=>globalThis.finishUndergroundTest());
+  await optimizing.waitFor({state:'hidden'});
+  assert.equal(await progressCard.count(),0);
+  assert.equal(await visibleCaves.locator('.underground-mon').count(),6);
+  assert.equal(await visibleCaves.locator('.underground-start').count(),2);
+  assert.deepEqual(await names(),selectedTeams);
+  assert.equal(await firstTile.evaluate(tile=>tile.isConnected),true);
+
+  const supportStats={hp:999,atk:999,def:999,spa:999,spd:999,spe:999};
+  const supportModel={...undergroundFixture.model,underground:{...undergroundFixture.model.underground,
+   species:{...undergroundFixture.model.underground.species,
+    25:{...undergroundFixture.model.underground.species[25],stats:supportStats}}}};
+  const supportPlayer=G.parsePlayer(JSON.stringify({...undergroundFixture.save,mons:[
+   {uid:'lead',id:25,level:100,rank:5},{uid:'water',id:9,level:95,rank:5},
+   {uid:'grass',id:3,level:94,rank:5},{uid:'normal',id:19,level:100,rank:0},
+   {uid:'fire',id:58,level:100,rank:0}
+  ],under:{...undergroundFixture.save.under,extra:0,slots:[],next:['flooded']}}));
+  await setUndergroundData(supportModel,supportPlayer);
+  await floodedCard.getByRole('button',{name:/Blastoise.*Lv\. 95/}).waitFor();
+  assert.equal(await floodedCard.getByRole('button',{name:/Venusaur.*Lv\. 94/}).count(),1);
+  assert.equal(await floodedCard.getByRole('button',{name:/Rattata|Growlithe/}).count(),0);
   await setUndergroundData(model,player);
   const previousTime=await page.evaluate(()=>Date.now());
   await page.clock.setSystemTime(Date.parse('2026-12-20T17:07:00Z'));
@@ -684,6 +879,8 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await openBugReport();
   await page.keyboard.press('Escape');
   await selectView('community');
+  // Gate the historical request only in the scenario that releases its response.
+  await page.evaluate(()=>{reportFixture.game_version='ef06dd7a47';});
   await page.locator('.community-stage').first().tap();
   const teamCard=page.getByRole('button',{name:'Đội hình kiểm thử',exact:true});
   const openTeam=()=>teamCard.tap();
@@ -728,12 +925,71 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    await publish.scrollIntoViewIfNeeded();
    assert.equal(await publish.isVisible(),true,'publish remains reachable');
   }
+  await page.setViewportSize({width:390,height:844});
+  const teamBuilder=page.locator('.community-builder');
+  const dexSearch=teamBuilder.getByRole('searchbox',{name:'Tìm Pokémon trong Pokédex'});
+  const teamError=teamBuilder.getByRole('alert');
+  const slots=teamBuilder.locator('.community-slot-mon');
+  const pick=async (id,name)=>{
+   await dexSearch.fill('#'+id);
+   const tile=teamBuilder.getByRole('button',{name:'Thêm '+name+' ·',exact:false});
+   const appearance=await tile.evaluate(el=>({classes:[...el.classList],border:getComputedStyle(el).borderTopColor,background:getComputedStyle(el).backgroundImage}));
+   assert.ok((await tile.boundingBox()).height>=44);
+   await tile.tap();
+   return appearance;
+  };
+  const gold=await pick(150,'Mewtwo');
+  assert.ok(gold.classes.includes('is-legendary')&&!gold.classes.includes('is-mega'));
+  assert.notEqual(gold.border,'rgba(0, 0, 0, 0)');
+  await pick(144,'Articuno');
+  await teamError.filter({hasText:'Mỗi đội chỉ được có tối đa 1 Legendary hoặc Mythical.'}).waitFor();
+  assert.equal(await slots.count(),1);
+  const rainbow=await pick(70061,'Mega Charizard X');
+  assert.ok(rainbow.classes.includes('is-mega')&&rainbow.background.includes('linear-gradient'));
+  await page.locator('#community-dialog').screenshot({path:path.join(root,'test-results','firefox-team-borders.png')});
+  await pick(70062,'Mega Charizard Y');
+  await teamError.filter({hasText:'Mỗi đội chỉ được có tối đa 1 Mega hoặc Primal.'}).waitFor();
+  assert.equal(await slots.count(),2);
+  await teamBuilder.getByRole('button',{name:/^Vị trí 1: Mewtwo/}).tap();
+  await pick(144,'Articuno');
+  await teamBuilder.getByRole('button',{name:/^Vị trí 1: Articuno/}).waitFor();
+  await teamBuilder.getByRole('button',{name:'Bỏ Mega Charizard X khỏi vị trí 2',exact:true}).tap();
+  await pick(71501,'Mega Mewtwo X');
+  await teamError.filter({hasText:'Mỗi đội chỉ được có tối đa 1 Legendary hoặc Mythical.'}).waitFor();
+  await teamBuilder.getByRole('button',{name:/^Vị trí 1: Articuno/}).tap();
+  await pick(71501,'Mega Mewtwo X');
+  assert.equal(await teamBuilder.locator('.community-slot-mon.is-legendary.is-mega').count(),1);
+  await pick(70061,'Mega Charizard X');
+  await teamError.filter({hasText:'Mỗi đội chỉ được có tối đa 1 Mega hoặc Primal.'}).waitFor();
+  const priorPlayer=await page.evaluate(async()=>{
+   const previous=testValues.megadesk_game_player;
+   testValues.megadesk_game_player={ok:true,mons:[144,150].map(id=>({id,normal:true,team:true}))};
+   await load();return previous;
+  });
+  await teamBuilder.getByRole('button',{name:'Dùng đội hiện tại'}).tap();
+  await teamError.filter({hasText:'Mỗi đội chỉ được có tối đa 1 Legendary hoặc Mythical.'}).waitFor();
+  assert.equal(await slots.count(),1);
+  await page.evaluate(async previous=>{testValues.megadesk_game_player=previous;await load();},priorPlayer);
+  await teamBuilder.getByText('Bộ lọc',{exact:true}).tap();
+  const formFilter=teamBuilder.locator('.community-filter-panel');
+  await formFilter.getByRole('button',{name:'Legendary',exact:true}).tap();
+  await formFilter.getByRole('button',{name:'Xong',exact:true}).tap();
+  await dexSearch.fill('Pikachu');
+  await teamBuilder.locator('.community-dex-empty').waitFor();
+  await teamBuilder.getByText('Bộ lọc',{exact:true}).tap();
+  await formFilter.getByRole('button',{name:'Xóa bộ lọc',exact:true}).tap();
+  await formFilter.getByRole('button',{name:'Xong',exact:true}).tap();
+  await dexSearch.fill('zzzx-no-pokemon');
+  await teamBuilder.locator('.community-dex-empty').waitFor();
+  await pick(25,'Pikachu');
+  await teamBuilder.getByRole('button',{name:'Shiny',exact:true}).tap();
+  await pick(25,'Pikachu Shiny');
   await page.getByPlaceholder('Đặt tên cho đội hình…').fill('Firefox version team');
-  await page.getByRole('searchbox',{name:'Tìm Pokémon trong Pokédex'}).fill('#1');
-  await page.locator('.community-dex-mon').first().click();
   await page.getByRole('button',{name:'Đăng đội hình',exact:true}).click();
   await page.waitForFunction(()=>testCalls.some(call=>call.action==='save'));
-  assert.equal(await page.evaluate(()=>testCalls.find(call=>call.action==='save').args.p_version),'v0.6.249');
+  const savedTeam=await page.evaluate(()=>testCalls.find(call=>call.action==='save').args);
+  assert.equal(savedTeam.p_version,'v0.6.249');
+  assert.deepEqual(savedTeam.p_team.map(({id,shiny,slot})=>[id,shiny,slot]),[[71501,false,1],[25,false,2],[25,true,3]]);
   await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
   await page.evaluate(()=>{testValues.megadesk_game_model={...testValues.megadesk_game_model,build:'f62bce8f30',gameVersion:undefined};});
   await page.locator('#community-dialog').evaluate(el=>el.close());
@@ -890,6 +1146,17 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    await load();
   });
   await selectView('catch');
+  const catchPopupFixture=await page.evaluate(()=>{
+   const model=testValues.megadesk_game_model;
+   const augmented={...model,chapters:[{index:0,name:'Boulder Badge',region:'kanto',
+    routes:[{name:'Route 1',habitat:'first-route',wild:true}]},...model.chapters],
+    habitats:{...model.habitats,'first-route':{base:{19:5}}}};
+   const values={...testValues,megadesk_game_model:augmented};
+   const now=Date.now();
+   const titles=MegaGame.catchRecommendations(augmented,values.megadesk_game_player,now).maps
+    .filter(map=>map.targets.size>0).slice(0,3).map(map=>megaMapTitle(map.loc,augmented));
+   return {values,now,titles};
+  });
   const catchCard=page.locator('.catch-card').filter({hasText:'Bug Badge'});
   const victoryCard=page.locator('.catch-card').filter({hasText:'Victory Road'});
   await victoryCard.locator('summary').click();
@@ -999,6 +1266,48 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    testStorageChanged({megadesk_game_model:{newValue:model}},'local');
   });
   assert.equal(await catchConditions.locator('[data-condition="unknown"]').count(),1);
+  const icicleStart=Date.parse('2026-12-29T09:00:00Z');
+  const icicleNow=Date.parse('2026-12-29T09:57:01Z');
+  await page.clock.setFixedTime(icicleNow);
+  await selectView('raid');
+  const abomasnowRaid=page.locator('.raid-live').filter({hasText:'Mega Abomasnow'});
+  const raidDeadline=abomasnowRaid.locator('[data-time]');
+  assert.equal(await raidDeadline.getAttribute('data-time'),String(icicleStart+G.HOUR));
+  await gamePage.clock.setFixedTime(icicleNow);
+  const buffReport=await gamePage.evaluate(async until=>{
+   const save=JSON.parse(localStorage.getItem('gachamon-save-v1'));
+   save.buffs={roam:{at:Date.now()-60_000,until}};
+   localStorage.setItem('gachamon-save-v1',JSON.stringify(save));
+   globalThis.weatherReport=null;
+   window.dispatchEvent(new Event('weather'));
+   const deadline=performance.now()+3000;
+   while(!globalThis.weatherReport&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));
+   return globalThis.weatherReport;
+  },icicleStart+G.HOUR);
+  assert.deepEqual(buffReport.player.raidBoosts,[[icicleNow-60_000,icicleStart+G.HOUR]]);
+  await page.evaluate(player=>testStorageChanged({megadesk_game_player:{newValue:player}},'local'),buffReport.player);
+  assert.equal(await raidDeadline.getAttribute('data-time'),String(icicleStart+2*G.HOUR));
+  assert.equal(await raidDeadline.textContent(),'01:02:59');
+  for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+   await page.setViewportSize({width,height});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`extended Mega Raid fits ${width}px`);
+   const chooser=page.locator('#featured-raid summary');
+   await chooser.click();
+   await page.locator('#featured-raid .raid-choice').filter({hasText:'Mega Abomasnow'}).click();
+   assert.equal(await page.locator('#featured-raid .hero-timer [data-time]').getAttribute('data-time'),String(icicleStart+2*G.HOUR));
+  }
+  const raidWeather=page.locator('#raid-weather');
+  await raidWeather.selectOption('Storm');
+  assert.equal(await abomasnowRaid.count(),0);
+  await raidWeather.selectOption('Blizzard');
+  assert.equal(await abomasnowRaid.count(),1);
+  await raidWeather.selectOption('');
+  await page.clock.setFixedTime(icicleStart+G.HOUR);
+  await page.clock.fastForward(1000);
+  assert.equal(await raidDeadline.getAttribute('data-time'),String(icicleStart+2*G.HOUR));
+  await page.clock.setFixedTime(icicleStart+2*G.HOUR);
+  await page.clock.fastForward(1000);
+  assert.equal(await abomasnowRaid.count(),0);
   await gamePage.close();
   await page.setViewportSize({width:320,height:640});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Harsh sunlight fits at 320px');
@@ -1012,16 +1321,74 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await page.locator('.community-stage-heading').getByRole('button',{name:'Chia sẻ đội hình',exact:true}).click();
   assert.equal(await page.locator('#community-dialog .community-version').textContent(),'Chưa xác định phiên bản');
   await page.locator('#community-dialog').evaluate(el=>el.close());
-  await page.route('**/assets/pokemon/**',serveSprite);
+  await page.route('**/assets/trainers/still/**',serveSprite);
   await page.clock.setFixedTime(farmTime);
   await page.goto(base+'/popup.html');
+  assert.deepEqual(await page.locator('.popup-tabs button').evaluateAll(tabs=>tabs.map(tab=>tab.getAttribute('aria-label'))),
+   ['Mega Loop','Pokédex Loop','Loop tài nguyên','Cài đặt']);
+  assert.equal(await page.locator('.popup-tabs [aria-pressed=true]').getAttribute('aria-label'),'Mega Loop');
+  await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();},farmPlayer);
   for(const [width,height] of [[320,640],[360,780],[390,844],[844,390]]){
    await page.setViewportSize({width,height});
-   await assertSpriteFit(page.locator('.popup-avatar[style*="width"]').first());
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`popup fits ${width}px`);
+   await page.locator('.popup-avatar[data-loaded]').first().waitFor({state:'visible'});
+   for(const [view,label] of [['catch','Mở Pokédex Loop'],['resources','Mở Loop tài nguyên'],['settings','Mở cài đặt đầy đủ'],['loop','Mở Mega Loop']]){
+    const tab=page.locator('#popup-'+view);
+    const box=await tab.boundingBox();
+    assert.ok(box.height>=44&&box.width>=44);
+    assert.equal((await tab.textContent()).trim(),'');
+    assert.equal(await tab.locator('svg[aria-hidden=true]').isVisible(),true);
+    await tab.tap();
+    assert.equal(await page.locator('.popup-tabs [aria-pressed=true]').getAttribute('id'),'popup-'+view);
+    assert.equal(await page.locator('#dashboard').textContent(),label);
+    assert.equal(await page.locator('#popup-content').isVisible(),true);
+    await page.locator('#dashboard').tap();
+    assert.equal(await page.evaluate(()=>testOpened.at(-1)),'moz-extension://test/dashboard.html#'+view);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,view+' popup fits '+width+'px');
+   }
   }
+  await page.route('**/assets/bg/scenes/popup-map-*.webp',serveSprite);
+  for(const [view,fixture] of [['catch',catchPopupFixture],['resources',resourcePopupFixture]]){
+   assert.equal(fixture.titles.length,3);
+   await page.clock.setFixedTime(fixture.now);
+   await page.evaluate(async values=>{
+    const model=values.megadesk_game_model;
+    const places=Object.fromEntries(model.chapters.map(ch=>[ch.name.toLowerCase().replace(/[^a-z0-9]/g,''),ch.index]));
+    const scenes=Object.fromEntries(model.chapters.map(ch=>[ch.index,'assets/bg/scenes/popup-map-'+ch.index+'.webp']));
+    Object.assign(testValues,values,{megadesk_game_model:{...model,mapArt:{places,scenes}}});
+    await load();
+   },fixture.values);
+   await page.locator('#popup-'+view).tap();
+   const rows=page.locator('.popup-row');
+   await rows.nth(2).waitFor();
+   assert.deepEqual(await rows.locator('.popup-row-title').allTextContents(),fixture.titles);
+   const backgrounds=rows.locator('img.popup-map-art[data-loaded]');
+   await backgrounds.nth(2).waitFor();
+   assert.equal(await backgrounds.count(),3);
+   const sources=await backgrounds.evaluateAll(imgs=>imgs.map(img=>img.src));
+   assert.equal(new Set(sources).size,3);
+   for(const src of sources)assert.match(src,/^https:\/\/pokecatch-online\.app\/assets\/bg\/scenes\/popup-map-\d+\.webp$/);
+   for(const [width,height] of [[320,640],[360,780],[390,844],[844,390],[1366,844]]){
+    await page.setViewportSize({width,height});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,view+' rows fit '+width+'px');
+    for(const text of await rows.allTextContents()){
+     assert.match(text,view==='catch'?/loài có thể gặp lúc này/:/Tiền\/giờ.*XP từ kẹo\/giờ.*Berry\/giờ/);
+    }
+   }
+  }
+  await page.evaluate(async()=>{
+   const BrowserWorker=window.Worker;
+   try{
+    window.Worker=class{constructor(){throw Error('Fixture worker unavailable');}};
+    testValues.megadesk_game_model={...testValues.megadesk_game_model};
+    await load();
+   }finally{window.Worker=BrowserWorker;}
+  });
+  await page.locator('#popup-content .is-error').filter({hasText:'Chưa tính được map đề xuất. Hãy đồng bộ và thử lại.'}).waitFor();
   await page.clock.setFixedTime(safariTime);
-  await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();},safariPlayer);
+  await page.evaluate(async ({player,model})=>{
+   Object.assign(testValues,{megadesk_game_player:player,megadesk_game_model:model,megadesk_game_status:{build:model.build,state:'ready'}});
+   await load();
+  },{player:safariPlayer,model});
   await page.locator('#popup-loop').tap();
   const mobileSafariRow=page.locator('.popup-row').filter({hasText:'Kalos – Friend Safari'});
   for(const [width,height] of [[320,640],[360,780],[390,844],[844,390]]){
@@ -1033,13 +1400,20 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await page.setViewportSize({width:320,height:640});
   await page.clock.setFixedTime(farmTime);
   await page.evaluate(async player=>{testValues.megadesk_game_player=player;await load();},player);
-  await page.locator('#popup-raid').tap();
   await openBugReport();
   const desktopPopup=await browser.newPage({viewport:{width:1366,height:844}});
   desktopPopup.on('pageerror',error=>errors.push(error.message));
   await desktopPopup.addInitScript(()=>{globalThis.browser={storage:{local:{get:async()=>({})},onChanged:{addListener(){}}}};});
   await desktopPopup.goto(base+'/popup.html');
   assert.equal((await desktopPopup.locator('body').boundingBox()).width,420);
+  for(const view of ['catch','resources','settings','loop']){
+   await desktopPopup.locator('#popup-'+view).click();
+   assert.equal(await desktopPopup.locator('.popup-tabs [aria-pressed=true]').getAttribute('id'),'popup-'+view);
+   if(view==='catch'||view==='resources'){
+    assert.match(await desktopPopup.locator('#popup-content').textContent(),/PokeCatch để đồng bộ/);
+   }
+   assert.equal(await desktopPopup.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
   await desktopPopup.locator('#popup-loop').click();
   assert.match(await desktopPopup.locator('#popup-content').textContent(),/tiến độ|đồng bộ/i);
   await desktopPopup.clock.setFixedTime(farmTime);
@@ -1087,6 +1461,8 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
   await localizedDashboard.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await localizedPopup.getByRole('button',{name:'Open full settings',exact:true}).waitFor();
   assert.equal(await localizedPopup.locator('html').getAttribute('lang'),'en');
+  assert.deepEqual(await localizedPopup.locator('.popup-tabs button').evaluateAll(tabs=>tabs.map(tab=>tab.getAttribute('aria-label'))),
+   ['Mega Loop','Pokédex Loop','Resource Loops','Settings']);
   assert.match(await localizedPopup.locator('#popup-content').innerText(),/Mega Raid reminders/);
   await localizedDashboard.getByRole('button',{name:'Test notification',exact:true}).click();
   await localizedDashboard.getByText('Test notification sent.',{exact:true}).waitFor();

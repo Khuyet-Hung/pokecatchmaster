@@ -3,15 +3,7 @@
 'use strict';
 const stats=['hp','atk','def','spa','spd','spe'];
 const sum=values=>values.reduce((total,value)=>total+value,0);
-// Starting-floor guide (16 Dec): [loot per trip in shard equivalents, minutes].
-const guideStarts=[1,50,75,100,150];
-const guideRows=[
- [[1750,203],[1720,133],[1670,104],[1590,78],[1190,29]],
- [[2720,253],[2740,176],[2730,142],[2710,112],[2450,54]],
- [[3690,310],[3760,223],[3800,186],[3820,152],[3700,82]],
- [[4660,377],[4770,282],[4860,241],[4930,203],[4960,122]],
- [[5620,453],[5790,351],[5920,305],[6040,264],[6220,170]]
-];
+const wildBattleSteps=8,guardianBattleSteps=12,campSteps=1;
 function battleStats(species,level,multiplier,taste){
  return Object.fromEntries(stats.map(stat=>{
   const bonus=Math.min(25,taste?.up?.[stat]||0)/25;
@@ -44,7 +36,7 @@ function matchup(member,foe,chart){
  // Bounded so one easy fight doesn't hide a gap elsewhere.
  return Math.min(3,(hitsToLose+firstHit)/Math.max(1,hitsToWin));
 }
-function encounters(model,player,theme,floor){
+function encounterPools(model,player,theme){
  const catalogue=model.underground,{species,regions}=catalogue;
  const lastDex=Math.max(151,...regions.filter(r=>player.unlocked>r.end||player.underground.badges.includes(r.badge)).map(r=>r.dex[1]));
  const [guardMin,guardMax]=regions.find(r=>r.key==='sinnoh')?.dex||[387,493];
@@ -57,7 +49,12 @@ function encounters(model,player,theme,floor){
  const bst=id=>sum(Object.values(species[id].stats));
  const guards=pool(guardMin,guardMax).sort((a,b)=>bst(b)-bst(a)||a-b).slice(0,catalogue.guardPool);
  const regular=wild.length?wild:guards,guardian=guards.length?guards:regular;
+ return {regular,guardian};
+}
+function encounters(model,player,theme,floor){
+ const {regular,guardian}=encounterPools(model,player,theme);
  if(!regular.length)return [];
+ const catalogue=model.underground,{species}=catalogue;
  const create=(ids,guard)=>{
   const depth=catalogue.depth;
   const at=floor===undefined?undefined:guard?Math.ceil(floor/depth.guardEvery)*depth.guardEvery:floor;
@@ -87,241 +84,280 @@ function teamShortlist(entries,size,perGroup){
  }
  return shortlist;
 }
-function legalTriple([a,b,c]){
- return !(a.limits&b.limits||a.limits&c.limits||b.limits&c.limits);
-}
-function fallbackTeams(roster,limit){
+function dispatchCapacity(roster,count){
  const [ordinary,megas,legends,both]=[0,MEGA,LEGENDARY,MEGA|LEGENDARY]
-  .map(limits=>roster.filter(member=>member.limits===limits).map(member=>member.index));
+  .map(limits=>roster.filter(member=>member.limits===limits));
+ const mega=megas.slice(0,count),legend=legends.slice(0,count);
+ // Pair separate restricted forms first to leave room for forms that use both slots.
+ const dual=both.slice(0,count-Math.max(mega.length,legend.length));
+ const restricted=[...mega,...legend,...dual];
+ return [...restricted,...ordinary.slice(0,3*count-restricted.length)];
+}
+function availableTeamCount(roster,limit){
  for(let count=Math.min(limit,Math.floor(roster.length/3));count>0;count--){
-  const megaCount=Math.min(count,megas.length),legendCount=Math.min(count,legends.length);
-  // Pair separate Megas and Legendaries first. Dual forms can fill teams with both slots free.
-  const bothStart=Math.max(megaCount,legendCount),bothCount=Math.min(count-bothStart,both.length);
-  if(ordinary.length+megaCount+legendCount+bothCount<3*count)continue;
-  let nextOrdinary=0;
-  return Array.from({length:count},(_,i)=>{
-   const team=[];
-   if(i<legendCount)team.push(legends[i]);
-   if(i<megaCount)team.push(megas[i]);
-   if(i>=bothStart&&i-bothStart<bothCount)team.push(both[i-bothStart]);
-   const start=nextOrdinary;
-   nextOrdinary+=3-team.length;
-   return [...ordinary.slice(start,nextOrdinary),...team];
-  });
+  if(dispatchCapacity(roster,count).length===3*count)return count;
  }
- return [];
+ return 0;
+}
+function candidatePool(ranked,size,count){
+ const strongest=ranked.slice(0,size);
+ if(availableTeamCount(strongest,count)===count)return strongest;
+ const required=new Set(dispatchCapacity(ranked,count));
+ const strongestRemaining=strongest.filter(member=>!required.has(member)).slice(0,size-required.size);
+ const selected=new Set([...required,...strongestRemaining]);
+ return ranked.filter(member=>selected.has(member));
 }
 function ownedFighter(catalogue,species,mon){
  return fighter(species,mon.level,catalogue.rankMultiplier**mon.rank*(mon.shiny?1.1:1),mon.taste,mon.ban,catalogue);
 }
-function bestStart(depth,allowed,mode='reward'){
- const index=(Math.max(200,Math.min(depth,400))-200)/50;
- const lower=guideRows[Math.floor(index)],upper=guideRows[Math.ceil(index)],fraction=index%1;
- const options=allowed.flatMap(floor=>{
-  if(floor>Math.min(depth,guideStarts.at(-1)))return [];
-  const end=guideStarts.findIndex(start=>start>=floor);
-  const begin=floor===guideStarts[end]?end:end-1;
-  const weight=begin===end?0:(floor-guideStarts[begin])/(guideStarts[end]-guideStarts[begin]);
-  const estimate=column=>{
-   const from=lower[begin][column]+fraction*(upper[begin][column]-lower[begin][column]);
-   const to=lower[end][column]+fraction*(upper[end][column]-lower[end][column]);
-   return from+weight*(to-from);
-  };
-  // Below the first guide row, scale by the fraction of floors the team can traverse.
-  const scale=Math.min(1,(depth-floor+1)/(200-floor+1));
-  return [{floor,loot:Math.round(estimate(0)*scale),minutes:estimate(1)*scale}];
- });
- const reward=options.sort((a,b)=>b.loot-a.loot||a.minutes-b.minutes)[0];
- if(mode!=='time'||!reward)return reward;
- return options.filter(option=>option.loot>=reward.loot*.98)
-  .sort((a,b)=>a.minutes-b.minutes||b.loot-a.loot)[0];
+function extraFights(rules,floor){
+ return rules.extraFights*Math.min(1,Math.max(0,(floor-rules.extraFrom)/(rules.extraTo-rules.extraFrom)));
 }
-const sampleFloors=[1,...Array.from({length:16},(_,i)=>(i+1)*25)];
-function matchupDepth(member,levels,chart,index,threshold){
- let previousFloor=1,previousRating=0;
- for(let i=0;i<sampleFloors.length;i++){
-  const floor=sampleFloors[i],rating=matchup(member,levels[i][index].foe,chart);
-  if(rating<threshold){
-   if(i===0)return 0;
-   return Math.floor(previousFloor+(floor-previousFloor)*(previousRating-threshold)/(previousRating-rating));
+function expeditionEstimates(catalogue,maxDepth){
+ const rules=catalogue.expedition;
+ // Estimate shard value from direct drops and the reference value of an opened geode.
+ const geodes=rules.geodeValues.reduceRight((values,value,tier)=>{
+  const upgrade=rules.geodeUpgrades[tier]||0;
+  values[tier]=value+upgrade*((values[tier+1]??value)-value);
+  return values;
+ },[]);
+ const rollValue=(band,guard)=>{
+  let total=0,reward=0;
+  for(const {kind,tier,guard:guardDrop,weights} of rules.items){
+   if((guard&&!guardDrop)||(tier===4&&!catalogue.supremeGeodes))continue;
+   const weight=weights[band];
+   const value=kind==='shards'?rules.shards[band]*(guard?rules.shardMultiplier:1):
+    kind==='geode'?(geodes[tier]||0):0;
+   total+=weight;
+   reward+=weight*value;
   }
-  previousFloor=floor;
-  previousRating=rating;
- }
- return 400;
-}
-function teamDepth(team,foes){
- const [a,b,c]=team;
- const coverage=foes.map((_,i)=>Math.max(a.depths[i],b.depths[i],c.depths[i]));
- let lower=1,upper=400;
- while(lower<upper){
-  const middle=Math.ceil((lower+upper)/2);
-  let uncovered=0;
-  for(let i=0;i<foes.length&&uncovered<=.050001;i++)if(coverage[i]<middle)uncovered+=foes[i].weight;
-  if(uncovered<=.050001)lower=middle;
-  else upper=middle-1;
- }
- return lower;
-}
-function caveOptions(model,player,cave,roster,baseline,starts){
- const catalogue=model.underground,chart=catalogue.chart;
- const foes=encounters(model,player,cave,catalogue.depth?200:undefined);
- if(!foes.length)return null;
- const candidates=roster.map(entry=>{
-  const ratings=foes.map(({foe})=>matchup(entry.fighter,foe,chart));
-  return {...entry,ratings,average:sum(ratings.map((value,i)=>value*foes[i].weight))};
- }).sort((a,b)=>b.average-a.average||a.index-b.index);
- const shortlist=teamShortlist(candidates,14,3);
- // Keep specialists even when their overall matchup average is lower.
- const counters=new Map();
- for(let i=0;i<foes.length;i++){
-  const best=candidates.reduce((a,b)=>a.ratings[i]>=b.ratings[i]?a:b);
-  counters.set(best,(counters.get(best)||0)+foes[i].weight);
- }
- for(const [candidate] of [...counters].sort((a,b)=>b[1]-a[1]).slice(0,6))shortlist.add(candidate);
- const pool=[...shortlist],byIndex=new Map(candidates.map(candidate=>[candidate.index,candidate]));
- const fallback=baseline.map(team=>team.map(index=>byIndex.get(index)));
- const levels=catalogue.depth?sampleFloors.map(floor=>encounters(model,player,cave,floor)):null;
- const score=team=>{
-  if(levels)for(const member of team)
-   member.depths??=foes.map(({guard},i)=>matchupDepth(member.fighter,levels,chart,i,guard?1.35:1.6));
-  const [a,b,c]=team;
-  const rating=sum(foes.map(({weight},i)=>{
-   const best=Math.max(a.ratings[i],b.ratings[i],c.ratings[i]);
-   return (Math.log1p(best)+.16*Math.log1p(a.ratings[i]+b.ratings[i]+c.ratings[i]-best))*weight;
-  }));
-  const depth=levels?teamDepth(team,foes):1;
-  return {...starts[depth],rating,members:team.map(member=>member.index),
-   team:[...team].sort((x,y)=>y.average-x.average).map(member=>member.display)};
+  return total?reward/total:0;
  };
- function* triples(entries){
-  for(let i=0;i<entries.length-2;i++)for(let j=i+1;j<entries.length-1;j++)for(let k=j+1;k<entries.length;k++){
-   const team=[entries[i],entries[j],entries[k]];
-   if(legalTriple(team))yield score(team);
-  }
- }
- const options=[...triples(pool)].sort((a,b)=>b.loot-a.loot||b.rating-a.rating);
- // Keep strong teams plus alternatives that can leave a contested individual free for another cave.
- const preferred=options.slice(0,24);
- for(const index of new Set(options.slice(0,6).flatMap(option=>option.members))){
-  const alternative=options.find(option=>!option.members.includes(index));
-  if(alternative&&!preferred.includes(alternative))preferred.push(alternative);
- }
- const seen=new Set();
- const retained=[...preferred,...fallback.map(score)].sort((a,b)=>b.loot-a.loot||b.rating-a.rating).filter(option=>{
-  const key=[...option.members].sort((a,b)=>a-b).join(',');
-  if(seen.has(key))return false;
-  seen.add(key);
-  return true;
+ const wallLoot=rules.bands.map((_,band)=>rules.wallRolls*rollValue(band,false));
+ const guardLoot=rules.bands.map((_,band)=>rules.guardRolls*rollValue(band,true));
+ let band=0;
+ const floors=Array.from({length:maxDepth+1},(_,floor)=>{
+  if(floor>=rules.bands[band+1])band++;
+  const guard=floor%rules.guardEvery===0;
+  const extra=extraFights(rules,floor);
+  // Average battle steps and a full party for wall time. Depth comes from the team matchup model.
+  const steps=rules.floorSteps+wildBattleSteps*(1+extra)+rules.camp*campSteps+
+   (guard?guardianBattleSteps+campSteps:0);
+  return {rollLoot:wallLoot[band]+(guard?guardLoot[band]:0),shards:guard?rules.guardShards[band]:0,
+   ms:steps*rules.stepMs};
  });
- const evaluate=indices=>{
-  const team=indices.map(index=>byIndex.get(index));
-  return legalTriple(team)?score(team):null;
+ return (depth,allowed,clear)=>{
+  const options=allowed.filter(floor=>floor<=depth).map(floor=>{
+   const multiplier=rules.lootMultiplier*(rules.startBonus[floor]??1);
+   const rolls=Math.max(1,Math.min(2,multiplier));
+   // Each start skips earlier fights. Weight all later rewards, including the tail beyond mean depth.
+   let loot=0,ms=rules.stepMs,survival=1;
+   const end=clear?clear.length-1:depth;
+   for(let at=floor;at<=end;at++){
+    if(clear)survival*=clear[at];
+    const step=floors[at];
+    loot+=survival*(step.shards*multiplier+step.rollLoot*rolls);
+    const wall=at>=rules.deepFrom?rules.deepWallMs:(rules.wallFrom[floor]??rules.wallMs);
+    ms+=survival*(step.ms+wall*rules.wallSlow);
+   }
+   return {floor,loot:Math.round(loot*100)/100,minutes:ms/60000};
+  });
+  if(!options.length)return;
+  const reward=options.reduce((best,option)=>
+   option.loot>best.loot||(option.loot===best.loot&&option.minutes<best.minutes)?option:best);
+  return {...reward,startOptions:options};
  };
- function* alternatives(used,incumbent){
-  const available=candidates.filter(candidate=>!used.has(candidate.index));
-  const local=teamShortlist(available,14,3);
-  for(const candidate of pool)if(!used.has(candidate.index))local.add(candidate);
-  yield* triples([...local]);
-  if(!incumbent)return;
-  // Try every eligible individual, including those outside both shortlists.
-  for(const candidate of available){
-   if(incumbent.members.includes(candidate.index))continue;
-   for(let slot=0;slot<3;slot++){
-    const option=evaluate(incumbent.members.with(slot,candidate.index));
-    if(option)yield option;
-   }
+}
+// The best matchup leads, with backup and third-member contributions on every matchup.
+function contribution(a,b,c){
+ const high=Math.max(a,b,c),low=Math.min(a,b,c);
+ const middle=Math.max(Math.min(a,b),Math.min(Math.max(a,b),c));
+ return (5*high+3*middle+2*low)/10;
+}
+
+const expeditionCheckpoints=[90,110,130,150,175,200,230,270,320];
+function damageBeforeFainting(member,foe,chart){
+ const dealt=damage(member,foe,chart)/foe.stats.hp;
+ const received=damage(foe,member,chart)/member.stats.hp;
+ const initiative=member.stats.spe>=foe.stats.spe ? .5 : -.5;
+ return Math.min(4,dealt*Math.max(1,1/Math.max(.04,received)+initiative));
+}
+
+function expeditionRating(stages,a,b,c){
+ let score=0,survival=1;
+ for(let i=0;i<stages.length;i++){
+  const {foes,floors}=stages[i];
+  const first=a[i],second=b[i],third=c[i];
+  let risk=0;
+  for(let j=0;j<foes.length;j++){
+   const {guard,weight}=foes[j];
+   const total=first[j]+second[j]+third[j];
+   const best=Math.max(first[j],second[j],third[j]);
+   // Guardians get a full-party heal before combat. Give backups more weight there.
+   const power=guard ? .5*best+.5*total : .65*best+.35*total;
+   const gap=Math.max(0,(guard?2.1:2.25)-power);
+   risk+=weight*(guard?2.8:1.8)*gap*gap;
+  }
+  // Carry losses forward so strong late matchups cannot erase earlier gaps.
+  const next=survival/(1+risk);
+  score+=(survival+next)*.5*floors;
+  survival=next;
+ }
+ return Math.round(score*1e6);
+}
+
+function caveTeams(model,player,cave,roster){
+ const {underground:catalogue}=model;
+ const checkpoints=catalogue.depth?expeditionCheckpoints:[undefined];
+ const stages=checkpoints.map((floor,i)=>({foes:encounters(model,player,cave,floor),
+  floors:i?floor-checkpoints[i-1]:30}));
+ if(!stages[0].foes.length)return null;
+ const candidates=roster.map(member=>{
+  const ratings=stages.map(({foes})=>foes.map(({foe})=>catalogue.depth?
+   damageBeforeFainting(member.fighter,foe,catalogue.chart):Math.log1p(matchup(member.fighter,foe,catalogue.chart))));
+  const average=sum(ratings.map((row,i)=>sum(row.map((rating,j)=>rating*stages[i].foes[j].weight))))/stages.length;
+  return {...member,ratings,average};
+ });
+ const rate=catalogue.depth?
+  (a,b,c)=>expeditionRating(stages,a,b,c):
+  (a,b,c)=>Math.round(1e9*sum(stages[0].foes.map(({weight},i)=>weight*contribution(a[0][i],b[0][i],c[0][i]))));
+ const options=[];
+ for(let i=0;i<candidates.length-2;i++)for(let j=i+1;j<candidates.length-1;j++){
+  const a=candidates[i],b=candidates[j];
+  if(a.limits&b.limits)continue;
+  for(let k=j+1;k<candidates.length;k++){
+   const c=candidates[k];
+   if((a.limits|b.limits)&c.limits)continue;
+   options.push({members:[a,b,c],score:rate(a.ratings,b.ratings,c.ratings)});
   }
  }
- return {cave,options:retained,evaluate,alternatives};
+ options.sort((a,b)=>b.score-a.score);
+ return {cave,options};
 }
-const improves=(loot,rating)=>loot>0||(loot===0&&rating>1e-10);
-function bestAllocation(caves,count){
- const used=new Set(),selected=[];
- let best=[],bestLoot=-1,bestRating=-Infinity;
- const better=(loot,rating)=>improves(loot-bestLoot,rating-bestRating);
- function visit(index,loot,rating){
-  const needed=count-selected.length;
-  if(!needed){
-   if(better(loot,rating)){bestLoot=loot;bestRating=rating;best=[...selected];}
-   return;
-  }
-  const fits=option=>option.members.every(member=>!used.has(member));
-  const ceilings=caves.slice(index).map(({options})=>options.find(fits)).filter(Boolean)
-   .sort((a,b)=>b.loot-a.loot||b.rating-a.rating).slice(0,needed);
-  if(ceilings.length<needed||!better(loot+sum(ceilings.map(option=>option.loot)),rating+sum(ceilings.map(option=>option.rating))))return;
-  const {cave,options}=caves[index];
-  for(const option of options){
-   if(!fits(option))continue;
-   option.members.forEach(member=>used.add(member));
-   selected.push([cave.key,option]);
-   visit(index+1,loot+option.loot,rating+option.rating);
-   selected.pop();
-   option.members.forEach(member=>used.delete(member));
-  }
-  if(caves.length-index>needed)visit(index+1,loot,rating);
+
+function assignTeams(caves,count){
+ if(!count)return new Map();
+ const eligible=(entry,excluded)=>entry.options.find(team=>team.members.every(member=>!excluded.has(member.index)));
+ const initial=caves.map(entry=>({entry,excluded:new Set(),team:entry.options[0]}));
+ const rank=choices=>choices.filter(choice=>choice.team).sort((a,b)=>
+  b.team.score-a.team.score||a.entry.cave.key.localeCompare(b.entry.cave.key)).slice(0,count);
+ const total=choices=>sum(choices.map(choice=>choice.team.score));
+ const greedy=[],used=new Set();
+ for(const {entry} of rank(initial)){
+  const team=eligible(entry,used);
+  if(!team)break;
+  greedy.push({entry,team});
+  team.members.forEach(member=>used.add(member.index));
  }
- visit(0,0,0);
- return new Map(best);
-}
-function refineAllocation(plan,caves){
- const byKey=new Map(caves.map(entry=>[entry.cave.key,entry]));
- // Improve the whole dispatch after the initial search. Each accepted change raises
- // total loot or, at equal loot, total matchup score.
- while(plan.size){
-  const entries=[...plan],used=new Set(entries.flatMap(([,option])=>option.members));
-  let best=null,bestLoot=0,bestRating=0;
-  const consider=(before,after,change)=>{
-   const loot=sum(after.map(option=>option.loot))-sum(before.map(option=>option.loot));
-   const rating=sum(after.map(option=>option.rating))-sum(before.map(option=>option.rating));
-   if(improves(loot-bestLoot,rating-bestRating)){best=change;bestLoot=loot;bestRating=rating;}
-  };
-  for(const [key,option] of entries){
-   const reserved=new Set(used);
-   option.members.forEach(index=>reserved.delete(index));
-   for(const entry of caves){
-    const nextKey=entry.cave.key;
-    if(nextKey!==key&&plan.has(nextKey))continue;
-    for(const candidate of entry.alternatives(reserved,nextKey===key?option:null))
-     consider([option],[candidate],{remove:key,entries:[[nextKey,candidate]]});
+ let best=greedy.length===count?greedy:[];
+ let bestScore=best.length?total(best):-1;
+ const stack=[initial],seen=new Set();
+ while(stack.length){
+  const choices=stack.pop(),selected=rank(choices);
+  const score=total(selected);
+  if(selected.length<count||score<=bestScore)continue;
+  const owners=new Map();
+  let conflict;
+  for(const choice of selected){
+   for(const member of choice.team.members){
+    const owner=owners.get(member.index);
+    if(owner){conflict={index:member.index,first:owner,second:choice};break;}
+    owners.set(member.index,choice);
    }
+   if(conflict)break;
   }
-  for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
-   const [aKey,a]=entries[i],[bKey,b]=entries[j];
-   const members=[...a.members,...b.members];
-   for(let x=0;x<4;x++)for(let y=x+1;y<5;y++)for(let z=y+1;z<6;z++){
-    const first=byKey.get(aKey).evaluate([members[x],members[y],members[z]]);
-    const second=byKey.get(bKey).evaluate(members.filter((_,index)=>index!==x&&index!==y&&index!==z));
-    if(first&&second)consider([a,b],[first,second],{entries:[[aKey,first],[bKey,second]]});
-   }
+  if(!conflict){
+   best=selected;
+   bestScore=score;
+   continue;
   }
-  if(!best)break;
-  if(best.remove)plan.delete(best.remove);
-  for(const [key,option] of best.entries)plan.set(key,option);
+  // A legal assignment must exclude the contested individual from at least one cave.
+  for(const choice of [conflict.first,conflict.second]){
+   const excluded=new Set(choice.excluded).add(conflict.index);
+   const child=choices.with(choices.indexOf(choice),{entry:choice.entry,excluded,team:eligible(choice.entry,excluded)});
+   const key=JSON.stringify(child.map(item=>[...item.excluded].sort((a,b)=>a-b)));
+   if(!seen.has(key)){seen.add(key);stack.push(child);}
+  }
  }
- return plan;
+ return new Map(best.map(({entry,team})=>[entry.cave.key,{
+  cave:entry.cave,ratingPoints:team.score,rating:team.score/1e9,
+  members:team.members.toSorted((a,b)=>b.average-a.average||a.index-b.index)
+ }]).sort(([a],[b])=>a.localeCompare(b)));
 }
+
+const maxDepth=400;
+function estimateTeamDepth(model,player,{cave,members}){
+ const {underground:catalogue}=model;
+ const rules=catalogue.depth;
+ if(!rules)return {depth:1};
+ const {regular,guardian}=encounterPools(model,player,cave);
+ const cache=new Map();
+ function winChance(level,rank,guard){
+  const key=level+':'+rank+':'+guard;
+  if(cache.has(key))return cache.get(key);
+  const multiplier=catalogue.rankMultiplier**rank*(guard?catalogue.guardMultiplier:1);
+  const pool=guard?guardian:regular;
+  let wins=0;
+  for(const id of pool){
+   const foe=fighter(catalogue.species[id],level,multiplier,null,null,catalogue);
+   let power=0;
+   for(const member of members){
+    power+=Math.min(2,damageBeforeFainting(member.fighter,foe,catalogue.chart));
+   }
+   // One foe's HP in combined damage is an even fight. Smooth the cutoff for turn order
+   // and misses, and cap overkill so a single strong member can't mask weak backups.
+   wins+=1-1/(1+power**5);
+  }
+  const chance=wins/pool.length;
+  cache.set(key,chance);
+  return chance;
+ }
+ const clear=new Float64Array(maxDepth+1);
+ let survival=1,expected=0;
+ for(let floor=1;floor<=maxDepth;floor++){
+  const level=Math.min(100,Math.round(rules.level+(floor-1)*rules.step));
+  const rank=Math.max(0,Math.min(rules.rankMax,(floor-rules.rankFrom)/rules.rankEvery));
+  const low=Math.floor(rank),high=floor<rules.rankFrom?0:Math.min(rules.rankMax,low+1);
+  // Wild fights roll between ranks. The guardian always takes the upper rank.
+  let wild=winChance(level,low,false);
+  if(rank>low)wild+=(rank-low)*(winChance(level,high,false)-wild);
+  const extra=extraFights(catalogue.expedition,floor);
+  let chance=wild**(1+Math.floor(extra))*(1-extra%1*(1-wild));
+  if(floor%rules.guardEvery===0)chance*=winChance(level,high,true);
+  clear[floor]=chance;
+  survival*=chance;
+  expected+=survival;
+ }
+ return {depth:Math.max(1,Math.round(expected)),clear};
+}
+
 function caveGroups(catalogue,layout,sent=0){
  const byKey=new Map(catalogue.themes.map(theme=>[theme.key,theme]));
- if(!layout)return {visible:[],incomplete:true,remaining:0};
+ if(!layout)return {bays:Array.from({length:4},()=>({state:'unknown'})),available:[],incomplete:true,remaining:0};
  const limit=catalogue.dailyTrips===null?Infinity:catalogue.dailyTrips+sum(catalogue.extraTrips.slice(0,layout.extra));
  const remaining=Math.max(0,Math.floor(limit-sent));
- if(!remaining)return {visible:[],incomplete:false,remaining};
- const count=Math.min(byKey.size,Math.max(layout.active.length,catalogue.baseSlots+Math.min(layout.extra,catalogue.extraSlots)));
+ const count=Math.max(layout.active.length,catalogue.baseSlots+Math.min(layout.extra,catalogue.extraSlots));
  const assigned=Array(count).fill(null),displaced=[];
  for(const slot of layout.active){
   if(slot.bay!=null&&slot.bay<count&&!assigned[slot.bay])assigned[slot.bay]=slot;
   else displaced.push(slot);
  }
  const activeThemes=new Set(layout.active.map(slot=>slot.theme));
- const keys=assigned.flatMap((slot,bay)=>{
-  if(slot||displaced.shift())return [];
-  return [layout.next[bay]];
+ const available=[],seen=new Set(activeThemes);
+ const bays=Array.from({length:Math.max(4,count)},(_,bay)=>{
+  if(bay>=count)return {state:'locked'};
+  const slot=assigned[bay]||displaced.shift();
+  if(slot)return {cave:byKey.get(slot.theme),state:'active'};
+  const key=layout.next[bay],cave=byKey.get(key);
+  if(!cave||seen.has(key))return {state:'unknown'};
+  seen.add(key);
+  if(remaining)available.push(cave);
+  return {cave,state:remaining?'available':'no_trips'};
  });
- const visible=[...new Set(keys.filter(key=>byKey.has(key)&&!activeThemes.has(key)))].map(key=>byKey.get(key));
- return {visible,incomplete:visible.length<keys.length,remaining};
+ const incomplete=bays.some(({cave,state})=>!cave&&state!=='locked');
+ return {bays,available,incomplete,remaining};
 }
-function planCaves(model,player,caves,remaining,reference=[]){
+function recommendTeams(model,player,caves,remaining,reference=[]){
  if(!caves.length||!remaining||player.underground.mons.length<3)return new Map();
  const catalogue=model.underground,forms=new Map(reference.map(mon=>[mon.id,mon]));
  const roster=player.underground.mons.flatMap((mon,index)=>{
@@ -331,20 +367,36 @@ function planCaves(model,player,caves,remaining,reference=[]){
   const {id,level,rank,shiny}=mon;
   return [{index,limits:teamLimits(model.pokemon,species,mon.id,form),fighter:ownedFighter(catalogue,species,mon),display:{id,name,level,rank,shiny,individual:mon}}];
  });
- const baseline=fallbackTeams(roster,Math.min(remaining,caves.length));
- if(!baseline.length)return new Map();
- const unlocked=catalogue.startFloors.filter(floor=>floor===1||floor<=player.underground.best);
- const starts=Array.from({length:401},(_,index)=>{
-  const depth=Math.max(1,index);
-  return {...bestStart(depth,unlocked),timeFloor:bestStart(depth,unlocked,'time').floor};
- });
- const options=caves.map(cave=>caveOptions(model,player,cave,roster,baseline,starts))
-  .filter(entry=>entry?.options.length).sort((a,b)=>a.options.length-b.options.length||
-   a.cave.key.localeCompare(b.cave.key));
- const plan=refineAllocation(bestAllocation(options,Math.min(baseline.length,options.length)),options);
- return new Map([...plan].sort(([a],[b])=>a.localeCompare(b)));
+ const strength=member=>sum(Object.values(member.fighter.stats));
+ const ranked=roster.map(member=>({member,score:strength(member)}))
+  .sort((a,b)=>b.score-a.score||a.member.index-b.member.index)
+  .map(({member})=>member);
+ const count=availableTeamCount(ranked,Math.min(remaining,caves.length));
+ if(!count)return new Map();
+ const pool=candidatePool(ranked,6*caves.length,count);
+ const choices=caves.map(cave=>caveTeams(model,player,cave,pool)).filter(Boolean);
+ return assignTeams(choices,Math.min(count,choices.length));
 }
-const api={bestStart,caveGroups,planCaves,combat:{fighter,damage,ownedFighter,ownedSpecies,teamLimits,teamShortlist}};
+
+function teamDisplay({members,rating,ratingPoints}){
+ return {members:members.map(member=>member.index),team:members.map(member=>member.display),rating,ratingPoints};
+}
+
+function recommendStartFloors(model,player,teams){
+ if(!teams.size)return new Map();
+ const catalogue=model.underground;
+ const unlocked=catalogue.startFloors.filter(floor=>floor===1||floor<=player.underground.best).sort((a,b)=>a-b);
+ const estimate=expeditionEstimates(catalogue,maxDepth);
+ return new Map([...teams].map(([key,team])=>{
+  const {depth,clear}=estimateTeamDepth(model,player,team),start=estimate(depth,unlocked,clear);
+  return [key,{...teamDisplay(team),...start,depth,lootPoints:Math.round(start.loot*100)}];
+ }));
+}
+
+function planCaves(model,player,caves,remaining,reference=[]){
+ return recommendStartFloors(model,player,recommendTeams(model,player,caves,remaining,reference));
+}
+const api={expeditionEstimates,caveGroups,planCaves,recommendTeams,recommendStartFloors,combat:{fighter,damage,ownedFighter,ownedSpecies,teamLimits,teamShortlist}};
 if(typeof module!=='undefined')module.exports=api;
 else root.MegaUnderground=api;
 if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){
@@ -353,7 +405,12 @@ if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){
    if(data?.kind==='resource'){
     if(!root.MegaResourceLoop)importScripts('resource-loop.js');
     root.postMessage({plan:root.MegaResourceLoop.personalLoops(data.model,data.player,data.options).slice(0,3)});
-   }else root.postMessage({plan:planCaves(...data)});
+   }else{
+    const [model,player,caves,remaining,reference]=data;
+    const teams=recommendTeams(model,player,caves,remaining,reference);
+    if(teams.size)root.postMessage({plan:new Map([...teams].map(([key,team])=>[key,teamDisplay(team)])),pending:true});
+    root.postMessage({plan:recommendStartFloors(model,player,teams)});
+   }
   }
   catch{root.postMessage({error:true});}
  };

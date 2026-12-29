@@ -10,6 +10,33 @@ const observed=[
 // Factual historical test vector: local UTC+7 schedule observed 14/12/2026.
 const generated=G.makeRaidEvents(null,at,24).filter(e=>e.start<at+24*hour).map(e=>[(e.start-at)/hour,e.key]);
 assert.deepEqual(generated,observed);
+// The 29/12 Icicle Badge capture showed about 63 minutes remaining at 16:57 (UTC+7).
+const icicleStart=Date.parse('2026-12-29T09:00:00Z');
+const icicleCapture=icicleStart+57*60000+1000;
+const boostedPlayer=G.parsePlayer(JSON.stringify({adv:{},mons:[],team:[],dex:{},
+ buffs:{roam:{at:icicleCapture-60000,until:icicleStart+hour,was:[icicleStart-2*hour,icicleStart-hour]}}}));
+const abomasnow=(now,player)=>G.makeRaidEvents(null,now,1,player).find(raid=>raid.key==='abomasite'&&raid.start<=now);
+assert.equal(abomasnow(icicleCapture).end,icicleStart+hour);
+assert.equal(abomasnow(icicleCapture,boostedPlayer).end-icicleCapture,62*60000+59000);
+assert.equal(abomasnow(icicleStart+hour,boostedPlayer).start,icicleStart);
+assert.equal(abomasnow(icicleStart+2*hour,boostedPlayer),undefined,'Rowap carries the base raid for only one slot');
+assert.equal(abomasnow(icicleCapture,{raidBoosts:[[icicleStart+hour,icicleStart+2*hour]]}).end,icicleStart+hour,'a buff starting at the boundary does not overlap the previous hour');
+assert.equal(abomasnow(icicleCapture,{raidBoosts:[boostedPlayer.raidBoosts[1]]}).end,icicleStart+hour);
+const icicleChapter={index:55,region:'sinnoh',routes:[{name:'Route 216'}]};
+const icicleModel={raidKalos:{available:true,final:100},chapters:Object.assign([],{55:icicleChapter}),
+ raidOverrides:{abomasite:{chapter:56,routeIndex:0,weather:'blizzard'}}};
+const activeIcicle=(model,player)=>G.makeRaidEvents(model,icicleCapture,1,player).find(raid=>raid.key==='abomasite'&&raid.start<=icicleCapture);
+assert.ok(activeIcicle(icicleModel,{unlocked:100,kalosLeagueDone:true}),'the champion badge unlocks raid cards before the next chapter');
+assert.equal(activeIcicle(icicleModel,{unlocked:100,kalosLeagueDone:false}),undefined);
+assert.equal(activeIcicle(icicleModel,{unlocked:54}),undefined);
+assert.equal(activeIcicle(icicleModel,{roam:[{chapter:55,until:icicleCapture+1}]}),undefined,'the roamer owns the chapter card');
+icicleChapter.weather='snow';
+assert.equal(activeIcicle(icicleModel),undefined,'chapter weather wins over raid weather');
+icicleChapter.routes[0].weather='blizzard';
+assert.ok(activeIcicle(icicleModel),'fixed route weather wins over chapter weather');
+const lucario=G.makeRaidEvents(null,icicleCapture,168).find(raid=>raid.key==='lucarionite');
+assert.ok(lucario);
+assert.equal(G.makeRaidEvents(null,lucario.start,1,{stones:{lucarionite:{usedShiny:true}}}).some(raid=>raid.key==='lucarionite'),false);
 const historicalLegend={day:'2026-12-14',bosses:{'2026-12-15':73821}};
 assert.equal(G.legendWeeks(at,1,historicalLegend)[0].name,'Primal Kyogre');
 const nextLegend={day:'2026-12-20',bosses:{'2026-12-22':73801}};
@@ -46,6 +73,14 @@ assert.equal(G.formatGameVersion('unknownhash'),'');
 assert.equal(G.formatGameVersion('0.6.249'),'v0.6.249');
 assert.equal(model.diagnostics.raidConfig,true);assert.equal(model.raidConfig.window,.075);assert.equal(model.diagnostics.hashMarker,true);assert.equal(model.diagnostics.raidDefinitions,1);
 assert.equal(model.diagnostics.chapters,13);assert.equal(model.diagnostics.weather,true);assert.equal(model.names['1'],'Bulbasaur');assert.equal(model.chapters[0].routes[0].name,'Route Example');
+const chapterRaidSource=app.replace('EVENT:.075','EVENT:0')+
+ ';const raidList=[{key:"slowbronite",mega:70801,reg:"kanto",chapter:"Chapter 4",at:["Route Test"],when:"rain"},{key:"abomasite",mega:74601,reg:"kanto",chapter:"Chapter 4",at:["Route Test"],when:"blizzard"}];';
+const chapterRaidModel=G.parsePublicBundle(chapterRaidSource,lang,'https://pokecatch-online.app/bundle/app.abcdef1234.js');
+assert.deepEqual(chapterRaidModel.raidOverrides.slowbronite,{megaId:70801,weather:'rain',chapter:5,routeIndex:0});
+chapterRaidModel.weather.climates.field={rain:1};
+const naturalRaids=G.makeRaidEvents(chapterRaidModel,at,24);
+assert.ok(naturalRaids.length>0);
+assert.ok(naturalRaids.every(raid=>raid.key==='slowbronite'));
 const sceneFixture=';game.SCENES=(()=>{const a={1:{src:"assets/bg/scenes/field.webp"}};a["sinnoh-route-216"]={src:"assets/bg/scenes/snow.webp"};const c=["summit"],d=["cave"];for(const[x,y]of[[c,!1],[d,!0]])for(const z of x)a["hoenn-"+z]={src:`assets/bg/scenes/hoenn-${z}-710x400.webp`,indoor:y};const b={"Route Test":1};return{catalog:a,places:b}})();';
 const artModel=G.parsePublicBundle(app.replace('{kind:"trainer",team:unresolvedHelper()}', '{kind:"gym",leader:"Brock",sprite:"brock",badge:"Boulder"}')+sceneFixture,lang,'https://pokecatch-online.app/bundle/app.abcdef1234.js');
 assert.deepEqual(G.mapArtFor(artModel,{chapter:1,place:'Route Example'}),{scene:'assets/bg/scenes/field.webp',gym:{sprite:'brock',name:'Brock'},portrait:{sprite:'brock',name:'Brock',gym:true},chapterName:'Chapter 0'});

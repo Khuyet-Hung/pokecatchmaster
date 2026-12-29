@@ -45,7 +45,7 @@ async function sendReport(requestId){
   player.capturedAt=capturedAt;
   if(player.ok)player.catchWeather=readCatchWeather(player.chapter,capturedAt);
   const result=await extensionAPI.runtime.sendMessage({type:'megadesk-game-observation',app,lang,player,capturedAt});
-  return {ok:player.ok&&result?.ok===true,requestId,capturedAt,weatherReader:true,undergroundReader:G.UNDERGROUND_VERSION,
+  return {ok:player.ok&&result?.ok===true,requestId,capturedAt,raidReader:G.RAID_VERSION,weatherReader:true,undergroundReader:G.UNDERGROUND_VERSION,
    resourceReader:G.RESOURCE_LOOP_VERSION,message:player.ok?result?.message:player.status};
  }catch{return {ok:false,requestId,capturedAt,message:'Mất kết nối với tiện ích.'};}
 }

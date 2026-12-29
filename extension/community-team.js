@@ -31,12 +31,18 @@ const MegaCommunityTeams=(()=>{
  function ownedIcon(member){
   const owned=ownership(member);return owned===false?null:n('span',{class:'community-owned '+(owned===null?'is-unknown':'is-owned'),role:'img','aria-label':ownershipText(member),title:ownershipText(member)},owned===null?'?':'C');
  }
- function details(member){return byId.get(Number(member.id))||{id:Number(member.id),baseId:Number(member.id),name:member.name||G.nameOf(member.id,storedModel()),types:[],stats:{}};}
+ function details(member){
+  const id=Number(member.id),entry=byId.get(id);
+  if(entry)return entry;
+  const model=storedModel(),legendary=G.R.legendary.find(mon=>mon.megaId===id),form=legendary||G.R.stones.find(mon=>mon.megaId===id);
+  return {id,baseId:form?.baseId||id,name:form?.name||member.name||G.nameOf(id,model),types:form?.types||[],stats:{},
+   mega:!!form,legendary:!!(legendary||model?.pokemon?.[id]?.legendary)};
+ }
  function hideTooltip(){tooltip?.remove();tooltip=null;}
  function showTooltip(anchor,member){
   hideTooltip();const mon=details(member),local=player()?.mons?.find(mon=>mon.id===member.id);
   tooltip=div('community-mon-tooltip',div('community-tip-title',n('strong',{},(member.name||mon.name)+(member.shiny?' · Shiny':''))),
-   n('span',{class:'cell-sub'},'#'+member.id+(mon.mega?' · Mega / Primal':'')),div('chip-row',(mon.types||[]).map(typeBadge)),
+   n('span',{class:'cell-sub'},'#'+member.id+(mon.legendary&&anchor.closest('.community-builder')?' · Legendary':'')+(mon.mega?' · Mega / Primal':'')),div('chip-row',(mon.types||[]).map(typeBadge)),
    div('community-tip-owned',ownedIcon(member),n('span',{},ownershipText(member))),
    local?n('p',{class:'muted'},t('on_this_device')+[local.level?t('max_lv')+local.level:null,local.rank?t('max_rank')+local.rank:null].filter(Boolean).join(' · ')):null,
    Object.keys(mon.stats||{}).length?div('community-tip-stats',Object.entries(mon.stats).map(([key,value])=>div('',n('span',{},({hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'})[key]||key),n('strong',{},value)))):null,
@@ -45,7 +51,9 @@ const MegaCommunityTeams=(()=>{
   Object.assign(tooltip.style,tooltipPosition(anchor.getBoundingClientRect(),tooltip.getBoundingClientRect(),{width:document.documentElement.clientWidth,height:document.documentElement.clientHeight}));
  }
  function tile(member,{className='',size=64,onClick,label,selected=false,passive=false,props={}}={}){
-  return n(passive?'span':'button',{type:passive?null:'button',class:'community-mon-tile '+className,'aria-label':label||((member.name||details(member).name)+' · '+ownershipText(member)),
+  const mon=details(member);
+  const category=(mon.legendary?' is-legendary':'')+(mon.mega?' is-mega':'');
+  return n(passive?'span':'button',{type:passive?null:'button',class:'community-mon-tile '+className+category,'aria-label':label||((member.name||mon.name)+' · '+ownershipText(member)),
    'aria-pressed':!passive&&onClick?String(selected):null,onmouseenter:event=>showTooltip(event.currentTarget,member),onmouseleave:hideTooltip,onfocus:event=>showTooltip(event.currentTarget,member),onblur:hideTooltip,
    onclick:passive?null:event=>{if(onClick){hideTooltip();onClick();}else showTooltip(event.currentTarget,member);},...props},sprite({id:member.id},size,!!member.shiny),member.shiny?n('span',{class:'community-shiny','aria-label':'Shiny'},'✦'):null,ownedIcon(member),!graphics()?n('span',{class:'community-no-art'},'#'+member.id):null);
  }
@@ -70,8 +78,8 @@ const MegaCommunityTeams=(()=>{
  }
  function options(){
   const entries=new Map(publicDex.map(mon=>[mon.id,mon]));
-  for(const [id,name] of Object.entries(storedModel()?.names||{}))if(!entries.has(Number(id)))entries.set(Number(id),{id:Number(id),baseId:Number(id),name,types:[],stats:{}});
-  for(const mon of [...G.R.stones,...G.R.legendary])if(!entries.has(mon.megaId))entries.set(mon.megaId,{id:mon.megaId,baseId:mon.baseId||mon.megaId,name:mon.name,types:mon.types||[],stats:{},mega:true,legendary:G.R.legendary.includes(mon)});
+  for(const [id,name] of Object.entries(storedModel()?.names||{}))if(!entries.has(Number(id)))entries.set(Number(id),details({id,name}));
+  for(const mon of [...G.R.stones,...G.R.legendary])if(!entries.has(mon.megaId))entries.set(mon.megaId,details({id:mon.megaId}));
   return [...entries.values()].sort((a,b)=>(a.baseId||a.id)-(b.baseId||b.id)||a.id-b.id);
  }
  function create(dialog,{stage,version,save,onSaved}){
@@ -82,14 +90,22 @@ const MegaCommunityTeams=(()=>{
   let shiny=false;
   const error=n('p',{role:'alert',class:'community-form-error'}),slotArea=div('community-slot-area'),grid=div('community-dex-grid'),counter=n('span',{class:'community-selection-count'}),resultCount=n('span',{class:'muted'});
   const submit=n('button',{type:'submit',class:'primary'},t('publish_team'));
+  function teamLimitError(team){
+   const members=team.filter(Boolean).map(details);
+   if(members.filter(mon=>mon.legendary).length>1)return t('team_limit_legendary');
+   if(members.filter(mon=>mon.mega).length>1)return t('team_limit_mega');
+   return '';
+  }
   function refreshSlots(focus=false){
    const swap=(from,to)=>{[selected[from],selected[to]]=[selected[to],selected[from]];active=to;refreshSlots(true);refreshPicker();};
-   slotArea.replaceChildren(strip(selected,{editing:true,active,onSlot:index=>{active=index;refreshSlots(true);},onRemove:index=>{selected[index]=null;active=index;refreshSlots(true);refreshPicker();},onSwap:swap}));
+   slotArea.replaceChildren(strip(selected,{editing:true,active,onSlot:index=>{active=index;error.textContent='';refreshSlots(true);},onRemove:index=>{selected[index]=null;active=index;error.textContent='';refreshSlots(true);refreshPicker();},onSwap:swap}));
    const count=selected.filter(Boolean).length;counter.textContent=count+' / 6 Pokémon';submit.disabled=count===0;
    if(focus)slotArea.querySelector('[data-slot-index="'+active+'"]')?.focus({preventScroll:true});
   }
   function pick(mon){
    if(selected.some(member=>member?.id===mon.id&&member.shiny===shiny)){error.textContent=t('this_pokemon_is_already_in_the_team');return;}
+   const violation=teamLimitError(selected.map((member,index)=>index===active?mon:member));
+   if(violation){error.textContent=violation;return;}
    selected[active]={id:mon.id,name:mon.name,shiny,build:''};
    const next=selected.findIndex((member,index)=>index>active&&!member),first=selected.findIndex(member=>!member);active=next>=0?next:first>=0?first:active;
    error.textContent='';refreshSlots();refreshPicker();
@@ -134,6 +150,8 @@ const MegaCommunityTeams=(()=>{
   const useTeam=btn(t('use_current_team'),()=>{
    const team=(player()?.mons||[]).filter(mon=>mon.team).map(mon=>({id:mon.id,name:details(mon).name,shiny:!mon.normal&&!!mon.shiny,build:''})).filter((mon,index,all)=>all.findIndex(other=>other.id===mon.id&&other.shiny===mon.shiny)===index).slice(0,6);
    if(!team.length){error.textContent=t('no_current_team_found_in_your_synced');return;}
+   const violation=teamLimitError(team);
+   if(violation){error.textContent=violation;return;}
    selected.fill(null);team.forEach((member,index)=>{selected[index]=member;});active=team.length<6?team.length:0;refreshSlots();refreshPicker();error.textContent=t('filled_using_data_grouped_by_species_check');
   });
   const form=n('form',{class:'community-builder',onsubmit:async event=>{
@@ -142,6 +160,8 @@ const MegaCommunityTeams=(()=>{
     const team=selected.map((member,index)=>member?{id:member.id,name:member.name,shiny:member.shiny,build:member.build||'',slot:index+1}:null).filter(Boolean);
     if(!team.length)throw Error(t('select_at_least_one_pokemon'));submit.disabled=true;
     if(new Set(team.map(mon=>mon.id+':'+mon.shiny)).size!==team.length)throw Error(t('you_can_add_each_normal_or_shiny'));
+    const violation=teamLimitError(team);
+    if(violation)throw Error(violation);
     await save({p_id:null,p_stage:stage.id,p_title:title.value.trim(),p_nickname:'',p_difficulty:'',p_version:await version,p_notes:notes.value.trim(),p_team:team});
     dialog.close();await onSaved();
    }catch(failure){error.textContent=failure.message;}finally{submit.disabled=selected.every(member=>!member);}

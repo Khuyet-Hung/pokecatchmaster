@@ -37,7 +37,7 @@ async function refreshModel(force=false){
   }
   const build=G.assetBuild(app),latestBuild=G.assetBuild(bootInfo.app||'')||last.latestBuild||'';
   if(!app){const st={...last,state:'reference',checkedAt:now,error:bootErr||'Mở trang game một lần để extension nhận URL bundle đang dùng.',latestBuild};await extensionAPI.storage.local.set({[K.status]:st});return st;}
-  if(!force&&prev?.build===build&&prev.recognized&&typeof prev.gameVersion==='string'&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.undergroundVersion===G.UNDERGROUND_VERSION&&prev.resourceLoopVersion===G.RESOURCE_LOOP_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
+  if(!force&&prev?.build===build&&prev.recognized&&typeof prev.gameVersion==='string'&&prev.raidVersion===G.RAID_VERSION&&prev.encounterVersion===G.ENCOUNTER_VERSION&&prev.undergroundVersion===G.UNDERGROUND_VERSION&&prev.resourceLoopVersion===G.RESOURCE_LOOP_VERSION&&prev.mapArt?.version===G.MAP_ART_VERSION&&now-(prev.readAt||0)<6*G.HOUR){
    const st={state:'ready',checkedAt:now,build,latestBuild,diagnostics:prev.diagnostics,refOnly:!prev.raidConfig,error:bootErr||''};await extensionAPI.storage.local.set({[K.status]:st});return st;
   }
   try{
@@ -75,7 +75,7 @@ async function storeObservation(m,sender){
  if(saved?.resourceRoster&&player.ok&&!player.resourceRoster)return {ok:false,message:'Tab game cần cập nhật bộ đọc đội hình.'};
  const write={[K.link]:link};if(player.ok||!saved?.ok)write[K.player]=player;
  await extensionAPI.storage.local.set(write);
- if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.undergroundVersion!==G.UNDERGROUND_VERSION||old[K.model]?.resourceLoopVersion!==G.RESOURCE_LOOP_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
+ if(link.app&&(typeof old[K.model]?.gameVersion!=='string'||old[K.model]?.raidVersion!==G.RAID_VERSION||old[K.model]?.encounterVersion!==G.ENCOUNTER_VERSION||old[K.model]?.undergroundVersion!==G.UNDERGROUND_VERSION||old[K.model]?.resourceLoopVersion!==G.RESOURCE_LOOP_VERSION||old[K.model]?.mapArt?.version!==G.MAP_ART_VERSION||old[K.model].build!==G.assetBuild(link.app)||Date.now()-(old[K.status]?.checkedAt||0)>29*60000))void refreshModel(false);
  return {ok:true};
 }
 function syncTimeout(task){
@@ -88,7 +88,7 @@ async function refreshPlayer(){
  for(const tab of tabs.sort((a,b)=>Number(b.active)-Number(a.active)||(b.lastAccessed||0)-(a.lastAccessed||0))){
   const startedAt=Date.now(),requestId=crypto.randomUUID();
   const read=()=>syncTimeout(extensionAPI.tabs.sendMessage(tab.id,{type:'megadesk-read-progress',requestId},{frameId:0}));
-  const fresh=result=>result?.weatherReader===true&&result.undergroundReader===G.UNDERGROUND_VERSION&&
+  const fresh=result=>result?.raidReader===G.RAID_VERSION&&result.weatherReader===true&&result.undergroundReader===G.UNDERGROUND_VERSION&&
    result.resourceReader===G.RESOURCE_LOOP_VERSION&&result.requestId===requestId&&Number.isFinite(result.capturedAt)&&result.capturedAt>=startedAt;
   try{
    let result;
@@ -122,7 +122,7 @@ async function checkAlerts(){
   // Never use yesterday's config as though it were confirmed for a changed build.
   const currentModel=(st.build&&model?.build!==st.build)?null:model;
   const lead=Math.max(0,Math.min(60,Number(prefs.settings.lead)||0))*60000;
-  const defs=G.raids(currentModel),all=[...G.makeRaidEvents(currentModel,now,3),...(prefs.manual||[])];
+  const defs=G.raids(currentModel),all=[...G.makeRaidEvents(currentModel,now,3,p),...(prefs.manual||[])];
   if(prefs.settings.legendAlerts){
    const [window]=G.legendWeeks(now,1);
    if(window.start<=now+lead&&window.start>now-90000){
@@ -149,14 +149,28 @@ async function checkAlerts(){
   }
  }catch(e){console.warn('Poke catch master alert:',e.message);}finally{checking=false;}
 }
-extensionAPI.runtime.onInstalled.addListener(()=>{void preferences();void ensureAlarms();void refreshModel(false);});
-extensionAPI.runtime.onStartup.addListener(()=>{void ensureAlarms();void refreshModel(false);void checkAlerts();});
+let restoringGame;
+function restoreGameConnection(){
+ if(restoringGame)return restoringGame;
+ restoringGame=(async()=>{
+  try{await refreshPlayer();}catch(error){console.warn('Poke catch master sync:',error.message);}
+  return refreshModel(false);
+ })().finally(()=>{restoringGame=null;});
+ return restoringGame;
+}
+extensionAPI.runtime.onInstalled.addListener(()=>{void preferences();void ensureAlarms();return restoreGameConnection();});
+extensionAPI.runtime.onStartup.addListener(()=>{void ensureAlarms();return restoreGameConnection().then(checkAlerts);});
 extensionAPI.alarms.onAlarm.addListener(a=>{if(a.name==='md2-tick')void checkAlerts();else if(a.name==='md2-refresh')void refreshModel(false);});
 extensionAPI.storage.onChanged.addListener((x,area)=>{if(area==='local'&&x[K.prefs]){void ensureAlarms();void checkAlerts();}});
 extensionAPI.notifications.onClicked.addListener(id=>{if(id.startsWith('md2-'))extensionAPI.tabs.create({url:extensionAPI.runtime.getURL('dashboard.html')});});
 extensionAPI.runtime.onMessage.addListener((m,sender,reply)=>{
  if(m?.type==='megadesk-game-observation'){observe(m,sender).then(reply,e=>reply({ok:false,error:e.message}));return true;}
  if(m?.type==='megadesk-legend-calendar'){loadLegendCalendar().then(reply);return true;}
+ if(m?.type==='megadesk-restore-raid-sync'){
+  if(sender.url?.split(/[?#]/,1)[0]!==extensionAPI.runtime.getURL('dashboard.html'))return false;
+  restoreGameConnection().then(()=>reply({ok:true}),()=>reply({ok:false}));
+  return true;
+ }
  if(m?.type==='megadesk-refresh'){
   (async()=>{
    const progress=await refreshPlayer();

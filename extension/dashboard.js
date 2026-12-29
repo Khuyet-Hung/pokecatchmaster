@@ -237,9 +237,9 @@ function raidMap(event){
 function legendaryMap(event){
  return mapBanner({place:event.location,megaId:event.megaId},n('span',{class:'cell-main'},event.location));
 }
-function timer(ms){const s=Math.max(0,Math.floor(ms/1000));return (s>=86400?Math.floor(s/86400)+'n ':'')+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');}
-const timerNode=ms=>n('span',{'data-time':ms},timer(ms-Date.now()));
-function tick(){const now=Date.now();$('clock').textContent=dt(now)+' · '+(prefs.settings.timezone==='Asia/Ho_Chi_Minh'?'UTC+7':prefs.settings.timezone==='UTC'?'UTC':t('device_time'));document.querySelectorAll('[data-time]').forEach(e=>e.textContent=timer(+e.dataset.time-now));}
+function timer(ms,roundUp=false){const s=Math.max(0,(roundUp?Math.ceil:Math.floor)(ms/1000));return (s>=86400?Math.floor(s/86400)+'n ':'')+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');}
+const timerNode=(ms,raid=false)=>n('span',{'data-time':ms,...(raid?{'data-raid-time':''}:{})},timer(ms-Date.now(),raid));
+function tick(){const now=Date.now();$('clock').textContent=dt(now)+' · '+(prefs.settings.timezone==='Asia/Ho_Chi_Minh'?'UTC+7':prefs.settings.timezone==='UTC'?'UTC':t('device_time'));document.querySelectorAll('[data-time]').forEach(e=>e.textContent=timer(+e.dataset.time-now,e.hasAttribute('data-raid-time')));}
 function notice(t='',bad=false){$('notice').textContent=t;$('notice').className='notice'+(bad?' error':'');}
 function tooltipPosition(anchor,box,viewport){
  const left=Math.max(8,Math.min(anchor.left,viewport.width-box.width-8));
@@ -309,7 +309,14 @@ function sourceBar(){
    newBuild?chip(t('new_build'),'warn'):null,
  ].filter(Boolean));
 }
-function raidEvents(now=Date.now()){return [...G.makeRaidEvents(model(),now,168),...(prefs.manual||[])].filter(e=>e.end>now).sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name));}
+function raidEvents(now=Date.now()){return [...G.makeRaidEvents(model(),now,168,player()),...(prefs.manual||[])].filter(e=>e.end>now).sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name));}
+let raidRefreshAt=Infinity;
+function trackRaidTransition(events,now){
+ const slotMs=model()?.weather?.slotMs||G.HOUR;
+ raidRefreshAt=(Math.floor(now/slotMs)+1)*slotMs;
+ for(const {start,end} of events)raidRefreshAt=Math.min(raidRefreshAt,start>now?start:end);
+ for(const {until} of player()?.roam||[])if(until>now)raidRefreshAt=Math.min(raidRefreshAt,until);
+}
 const raidHeaders=()=>[t('opens_at'),'Boss / Mega Stone',t('location'),t('weather_drop_rate'),t('status'),t('pin')];
 const raidRowSignatures=new WeakMap(),raidFeaturedSignatures=new WeakMap();
 function raidBossCell(event,stone){
@@ -348,7 +355,7 @@ function raidRows(container=null,now=Date.now(),all=raidEvents(now)){
   const row=tableRow(raidHeaders(),[
    raidTime(e),raidBossCell(e,stone),raidMap(e),
    div('',e.weather?wx(e.weather):muted('—'),n('span',{class:'cell-sub'},e.rate!=null?(e.shinyOnly?'Shiny · ': '')+(e.rate*100).toFixed(1)+t('per_win'):t('manual_schedule'))),
-   div('',chip(label,active?'active':next?'upcoming':''),div('cell-sub',timerNode(active?e.end:e.start))),fav(e)
+   div('',chip(label,active?'active':next?'upcoming':''),div('cell-sub',timerNode(active?e.end:e.start,e.source==='game-forecast'))),fav(e)
   ],{class:active?'raid-live':first?'raid-upcoming raid-next':next?'raid-upcoming':''});
   raidRowSignatures.set(row,signature);
   return row;
@@ -363,11 +370,11 @@ function raidRows(container=null,now=Date.now(),all=raidEvents(now)){
  }
  return schedule;
 }
-const raidKey=e=>JSON.stringify([e.name,e.start,e.end,e.megaId??e.id??null]);
+const raidKey=e=>e.source==='game-forecast'?e.id:JSON.stringify([e.name,e.start,e.end,e.megaId??e.id??null]);
 function featuredRaids(all,now=Date.now()){
  const available=all.filter(e=>e.end>now),first=available.find(e=>e.start<=now)||available[0];
  const target=available.find(e=>raidKey(e)===featuredRaidKey)||first;
- const choices=target?available.filter(e=>e.start===target.start):[];
+ const choices=target?available.filter(e=>target.start<=now?e.start<=now:e.start===target.start):[];
  featuredRaidKey=target?raidKey(target):'';
  return {choices,target};
 }
@@ -381,7 +388,7 @@ function raidFeatured(all=raidEvents(),now=Date.now(),current=null){
  const signature=JSON.stringify([featuredRaidKey,label,choices.map(raidEventPresentation)]);
  if(current&&raidFeaturedSignatures.get(current)===signature)return current;
  const heading=div('raid-feature-heading',n('h2',{title:target?.name||''},target?.name||t('waiting_for_data')),choices.length>1?n('span',{class:'raid-choice-count'},choices.length+t('bosses_at_the_same_time'),n('span',{class:'raid-chevron','aria-hidden':'true'},'⌄')):null);
- const content=[div('hero-identity',target?sprite(target,64):null,div('hero-copy',heading,target?raidMap(target):n('p',{},t('no_matching_raids')),target?.weather?div('hero-weather',wx(target.weather)):null)),target?div('hero-sub',chip(label,ongoing?'active':'upcoming'),div('hero-timer',timerNode(ongoing?target.end:target.start)),ongoing?t('ends_in'):t('starts_in')):null];
+ const content=[div('hero-identity',target?sprite(target,64):null,div('hero-copy',heading,target?raidMap(target):n('p',{},t('no_matching_raids')),target?.weather?div('hero-weather',wx(target.weather)):null)),target?div('hero-sub',chip(label,ongoing?'active':'upcoming'),div('hero-timer',timerNode(ongoing?target.end:target.start,target.source==='game-forecast')),ongoing?t('ends_in'):t('starts_in')):null];
  if(choices.length<2){const hero=div('hero raid-feature-single',content);raidFeaturedSignatures.set(hero,signature);return hero;}
  const summary=n('summary',{class:'hero raid-feature-toggle','aria-label':t('choose_a_boss_at_this_time_selected')+target.name},content);
  const details=n('details',{class:'raid-chooser',onkeydown:e=>{if(e.key==='Escape'){e.currentTarget.open=false;summary.focus();}}},summary,
@@ -399,6 +406,7 @@ function raidWeatherSelect(options){
 }
 function raidPage(){
  const now=Date.now(),all=raidEvents(now),m=model();
+ trackRaidTransition(all,now);
  return div('',n('div',{id:'featured-raid'},raidFeatured(all,now)),
  block(t('raid_schedule'),raidCaption(m),div('',filters([select([['24',t('24_hours')],['48',t('48_hours')],['168',t('7_days')]],String(hours),v=>rerow('hours',v)),select([['',t('all_regions')],...Object.values(G.REGIONS).map(v=>[v,v])],region,v=>rerow('region',v)),raidWeatherSelect([...new Set(G.raids(m).map(r=>r.weather))]),check(t('pinned_only'),onlyFav,v=>rerow('favorite',v))]),n('div',{id:'rows'},raidRows(null,now,all)))));
 }
@@ -499,34 +507,6 @@ function resourceIcon(key){
 }
 const resourceGoals=['mixed','money','candy','berry'];
 let resourceGoal=resourceGoals[0],resourceBerry='starf-berry',resourceMode='online';
-let resourcePlanCache;
-function resourcePlan(current,progress,options){
- if(resourcePlanCache?.current!==current||resourcePlanCache?.progress!==progress)resourcePlanCache={current,progress,plans:new Map()};
- const {plans}=resourcePlanCache,key=JSON.stringify(options);
- if(!plans.has(key)){
-  const task=new Promise((resolve,reject)=>{
-   const worker=new Worker('underground.js');
-   const finish=(value,error)=>{
-    clearTimeout(timeout);
-    worker.terminate();
-    if(error)reject(Error('Resource loop estimate unavailable'));
-    else resolve(value);
-   };
-   const timeout=setTimeout(()=>finish(null,true),15000);
-   worker.onmessage=({data})=>finish(data.plan,data.error||!Array.isArray(data.plan));
-   worker.onerror=event=>{event.preventDefault();finish(null,true);};
-   try{
-    const {chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon}=current;
-    const {resourceRoster,unlocked,kalosLeagueDone}=progress;
-    worker.postMessage({kind:'resource',model:{chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon},
-     player:{resourceRoster,unlocked,kalosLeagueDone},options});
-   }catch{finish(null,true);}
-  });
-  plans.set(key,task);
-  task.catch(()=>plans.delete(key));
- }
- return plans.get(key);
-}
 function resourcePage(){
  const current=model(),progress=player(),unlocked=progress?.ok?progress.unlocked:null;
  const heading=n('span');
@@ -648,7 +628,7 @@ function resourcePage(){
    return;
   }
   const now=Date.now();
-  const tide=berryTable?.tideMs?Math.floor(now/berryTable.tideMs)%2===0:null;
+  const options=MegaResourceLoop.conditions(current,now,resourceGoal,resourceMode);
   if(resourceGoal!=='berry'){
    const candy=resourceGoal==='candy',label=key=>t((mixed?'resource_mixed_':candy?'resource_candy_':'resource_gold_')+key);
    const note=n('p',{class:'muted resource-source'},label('source'));
@@ -662,8 +642,7 @@ function resourcePage(){
     return;
    }
    results.replaceChildren(note,n('p',{class:'farm-empty'},label('calculating')));
-   const options={goal:resourceGoal,mode:resourceMode,phase:G.phase(now),season:G.gameSeason(now).key,tide};
-   resourcePlan(current,progress,options).then(rows=>{
+   MegaResourceLoop.plan(current,progress,options).then(rows=>{
     if(request!==resultRequest||!results.isConnected)return;
     results.replaceChildren(note,rows.length?div('resource-grid',rows.map(card)):
      n('p',{class:'farm-empty'},label('no_maps')));
@@ -672,7 +651,7 @@ function resourcePage(){
    });
    return;
   }
-  const rows=MegaResourceLoop.berryLoops(current.chapters,berryTable,unlocked,resourceBerry,G.phase(now),tide);
+  const rows=MegaResourceLoop.berryLoops(current.chapters,berryTable,unlocked,resourceBerry,options.phase,options.tide);
   results.replaceChildren(n('p',{class:'muted resource-source'},t('resource_berry_source',current.gameVersion||current.build)),
    rows.length?div('resource-grid',rows.slice(0,3).map(card)):n('p',{class:'farm-empty'},t('resource_no_berries')));
  }
@@ -1008,39 +987,104 @@ function openGuide(id){
  showStep(0);
  if(!dialog.open)dialog.showModal();
 }
-let undergroundPlanCache;
-let undergroundStartMode='reward';
+let undergroundPlanCache,undergroundModelCache;
+function undergroundProgress(label){
+ const status=n('p',{id:'underground-progress-label',role:'status'},t(label));
+ const track=n('div',{class:'underground-progress-track',role:'progressbar','aria-labelledby':status.id},
+  n('span',{'aria-hidden':'true'}));
+ return div('underground-progress',status,track);
+}
+function attachUndergroundFloors(plan){
+ const view=$('view'),progress=view.querySelector('.underground-progress');
+ const cards=[...view.querySelectorAll('.underground-cave')];
+ if(!progress||!cards.length||cards.some(card=>card.querySelector('.underground-start')))return false;
+ for(const card of cards){
+  const key=card.dataset.cave,suggestion=plan.get(key);
+  if(!suggestion)continue;
+  const {start,list}=undergroundFloorComparison(suggestion,key);
+  card.querySelector('.underground-cave-info').append(start);
+  if(list)card.querySelector('.underground-lineup').before(list);
+ }
+ progress.remove();
+ return true;
+}
+function undergroundFloorComparison(suggestion,caveKey){
+ const label=t('underground_start_floor');
+ const options=suggestion.startOptions;
+ const floorLabel=label+' · '+suggestion.floor+'F';
+ if(options.length===1)return {start:n('span',{class:'chip underground-start'},floorLabel)};
+
+ const id='underground-floors-'+caveKey;
+ const start=n('button',{type:'button',class:'secondary underground-start','aria-expanded':'false','aria-controls':id},
+  n('span',{},floorLabel),n('span',{'aria-hidden':'true'},'▾'));
+ const percent=new Intl.NumberFormat(MegaI18n.locale(),{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
+ const minutes=new Intl.NumberFormat(MegaI18n.locale(),{style:'unit',unit:'minute',unitDisplay:'short',
+  maximumFractionDigits:0,signDisplay:'exceptZero'});
+
+ function delta(value,format,beneficialSign){
+  const parts=format.formatToParts(value);
+  const sign=parts.find(part=>part.type==='plusSign'||part.type==='minusSign');
+  const tone=sign?(sign.type===beneficialSign?'is-beneficial':'is-costly'):null;
+  return n('span',{role:'cell',class:tone},parts.map(part=>part.value).join(''));
+ }
+
+ const list=n('div',{id,class:'underground-floor-list',hidden:'',role:'table','aria-label':floorLabel},
+  n('div',{role:'row',class:'underground-floor-row underground-floor-head'},
+   ['underground_floor','underground_reward_delta','underground_time_delta'].map(key=>n('span',{role:'columnheader'},t(key)))),
+  options.map(option=>{
+   const reward=delta((option.loot-suggestion.loot)/suggestion.loot,percent,'plusSign');
+   const time=delta(option.minutes-suggestion.minutes,minutes,'minusSign');
+   const baseline=option.floor===suggestion.floor;
+   return n('div',{role:'row',class:'underground-floor-row'+(baseline?' underground-floor-baseline':'')},
+    n('strong',{role:'rowheader'},option.floor+'F'),reward,time);
+  }));
+ start.addEventListener('click',()=>{
+  const open=list.hidden;
+  list.hidden=!open;
+  start.setAttribute('aria-expanded',String(open));
+ });
+ return {start,list};
+}
 function undergroundPage(){
  const current=model();
  const catalogue=current?.underground;
  const p=player(),roster=p?.underground;
  if(catalogue?.version!==G.UNDERGROUND_VERSION||roster?.version!==G.UNDERGROUND_VERSION||roster.day!==new Date(G.parisDay(Date.now())).toISOString().slice(0,10))
   return block(t('underground_teams'),null,empty(t('underground_sync_needed'),t('underground_sync_detail'),btn(t('sync'),refresh,'primary')));
- const {visible:caves,incomplete,remaining}=MegaUnderground.caveGroups(catalogue,roster.layout,roster.sent);
+ const {bays,available,incomplete,remaining}=MegaUnderground.caveGroups(catalogue,roster.layout,roster.sent);
  const snapshot=JSON.stringify([p.unlocked,roster]);
- if(undergroundPlanCache?.model!==current||undergroundPlanCache?.snapshot!==snapshot){
+ if(undergroundModelCache?.source!==current){
+  const input={underground:catalogue,evolutions:current.evolutions,names:current.names,pokemon:current.pokemon};
+  undergroundModelCache={source:current,input,key:JSON.stringify(input)};
+ }
+ const {input,key}=undergroundModelCache;
+ if(undergroundPlanCache?.key!==key||undergroundPlanCache?.snapshot!==snapshot){
   undergroundPlanCache?.worker?.terminate();
-  const result={model:current,snapshot,plan:new Map()};
+  const result={key,snapshot,plan:new Map()};
   undergroundPlanCache=result;
-  if(roster.open&&caves.length&&remaining&&roster.mons.length>=3){
-   const args=[{underground:catalogue,evolutions:current.evolutions,names:current.names,pokemon:current.pokemon},
-    {unlocked:p.unlocked,underground:roster},caves,remaining,MegaPokedexReference.pokemon];
+  if(roster.open&&available.length&&roster.mons.length>=3){
+   const args=[input,
+    {unlocked:p.unlocked,underground:roster},available,remaining,MegaPokedexReference.pokemon];
    if(typeof Worker==='undefined')result.plan=MegaUnderground.planCaves(...args);
    else{
-    const finish=({plan,error})=>{
-     result.worker?.terminate();
-     result.worker=null;
+    const receive=({plan,error,pending=false})=>{
      if(undergroundPlanCache!==result)return;
+     const teamsVisible=!pending&&!error&&result.plan?.size&&view==='underground';
+     if(!pending){
+      result.worker?.terminate();
+      result.worker=null;
+     }
      result.plan=plan;
      result.error=error;
+     if(teamsVisible&&attachUndergroundFloors(plan))return;
      if(view==='underground')render();
     };
     try{
      result.plan=null;
      result.worker=new Worker('underground.js');
-     result.worker.onmessage=({data})=>finish(data);
-     result.worker.onerror=()=>finish({error:true});
-     result.worker.onmessageerror=()=>finish({error:true});
+     result.worker.onmessage=({data})=>receive(data);
+     result.worker.onerror=()=>receive({error:true});
+     result.worker.onmessageerror=()=>receive({error:true});
      result.worker.postMessage(args);
     }catch{
      result.worker?.terminate();
@@ -1050,55 +1094,39 @@ function undergroundPage(){
    }
   }
  }
- const {plan,error}=undergroundPlanCache;
- if(error)return block(t('underground_teams'),null,div('underground-content',
-  n('p',{class:'muted',role:'status'},t('underground_analysis_failed')),
-  btn(t('retry'),()=>{undergroundPlanCache=null;render();},'secondary')));
- if(!plan)return block(t('underground_teams'),null,div('underground-content',
-  n('p',{class:'muted',role:'status'},t('underground_analyzing'))));
- const startLabels=new Map();
- function updateStartLabels(){
-  for(const [caveKey,label] of startLabels){
-   const suggestion=plan.get(caveKey);
-   const floor=undergroundStartMode==='time'?suggestion.timeFloor:suggestion.floor;
-   label.textContent=t('underground_start_floor')+' · '+floor+'F';
-  }
- }
+ const {plan,error,worker}=undergroundPlanCache;
  const caveName=cave=>MegaI18n.message(document.documentElement.lang,'underground_cave_'+cave.key)||cave.name;
  function caveArt(cave){
   const src=graphics()?V.caveArt(cave.key):null;
   return src?n('img',{class:'underground-backdrop',src,alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',
    onerror:event=>{event.currentTarget.hidden=true;}}):null;
  }
- function caveCard(cave){
-  const suggestion=plan.get(cave.key);
+ function caveCard({cave,state},bay){
+  const suggestion=state==='available'?plan?.get(cave.key):null;
   const preview=div('underground-scene-team',suggestion?.team.map(mon=>sprite(mon,58,mon.shiny)).filter(Boolean));
   preview.setAttribute('aria-hidden','true');
-  const start=suggestion?n('span',{class:'chip underground-start',title:t('underground_start_hint')}):null;
-  if(start)startLabels.set(cave.key,start);
-  const info=div('underground-cave-info',n('h3',{class:'underground-cave-title'},caveName(cave)),
-   div('underground-cave-types',cave.types.map(typeBadge)),start);
-  const {members,details}=compactTeam(suggestion?.team||[],catalogue,'underground-details-'+cave.key);
-  if(!suggestion)members.append(...Array.from({length:3},()=>n('li',{class:'underground-empty-slot','aria-hidden':'true'},'+')));
-  const status=suggestion?null:n('p',{class:'muted'},t(plan.size?'underground_unassigned':'underground_few_pokemon'));
-  return n('article',{class:'underground-cave','data-cave':cave.key},
-   div('underground-cave-scene',caveArt(cave),info,preview),div('underground-lineup',members,status),details);
+  const {start,list}=suggestion?.startOptions?undergroundFloorComparison(suggestion,cave.key):{};
+  const title=cave?caveName(cave):t('underground_cave')+' '+(bay+1);
+  const info=div('underground-cave-info',n('h3',{class:'underground-cave-title'},title),
+   cave?div('underground-cave-types',cave.types.map(typeBadge)):null,start);
+  const {members,details}=compactTeam(suggestion?.team||[],catalogue,'underground-details-'+bay);
+  if(state==='available'&&!suggestion&&plan&&!error)
+   members.append(...Array.from({length:3},()=>n('li',{class:'underground-empty-slot','aria-hidden':'true'},'+')));
+  const status=state!=='available'?'underground_cave_'+state:
+   !suggestion&&plan&&!error?(plan.size?'underground_unassigned':'underground_few_pokemon'):null;
+  return n('article',{class:'underground-cave','data-cave':cave?.key},
+   div('underground-cave-scene',cave?caveArt(cave):null,info,preview),list,
+   div('underground-lineup',members,status?n('p',{class:'muted'},t(status)):null),details);
  }
  const content=roster.open?[
-  caves.length?div('underground-caves underground-visible',caves.map(caveCard)):null,
-  incomplete?n('p',{class:'muted'},t('underground_caves_unconfirmed')):
-   !caves.length?n('p',{class:'muted',role:'status'},t('underground_no_available')):null
+  worker?undergroundProgress(plan?'underground_optimizing':'underground_analyzing'):null,
+  error?div('inline-actions',
+   n('p',{class:'muted',role:'status'},t('underground_analysis_failed')),
+   btn(t('retry'),()=>{undergroundPlanCache=null;render();},'secondary')):null,
+  div('underground-caves underground-visible',bays.map(caveCard)),
+  incomplete?n('p',{class:'muted'},t('underground_caves_unconfirmed')):null
  ]:[n('p',{class:'muted'},t('underground_badge_required'))];
- const modes=['reward','time'];
- const buttons=modes.map(mode=>n('button',{type:'button',class:'secondary',
-  'aria-pressed':String(mode===undergroundStartMode),onclick:()=>{
-   undergroundStartMode=mode;
-   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(modes[i]===mode)));
-   updateStartLabels();
-  }},t('underground_optimize_'+mode)));
- updateStartLabels();
- const controls=plan.size?n('div',{class:'underground-start-modes',role:'group','aria-label':t('underground_start_floor')},buttons):null;
- return block(t('underground_teams'),null,div('underground-content',content),controls);
+ return block(t('underground_teams'),null,div('underground-content',content));
 }
 function settingsPage(){
  const s=prefs.settings,m=storedModel(),st=status(),p=player(),d=m?.diagnostics||{};
@@ -1153,6 +1181,7 @@ function refreshDashboard(){
  const featured=view==='raid'?$('featured-raid'):null;
  if(!featured?.firstElementChild){render();return;}
  const now=Date.now(),all=raidEvents(now),m=model();
+ trackRaidTransition(all,now);
  const current=featured.firstElementChild,next=raidFeatured(all,now,current);
  if(next!==current)featured.replaceChildren(next);
  raidRows($('rows'),now,all);
@@ -1276,4 +1305,12 @@ if(storage)extensionAPI.storage.onChanged.addListener((c,area)=>{
   notice();render();
  }else if(interacting()){pageDirty=true;sourceBar();}else refreshDashboard();
 });
-(async()=>{await Promise.all([load(),MegaI18n.load()]);view=views[location.hash.slice(1)]?location.hash.slice(1):'raid';render();setInterval(tick,1000);setInterval(()=>{if(!interacting()&&(view==='raid'||view==='loop'||view==='catch'||view==='resources'||view==='legendary'||pageDirty)){pageDirty=false;refreshDashboard();}},30000);})();
+(async()=>{
+ await Promise.all([load(),MegaI18n.load()]);
+ view=views[location.hash.slice(1)]?location.hash.slice(1):'raid';render();
+ if(view==='raid'&&storage&&(!gameOpen()||player()?.raidReader!==G.RAID_VERSION||model()?.raidVersion!==G.RAID_VERSION)){
+  void extensionAPI.runtime.sendMessage({type:'megadesk-restore-raid-sync'}).catch(()=>{});
+ }
+ setInterval(()=>{if(view==='raid'&&Date.now()>=raidRefreshAt&&!interacting())refreshDashboard();else tick();},1000);
+ setInterval(()=>{if(!interacting()&&(view==='raid'||view==='loop'||view==='catch'||view==='resources'||view==='legendary'||pageDirty)){pageDirty=false;refreshDashboard();}},30000);
+})();

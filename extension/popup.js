@@ -3,9 +3,11 @@ var extensionAPI=globalThis.browser||globalThis.chrome;
 const G=MegaGame,$=id=>document.getElementById(id);
 const {t,legacy}=MegaI18n;
 const keys=['megadesk_game_player','megadesk_game_model','megadesk_game_status','megadesk_v2'];
-let tab='raid',data={},loaded=false,loadId=0;
+const tabs={loop:'open_mega_loop',catch:'open_pokedex_loop',resources:'open_resource_loops',settings:'open_full_settings'};
+let tab='loop',data={},loaded=false,loadId=0;
 const gameOrigin='https://pokecatch-online.app/';
 let settingsLayout='',pendingSettings=Promise.resolve();
+let resourcePreviewRequest;
 function node(tag,text='',className=''){
  const element=document.createElement(tag);
  element.textContent=text;
@@ -34,22 +36,33 @@ function popupImage(url,className){
  image.src=url;
  return image;
 }
-function mapImages(model,location){
- const art=G.mapArtFor(model,location);
+function mapBackground(model,location,art=G.mapArtFor(model,location)){
  const name=String(location.place||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  const fallback=MegaMapReference.locations[location.chapter+':'+name];
  const scene=art.scene||(fallback?'assets/bg/scenes/'+fallback:null);
+ return scene?gameOrigin+scene:null;
+}
+function firstMapBackground(model,locations){
+ for(const location of locations){
+  const background=mapBackground(model,location);
+  if(background)return background;
+ }
+ return null;
+}
+function mapImages(model,location){
+ const art=G.mapArtFor(model,location);
  const portrait=art.portrait||MegaMapReference.portraits[location.chapter]||art.gym;
  const leader=portrait?.sprite&&/^[\w-]+$/.test(portrait.sprite)?gameOrigin+'assets/trainers/still/'+portrait.sprite+'.png'
   :portrait?.pokemon?MegaVisual.sprite(portrait.pokemon,portrait.shiny):null;
- return {background:scene?gameOrigin+scene:null,leader};
+ return {background:mapBackground(model,location,art),leader};
 }
 function row(label,title,sub,images={}){
  const element=node('div','','popup-row');
  const name=node('strong',title,'popup-row-title');
  name.title=title;
  const text=node('div','','popup-row-copy');
- text.append(node('span',label,'popup-row-label'),name,node('span',sub,'popup-row-sub'));
+ text.append(node('span',label,'popup-row-label'),name);
+ if(sub)text.append(node('span',sub,'popup-row-sub'));
  if(images.background)element.append(popupImage(images.background,'popup-map-art'));
  if(images.avatar){
   const frame=node('span','','popup-avatar-frame');
@@ -59,35 +72,11 @@ function row(label,title,sub,images={}){
  element.append(text);
  return element;
 }
-function raidRow(event,model,prefs,label,sub){
- const location=/^(?:Chapter|Ch\.)\s+(\d+) · (.+)$/.exec(event.location||'');
- const prefix=event.region?event.region+' ':'';
- const route=location?.[2]||event.location||'';
- const place=prefix&&route.startsWith(prefix)?route.slice(prefix.length):route;
- const map=prefs.settings?.graphics!==false?mapImages(model,{chapter:Number(location?.[1]),place,region:event.region,scene:event.megaId===74481?'kalos-tour-maitrise':null}):{};
- return row(label,event.name,sub,{background:map.background,avatar:prefs.settings?.graphics!==false?MegaVisual.sprite(event.megaId,event.shinyOnly):null});
-}
 function timeLabel(ms,now,zone){
  const options={timeZone:zone,day:'2-digit',month:'2-digit'};
  const date=new Intl.DateTimeFormat(MegaI18n.locale(),options);
  const time=new Intl.DateTimeFormat(MegaI18n.locale(),{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
  return date.format(ms)===date.format(now)?time:time+' '+date.format(ms);
-}
-function raidPreview(model,prefs,now,when){
- const events=[...G.makeRaidEvents(model,now,168),...(prefs.manual||[])]
-  .filter(event=>Number.isFinite(event.start)&&event.end>now)
-  .sort((a,b)=>a.start-b.start);
- const active=events.filter(event=>event.start<=now);
- const next=events.find(event=>event.start>now);
- const result=[];
- for(const event of active.slice(0,2))result.push(raidRow(event,model,prefs,t('open_now'),t('ends')+when(event.end)));
- if(active.length>2)result.push(node('p','+'+(active.length-2)+t('currently_open_raids'),'popup-overflow'));
- if(next){
-  const group=events.filter(event=>event.start===next.start);
-  for(const event of group.slice(0,2))result.push(raidRow(event,model,prefs,t('next'),t('opens_at_2')+when(event.start)));
-  if(group.length>2)result.push(node('p','+'+(group.length-2)+t('raids_at_the_same_time'),'popup-overflow'));
- }
- return result.length?result:[node('p',t('no_upcoming_raids'),'popup-empty')];
 }
 function farmPreview(model,player,prefs,now,when){
  const maps=G.farmRecommendations(model,player,now);
@@ -97,6 +86,49 @@ function farmPreview(model,player,prefs,now,when){
    map.until!=null?t('farm_until')+when(map.until):map.weatherLimited?t('no_weather_change_expected_in_7_days'):t('any_time'),
    {background:art.background,avatar:art.leader});
  }):[node('p',G.farmEmptyMessage(player,legacy),'popup-empty')];
+}
+function catchPreview(model,player,now,graphics){
+ const {maps,reason}=G.catchRecommendations(model,player,now);
+ if(reason)return [node('p',legacy(reason),'popup-empty')];
+ const top=maps.filter(map=>map.targets.size>0).slice(0,3);
+ return top.length?top.map(map=>{
+  const background=graphics?firstMapBackground(model,[map.loc,...map.routes.map(route=>route.loc)]):null;
+  return row(map.targets.size+t('species_available_now'),megaMapTitle(map.loc,model),'',{background});
+ })
+  :[node('p',t('no_suitable_maps_right_now'),'popup-empty')];
+}
+function resourcePreview(content,model,player,now,language,graphics){
+ const message=(key,className='popup-empty')=>content.replaceChildren(node('p',t(key),className));
+ if(!player?.ok){message('open_pokecatch_to_sync_progress');return;}
+ if(!model?.chapters?.length||!Number.isInteger(player.unlocked)){message('resource_sync_body');return;}
+ if(!model.resourceGold||!model.resourceCandy||!model.resourceBerries||!model.underground||!player.resourceRoster){
+  message('resource_mixed_sync');
+  return;
+ }
+ if(!player.resourceRoster.mons?.length){message('resource_gold_no_team');return;}
+ const options=MegaResourceLoop.conditions(model,now,'mixed','online');
+ const task=MegaResourceLoop.plan(model,player,options);
+ if(resourcePreviewRequest?.task===task&&resourcePreviewRequest.language===language)return;
+ const request={task,language};
+ resourcePreviewRequest=request;
+ message('resource_mixed_calculating');
+ task.then(rows=>{
+  if(resourcePreviewRequest!==request)return;
+  if(!rows.length){message('resource_mixed_no_maps');return;}
+  const format=new Intl.NumberFormat(MegaI18n.locale(),{notation:'compact',maximumFractionDigits:2});
+  content.replaceChildren(...rows.map(({chapter,league,money,candy,berry})=>{
+   const region=G.REGIONS[chapter.region]||chapter.region;
+   const title=league?t('resource_league',region):chapter.name;
+   const rates=[t('resource_rate_money')+' ₽'+format.format(money),t('resource_rate_candy')+' '+format.format(candy),
+    t('resource_rate_berry')+' '+format.format(berry)];
+   const location={chapter:chapter.index+1,region,place:chapter.name};
+   const background=graphics?firstMapBackground(model,[location,...(chapter.routes||[])
+    .map(route=>({...location,place:route.name,scene:route.scene}))]):null;
+   return row(region,title,rates.join(' · '),{background});
+  }));
+ }).catch(()=>{
+  if(resourcePreviewRequest===request)message('resource_mixed_error','popup-empty is-error');
+ });
 }
 function saveSetting(key,value){
  pendingSettings=pendingSettings.then(async()=>{
@@ -150,9 +182,10 @@ function render(){
  $('connection-help').disabled=live||!loaded;
  $('connection-tip').hidden=live||!loaded;
  if(live)$('connection-help').setAttribute('aria-expanded','false');
- for(const target of ['raid','loop','settings'])$('popup-'+target).setAttribute('aria-pressed',String(tab===target));
- $('dashboard').textContent={raid:t('open_mega_raid'),loop:t('open_mega_loop'),settings:t('open_full_settings')}[tab];
+ for(const target of Object.keys(tabs))$('popup-'+target).setAttribute('aria-pressed',String(tab===target));
+ $('dashboard').textContent=t(tabs[tab]);
  if(!loaded)return;
+ if(tab!=='resources')resourcePreviewRequest=null;
  if(tab==='settings'){
   const layout=JSON.stringify([settings.theme,settings.alerts,settings.lead,language]);
   if(settingsLayout!==layout){
@@ -163,7 +196,14 @@ function render(){
   }
  }else{
   settingsLayout='';
-  $('popup-content').replaceChildren(...(tab==='raid'?raidPreview(model,prefs,now,when):farmPreview(model,player,prefs,now,when)));
+  const content=$('popup-content');
+  if(tab==='loop'){
+   content.replaceChildren(...farmPreview(model,player,prefs,now,when));
+  }else if(tab==='catch'){
+   content.replaceChildren(...catchPreview(model,player,now,settings.graphics!==false));
+  }else{
+   resourcePreview(content,model,player,now,language,settings.graphics!==false);
+  }
  }
 }
 async function load(){
@@ -171,6 +211,7 @@ async function load(){
  const [next]=await Promise.all([extensionAPI.storage.local.get(keys),MegaI18n.load()]);
  if(id!==loadId)return;
  data=next;
+ resourcePreviewRequest=null;
  loaded=true;
  render();
 }
@@ -180,9 +221,9 @@ function notice(message,isError=false){
  details.classList.toggle('is-error',isError);
  details.hidden=!message;
 }
-$('popup-raid').onclick=()=>{tab='raid';render();};
-$('popup-loop').onclick=()=>{tab='loop';render();};
-$('popup-settings').onclick=()=>{tab='settings';render();};
+for(const target of Object.keys(tabs)){
+ $('popup-'+target).onclick=()=>{tab=target;render();};
+}
 $('connection-help').onclick=()=>{
  const button=$('connection-help');
  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));

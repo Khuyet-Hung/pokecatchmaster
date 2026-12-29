@@ -2,17 +2,14 @@
   "underground_analyzing": {
     "message": "Analyzing Underground teams…"
   },
+  "underground_optimizing": {
+    "message": "Teams selected. Calculating starting floors…"
+  },
   "underground_analysis_failed": {
     "message": "Unable to analyze Underground teams."
   },
   "underground_teams": {
     "message": "Underground team suggestions"
-  },
-  "underground_optimize_reward": {
-    "message": "Prioritize rewards"
-  },
-  "underground_optimize_time": {
-    "message": "Prioritize time"
   },
   "underground_cave": {
     "message": "Cave"
@@ -27,13 +24,28 @@
     "message": "Open the game tab and select Sync to get today's cave and Pokémon data."
   },
   "underground_start_floor": {
-    "message": "Suggested start floor"
+    "message": "Start floor"
   },
-  "underground_start_hint": {
-    "message": "Estimated from team strength, loot per trip, duration and unlocked floors."
+  "underground_floor": {
+    "message": "Floor"
   },
-  "underground_no_available": {
-    "message": "No caves are currently available to dispatch."
+  "underground_reward_delta": {
+    "message": "Reward"
+  },
+  "underground_time_delta": {
+    "message": "Time"
+  },
+  "underground_cave_active": {
+    "message": "Expedition in progress"
+  },
+  "underground_cave_locked": {
+    "message": "Locked"
+  },
+  "underground_cave_unknown": {
+    "message": "Cave not confirmed"
+  },
+  "underground_cave_no_trips": {
+    "message": "No trips left today"
   },
   "underground_base_stats": {
     "message": "Base stats"
@@ -70,6 +82,24 @@
   },
   "underground_cave_galleries": {
     "message": "Tunnels"
+  },
+  "underground_cave_lush": {
+    "message": "Overgrown"
+  },
+  "underground_cave_industrial": {
+    "message": "Industrial"
+  },
+  "underground_cave_frozen": {
+    "message": "Frozen"
+  },
+  "underground_cave_ossuary": {
+    "message": "Boneyard"
+  },
+  "underground_cave_hideout": {
+    "message": "Hideout"
+  },
+  "underground_cave_meteor": {
+    "message": "Meteorite"
   },
   "open_the_game_page_once_so_the": {
     "message": "Open the game page once so the extension can find the active game bundle."
@@ -290,8 +320,8 @@
   "report_a_web_issue": {
     "message": "Report a web issue ↗"
   },
-  "version_1_2_5": {
-    "message": "Version 1.2.5"
+  "version_1_2_6": {
+    "message": "Version 1.2.6"
   },
   "open_navigation_menu": {
     "message": "Open navigation menu"
@@ -1305,6 +1335,12 @@
   "open_mega_loop": {
     "message": "Open Mega Loop"
   },
+  "open_pokedex_loop": {
+    "message": "Open Pokédex Loop"
+  },
+  "open_resource_loops": {
+    "message": "Open Resource Loops"
+  },
   "open_full_settings": {
     "message": "Open full settings"
   },
@@ -1604,6 +1640,12 @@
   },
   "this_pokemon_is_already_in_the_team": {
     "message": "This Pokémon is already in the team. You can add one Normal and one Shiny variant."
+  },
+  "team_limit_legendary": {
+    "message": "A team can have at most 1 Legendary or Mythical Pokémon."
+  },
+  "team_limit_mega": {
+    "message": "A team can have at most 1 Mega or Primal Pokémon."
   },
   "show_more_pokemon": {
     "message": "Show more Pokémon"

@@ -2,17 +2,14 @@
   "underground_analyzing": {
     "message": "Đang phân tích đội Underground…"
   },
+  "underground_optimizing": {
+    "message": "Đã chọn đội. Đang tính tầng xuất phát…"
+  },
   "underground_analysis_failed": {
     "message": "Chưa phân tích được đội Underground."
   },
   "underground_teams": {
     "message": "Đề xuất đội Underground"
-  },
-  "underground_optimize_reward": {
-    "message": "Ưu tiên phần thưởng"
-  },
-  "underground_optimize_time": {
-    "message": "Ưu tiên thời gian"
   },
   "underground_cave": {
     "message": "Hang"
@@ -27,13 +24,28 @@
     "message": "Mở tab game và bấm Đồng bộ để lấy dữ liệu hang và Pokémon hôm nay."
   },
   "underground_start_floor": {
-    "message": "Tầng xuất phát gợi ý"
+    "message": "Tầng xuất phát"
   },
-  "underground_start_hint": {
-    "message": "Ước tính từ sức đội, loot mỗi chuyến, thời gian và các tầng đã mở."
+  "underground_floor": {
+    "message": "Tầng"
   },
-  "underground_no_available": {
-    "message": "Hiện không có hang nào có thể cử đội."
+  "underground_reward_delta": {
+    "message": "Phần thưởng"
+  },
+  "underground_time_delta": {
+    "message": "Thời gian"
+  },
+  "underground_cave_active": {
+    "message": "Đang thám hiểm"
+  },
+  "underground_cave_locked": {
+    "message": "Chưa mở khóa"
+  },
+  "underground_cave_unknown": {
+    "message": "Chưa xác nhận được hang"
+  },
+  "underground_cave_no_trips": {
+    "message": "Đã hết lượt hôm nay"
   },
   "underground_base_stats": {
     "message": "Chỉ số cơ bản"
@@ -70,6 +82,24 @@
   },
   "underground_cave_galleries": {
     "message": "Tunnels"
+  },
+  "underground_cave_lush": {
+    "message": "Overgrown"
+  },
+  "underground_cave_industrial": {
+    "message": "Industrial"
+  },
+  "underground_cave_frozen": {
+    "message": "Frozen"
+  },
+  "underground_cave_ossuary": {
+    "message": "Boneyard"
+  },
+  "underground_cave_hideout": {
+    "message": "Hideout"
+  },
+  "underground_cave_meteor": {
+    "message": "Meteorite"
   },
   "open_the_game_page_once_so_the": {
     "message": "Mở trang game một lần để extension nhận URL bundle đang dùng."
@@ -290,8 +320,8 @@
   "report_a_web_issue": {
     "message": "Báo lỗi web ↗"
   },
-  "version_1_2_5": {
-    "message": "Phiên bản 1.2.5"
+  "version_1_2_6": {
+    "message": "Phiên bản 1.2.6"
   },
   "open_navigation_menu": {
     "message": "Mở menu điều hướng"
@@ -1305,6 +1335,12 @@
   "open_mega_loop": {
     "message": "Mở Mega Loop"
   },
+  "open_pokedex_loop": {
+    "message": "Mở Pokédex Loop"
+  },
+  "open_resource_loops": {
+    "message": "Mở Loop tài nguyên"
+  },
   "open_full_settings": {
     "message": "Mở cài đặt đầy đủ"
   },
@@ -1604,6 +1640,12 @@
   },
   "this_pokemon_is_already_in_the_team": {
     "message": "Pokémon này đã có trong đội. Có thể thêm một bản thường và một bản Shiny."
+  },
+  "team_limit_legendary": {
+    "message": "Mỗi đội chỉ được có tối đa 1 Legendary hoặc Mythical."
+  },
+  "team_limit_mega": {
+    "message": "Mỗi đội chỉ được có tối đa 1 Mega hoặc Primal."
   },
   "show_more_pokemon": {
     "message": "Xem thêm Pokémon"

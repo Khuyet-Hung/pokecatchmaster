@@ -11,6 +11,10 @@ assert.equal(V.icon('https://example.com'),null);
 assert.equal(V.weather('Thunderstorm')[1],'storm');
 assert.equal(V.weather('Rain')[1],'rain');
 assert.equal(V.weather('Chưa xác định')[1],'neutral');
+for(const key of ['flooded','volcanic','crystal','dark','ancient','galleries','lush','industrial','frozen','ossuary','hideout','meteor']){
+ assert.equal(V.caveArt(key),base+'bg/underground/'+key+'.png');
+}
+for(const key of ['unknown','../cave','industrial?x=1','https://example.com/a.png',null])assert.equal(V.caveArt(key),null);
 // Off-center artwork must stay inside the frame with equal padding on both sides.
 const pixels=new Uint8ClampedArray(68*56*4);
 for(let y=30;y<=52;y++)for(let x=21;x<=47;x++)pixels[(y*68+x)*4+3]=255;

@@ -301,7 +301,41 @@ function personalLoops(model,player,{goal='money',mode,phase,season,tide}){
  return result.sort((a,b)=>b[goal]-a[goal]||a.chapter.index-b.chapter.index);
 }
 
-const api={berryLoops,personalLoops};
+function conditions(model,now,goal,mode){
+ const tideMs=model.resourceBerries?.tideMs;
+ return {goal,mode,phase:root.MegaGame.phase(now),season:root.MegaGame.gameSeason(now).key,
+  tide:tideMs?Math.floor(now/tideMs)%2===0:null};
+}
+let resourcePlanCache;
+function plan(current,progress,options){
+ if(resourcePlanCache?.current!==current||resourcePlanCache?.progress!==progress)resourcePlanCache={current,progress,plans:new Map()};
+ const {plans}=resourcePlanCache,key=JSON.stringify(options);
+ if(!plans.has(key)){
+  const task=new Promise((resolve,reject)=>{
+   const worker=new Worker('underground.js');
+   const finish=(value,error)=>{
+    clearTimeout(timeout);
+    worker.terminate();
+    if(error)reject(Error('Resource loop estimate unavailable'));
+    else resolve(value);
+   };
+   const timeout=setTimeout(()=>finish(null,true),15000);
+   worker.onmessage=({data})=>finish(data.plan,data.error||!Array.isArray(data.plan));
+   worker.onerror=event=>{event.preventDefault();finish(null,true);};
+   try{
+    const {chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon}=current;
+    const {resourceRoster,unlocked,kalosLeagueDone}=progress;
+    worker.postMessage({kind:'resource',model:{chapters,resourceGold,resourceCandy,resourceBerries,habitats,evolutions,underground,pokemon},
+     player:{resourceRoster,unlocked,kalosLeagueDone},options});
+   }catch{finish(null,true);}
+  });
+  plans.set(key,task);
+  task.catch(()=>plans.delete(key));
+ }
+ return plans.get(key);
+}
+
+const api={berryLoops,personalLoops,conditions,plan};
 root.MegaResourceLoop=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

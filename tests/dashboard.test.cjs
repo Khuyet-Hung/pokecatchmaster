@@ -451,17 +451,8 @@ vm.createContext(popupContext);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','extension','map-reference.js'),'utf8'),popupContext,{filename:'map-reference.js'});
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','extension','popup.js'),'utf8'),popupContext,{filename:'popup.js'});
 vm.runInContext(`
- const now=Date.now(),prefs={manual:[
-  {name:'Raid A',megaId:74601,location:'Chapter 56 · Sinnoh Route 216',region:'Sinnoh',start:now-2000,end:now+1000},
-  {name:'Raid B',start:now+3000,end:now+6000},
-  {name:'Raid C',start:now+3000,end:now+6000}
- ]};
- const rows=raidPreview(null,prefs,now,String);
- if(rows.length!==3||!rows[0].textContent.includes('Raid A')||!rows[1].textContent.includes('Raid B')||!rows[2].textContent.includes('Raid C'))throw Error('popup must show active and next raid slot');
+ const now=Date.now();
  const assetUrls=e=>[e.src,...e.children.flatMap(assetUrls)].filter(Boolean);
- const raidAssets=assetUrls(rows[0]);
- if(!raidAssets.some(url=>url.endsWith('/sinnoh-route-216-710x400.webp'))||
-    !raidAssets.some(url=>url.endsWith('/pokemon/74601.png'))||raidAssets.some(url=>url.includes('/trainers/')))throw Error('Raid should show its map and Pokémon in place of the leader');
  const lootAt=new Date(2026,11,14,12).getTime();
  const lootPlayer={ok:true,unlocked:101,kalosLeagueDone:true,mons:[]};
  const lootPrefs={owned:Object.fromEntries(G.R.loop.map(x=>[MegaCore.keyOf(x.name),{normal:true,shiny:true}]))};
@@ -476,15 +467,18 @@ vm.runInContext(`
  loaded=true;
  $('popup-loop').onclick();$('dashboard').onclick();
  if($('popup-loop').attrs['aria-pressed']!=='true'||opened.at(-1)!=='dashboard.html#loop')throw Error('farm tab opens the wrong page');
- $('popup-raid').onclick();$('dashboard').onclick();
- if($('popup-raid').attrs['aria-pressed']!=='true'||opened.at(-1)!=='dashboard.html#raid')throw Error('Raid tab opens the wrong page');
+ for(const target of ['catch','resources']){
+  $('popup-'+target).onclick();$('dashboard').onclick();
+  if($('popup-'+target).attrs['aria-pressed']!=='true'||$('popup-loop').attrs['aria-pressed']!=='false'||
+     opened.at(-1)!=='dashboard.html#'+target)throw Error(target+' tab opens the wrong page');
+ }
  $('popup-settings').onclick();$('dashboard').onclick();
  if($('popup-settings').attrs['aria-pressed']!=='true'||opened.at(-1)!=='dashboard.html#settings'||
     !$('popup-content').textContent.includes('Nhắc Mega Raid'))throw Error('settings tab or quick controls missing');
  $('connection-help').onclick();
  if($('connection-tip').hidden||$('connection-help').attrs['aria-expanded']!=='true')throw Error('connection help unavailable when disconnected');
 `,popupContext);
-console.log('PASS — popup map art, Boss/leader portraits, settings and connection help');
+console.log('PASS — popup map art, leader portraits, tabs, settings and connection help');
 const checkPopupSettings=vm.runInContext(`(async()=>{
  let saved={settings:{theme:'light',lead:5},owned:{venusaur:{normal:true}}};
  chrome.storage.local.get=async()=>({'megadesk_v2':saved});

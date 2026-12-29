@@ -5,6 +5,7 @@
 'use strict';
 const R=root.MegaReference || (typeof require==='function'?require('./reference.js'):null);
 const HOUR=3600000, DAY=24*HOUR, MAX_SOURCE=14_000_000;
+const RAID_VERSION=2;
 const ORIGINS=['https://pokecatch-online.app','https://pokecatch-online.netlify.app'];
 const REGIONS={kanto:'Kanto',johto:'Johto',hoenn:'Hoenn',sinnoh:'Sinnoh',unova:'Unova',kalos:'Kalos'};
 const WEATHER={gale:'Gale',rain:'Rain',storm:'Storm',snow:'Snow',blizzard:'Blizzard',sun:'Sun',fog:'Fog',breeze:'Breeze',clear:'Clear',day:'Ban ngày',night:'Ban đêm',any:'Mọi giờ'};
@@ -158,7 +159,7 @@ function parseNames(lang){
 const mapPath=/^assets\/bg\/scenes\/[\w-]+\.webp$/;
 const trainerId=/^[\w-]+$/;
 const MAP_ART_VERSION=2;
-const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=5, RESOURCE_LOOP_VERSION=3;
+const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=6, RESOURCE_LOOP_VERSION=3;
 const terrainScenes={prairie:1,forest:12,cave:15,mountain:'johto-sentier-montagne',beach:9,pier:6,lake:4,sea:10,town:40};
 const legendaryScenes={
  71501:'mewtwo-mega-x-grotte-inconnue',71502:'mewtwo-mega-y-grotte-inconnue',
@@ -424,11 +425,42 @@ function undergroundLearnsets(species,moves,config,evolutions,forms,replacements
  }
  return result;
 }
+function undergroundExpedition(config){
+ const loot=config.LOOT,timing=config.EXTRA_FIGHTS,bands=loot?.BANDS;
+ const numbers=(values,length,min,max)=>Array.isArray(values)&&values.length===length&&values.every(value=>finite(value,min,max));
+ if(!Array.isArray(bands)||!bands.length||bands.length>32||bands[0]!==1||
+  !bands.every((floor,i)=>Number.isInteger(floor)&&finite(floor,1,2000)&&(!i||floor>bands[i-1]))||
+  !numbers(loot.SHARDS,bands.length,0,1000)||!numbers(loot.GUARD_SHARDS,bands.length,0,1000)||
+  !numbers(config.GEM_PRICE,5,1,1e7)||!numbers(config.GEODE_UP,3,0,1)||
+  !Array.isArray(loot.ITEMS)||!loot.ITEMS.length||loot.ITEMS.length>100||
+  !['WALL_ROLLS','GUARD_ROLLS','GUARD_MULT'].every(key=>finite(loot[key],1,100))||
+  !finite(config.LOOT_MULT,.01,2)||!finite(config.CAMP,0,1)||
+  !finite(config.STEP_MS,1,60000)||!finite(config.FLOOR_EXTRA,0,100)||!finite(config.WALL_MS,1,600000)||
+  !numbers(config.WALL_SLOW,4,.01,10)||!finite(config.WALL_DEEP?.FROM,1,2000)||
+  !finite(config.WALL_DEEP?.MS,1,600000)||!finite(config.GUARD_EVERY,1,100)||
+  !finite(timing?.FROM,1,2000)||!finite(timing?.TO,timing.FROM+1,2000)||!finite(timing?.MAX,0,20))return null;
+ const items=loot.ITEMS.filter(item=>numbers(item?.w,bands.length,0,1e6)).map(item=>({
+  kind:item.kind==='shards'||item.kind==='geode'?item.kind:'other',
+  tier:Number.isInteger(item.tier)&&finite(item.tier,0,4)?item.tier:null,guard:item.guard===true,weights:item.w
+ }));
+ return {bands,items,shards:loot.SHARDS,guardShards:loot.GUARD_SHARDS,shardMultiplier:loot.GUARD_MULT,
+  wallRolls:loot.WALL_ROLLS,guardRolls:loot.GUARD_ROLLS,lootMultiplier:config.LOOT_MULT,
+  geodeValues:config.GEM_PRICE,geodeUpgrades:config.GEODE_UP,guardEvery:config.GUARD_EVERY,
+  startBonus:numericMapByFloor(config.START_BONUS,2),camp:config.CAMP,stepMs:config.STEP_MS,floorSteps:config.FLOOR_EXTRA,
+  wallMs:config.WALL_MS,wallFrom:numericMapByFloor(config.WALL_FROM,600000),wallSlow:config.WALL_SLOW[3],
+  deepFrom:config.WALL_DEEP.FROM,deepWallMs:config.WALL_DEEP.MS,
+  extraFrom:timing.FROM,extraTo:timing.TO,extraFights:timing.MAX};
+}
+function numericMapByFloor(raw,max){
+ return Object.fromEntries(Object.entries(raw||{}).filter(([key,value])=>/^\d{1,4}$/.test(key)&&finite(value,.01,max)));
+}
 function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
  const config=candidates(source,/\bUNDERGROUND\s*:\s*\{/g,'{',3).find(x=>Array.isArray(x?.THEMES));
  const chart=candidates(source,/\.TYPE_CHART\s*=\s*\{/g,'{',3).find(x=>isObj(x?.normal)&&isObj(x?.fire));
  if(!chart||!dex.length||config?.TEAM!==3||
   !['GUARD_MULT','GUARD_POOL','RANK_STAT'].every(key=>finite(config[key],.001,2000)))return null;
+ const expedition=undergroundExpedition(config);
+ if(!expedition)return null;
  const themes=config.THEMES.filter(x=>/^[a-z]{1,24}$/.test(x?.key||'')&&Array.isArray(x.types)&&x.types.length&&x.types.every(type=>own(chart,type)))
   .map(x=>({key:x.key,name:str(x.name),types:x.types}));
  if(!themes.length)return null;
@@ -500,7 +532,8 @@ function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
    moves[key]={type:move.type,power,accuracy,special:move.cat==='spec'};
   }
  }
- return {version:UNDERGROUND_VERSION,themes,chart,species,moves,
+ return {version:UNDERGROUND_VERSION,themes,chart,species,moves,expedition,
+  supremeGeodes:regions.some(region=>region?.key==='kalos'&&!region.wip),
   baseSlots:Number.isInteger(config.SLOTS)&&finite(config.SLOTS,1,6)?config.SLOTS:1,
   extraSlots:Array.isArray(config.SLOT_BUY)?Math.min(5,config.SLOT_BUY.length):0,
   guardMultiplier:config.GUARD_MULT,guardPool:config.GUARD_POOL,rankMultiplier:config.RANK_STAT,
@@ -698,14 +731,25 @@ function parsePublicBundle(source,lang='',scriptUrl=''){
   return o;
  });
  let defs=[];
- for(const a of [...candidates(source,/\bRAIDS\s*:\s*\[/g,'[',10),...candidates(source,/\[\s*\{\s*key\s*:\s*["']pidgeotite["']/g,'[',8)]){
+ for(const a of [...candidates(source,/\bRAIDS\s*:\s*\[/g,'[',10),...candidates(source,/\[\s*\{\s*key\s*:\s*["'](?:slowbronite|pidgeotite)["']\s*,\s*mega\s*:\s*\d+\s*,\s*reg\s*:/g,'[',8)]){
   if(Array.isArray(a)){const matches=a.filter(x=>typeof x?.key==='string'&&R.raid.some(f=>f.key===x.key)&&finite(x.mega,1,1000000));if(matches.length>defs.length)defs=matches;}
  }
  const raidOverrides={};
- for(const d of defs)raidOverrides[d.key]={megaId:d.mega,...(typeof d.weather==='string'?{weather:d.weather}:{}),...(finite(d.gem,0,1)?{dropRate:d.gem}:{}),...(typeof d.shiny==='boolean'?{shinyOnly:d.shiny}:{})};
+ for(const d of defs){
+  const chapterIndex=chapData.findIndex(ch=>(ch?.reg||'kanto')===d.reg&&ch?.name===d.chapter);
+  const places=Array.isArray(d.at)?d.at:[];
+  const routeIndex=chapters[chapterIndex]?.routes.findIndex(route=>places.includes(route.sourceName));
+  const weather=d.when??d.weather;
+  raidOverrides[d.key]={megaId:d.mega,...(typeof weather==='string'?{weather}:{}),
+   ...(chapterIndex>=0?{chapter:chapterIndex+1,routeIndex}:{}),...(finite(d.gem,0,1)?{dropRate:d.gem}:{}),
+   ...(typeof d.shiny==='boolean'?{shinyOnly:d.shiny}:{})};
+ }
+ const kalos=regions.find(region=>region.key==='kalos');
+ const kalosLeague=chapters.filter(ch=>ch.region==='kalos'&&ch.league);
+ const kalosFinal=kalosLeague.at(-1)?.index;
  const underground=undergroundCatalogue(source,dex,regions,chapData,evolutions);
  const recognized=Boolean(config||wc||chapters.length||Object.keys(names).length||underground);
- return {build:versions,gameVersion:parseGameVersion(source),readAt:Date.now(),recognized,encounterVersion:ENCOUNTER_VERSION,undergroundVersion:UNDERGROUND_VERSION,underground,conditionIcons,habitats,encounters,evolutions,pokemon,mapArt:{...parseMapArt(source,translate),version:MAP_ART_VERSION},raidConfig:config?{window:config.EVENT,drop:config.GEM,shiny:config.SHINY,hashMarker:source.includes('mraid:')}:null,raidOverrides,weather:wc,chapters,roamingWeather:roamer,names,
+ return {build:versions,gameVersion:parseGameVersion(source),readAt:Date.now(),recognized,raidVersion:RAID_VERSION,encounterVersion:ENCOUNTER_VERSION,undergroundVersion:UNDERGROUND_VERSION,underground,conditionIcons,habitats,encounters,evolutions,pokemon,mapArt:{...parseMapArt(source,translate),version:MAP_ART_VERSION},raidConfig:config?{window:config.EVENT,drop:config.GEM,shiny:config.SHINY,hashMarker:source.includes('mraid:')}:null,raidOverrides,raidKalos:kalos?{available:!kalos.wip,final:kalosFinal??null}:null,weather:wc,chapters,roamingWeather:roamer,names,
   resourceLoopVersion:RESOURCE_LOOP_VERSION,resourceBerries:resourceBerryTable(source),resourceGold,resourceCandy,
   diagnostics:{raidConfig:!!config,hashMarker:source.includes('mraid:'),raidDefinitions:defs.length,weather:!!wc,chapters:chapters.length,names:Object.keys(names).length}};
 }
@@ -727,12 +771,55 @@ function raids(model={}){
   return {...x,...over,weather:WEATHER[over.weather]||over.weather||x.weather,dropRate:over.dropRate??(x.shinyOnly?1:cfg.drop),shinyRate:x.shinyOnly?1:cfg.shiny,source:model?.raidConfig?'Cấu hình từ game; lịch tính theo công thức':'Tham chiếu công thức; chưa đọc cấu hình live'};
  });
 }
-function makeRaidEvents(model,now=Date.now(),hours=168){
- const d=model?.raidConfig||R.reference,defs=raids(model),start=Math.floor(now/HOUR),until=start+Math.max(1,Math.min(168,hours));const events=[];
- for(let slot=start;slot<=until;slot++)for(const r of defs)if(isRaidOpen(r.key,slot,d.window)){
-  const startTime=slot*HOUR;events.push({id:'game:raid:'+r.key+':'+startTime,name:r.name,key:r.key,megaId:r.megaId,stone:r.stone,category:'raid',start:startTime,end:startTime+HOUR,location:'Chapter '+r.chapter+' · '+r.location,region:r.region,weather:r.weather,rate:r.dropRate,shinyRate:r.shinyRate,shinyOnly:r.shinyOnly,source:'game-forecast',configLive:!!model?.raidConfig});
+function makeRaidEvents(model,now=Date.now(),hours=168,player=null){
+ const config=model?.raidConfig||R.reference,slotMs=model?.weather?.slotMs||HOUR;
+ const current=Math.floor(now/slotMs),last=Math.floor((now+Math.max(1,Math.min(168,hours))*HOUR)/slotMs);
+ const boosts=player?.raidBoosts||[],events=[];
+ const kalos=model?.raidKalos,unlocked=player?.unlocked;
+ if(kalos?.available===false||Number.isInteger(kalos?.final)&&Number.isInteger(unlocked)&&
+  unlocked<=kalos.final&&player.kalosLeagueDone===false)return events;
+ const activeChapter=model?.chapters?.[player?.chapter];
+ const currentPhase=phase(now,activeChapter?.day&&unlocked<=activeChapter.index);
+ for(const r of raids(model)){
+  if(Number.isInteger(unlocked)&&r.chapter-1>unlocked)continue;
+  const stone=player?.stones?.[r.key];
+  if(r.shinyOnly&&(stone?.shiny||stone?.usedShiny))continue;
+  const natural=r.weather==='Rain'?'rain':r.weather==='Snow'?'snow':null;
+  const ch=model?.chapters?.[r.chapter-1];
+  const route=ch?.routes?.[r.routeIndex];
+  const required=Object.keys(WEATHER).find(key=>WEATHER[key]===r.weather);
+  const roamer=player?.roam?.find(entry=>entry.chapter===ch?.index&&entry.until>now);
+  const showsRaid=slot=>{
+   if(slot===current&&roamer)return false;
+   if(!required)return true;
+   if(own(route,'weather'))return route.weather===required;
+   if(route?.indoor)return false;
+   const fixed=Array.isArray(ch?.weather)?ch.weather[slot%ch.weather.length]:ch?.weather;
+   return !fixed||fixed===required;
+  };
+  const base=new Map();
+  const baseOpen=slot=>{
+   if(!base.has(slot))base.set(slot,isRaidOpen(r.key,slot,config.window)||
+    !!(natural&&route&&model.weather&&rollWeather(model.weather,ch,route,slot,slot===current?currentPhase:phase(slot*slotMs))===natural));
+   return base.get(slot);
+  };
+  // Rowap carries a base raid into the following slot, even after the buff has expired.
+  const open=slot=>baseOpen(slot)||boosts.some(([start,end])=>start<slot*slotMs&&end>(slot-1)*slotMs)&&baseOpen(slot-1);
+  for(let slot=current-12;slot<=last;){
+   if(!open(slot)){slot++;continue;}
+   const first=slot;
+   while(slot<=last+12&&open(slot))slot++;
+   if(slot<=current)continue;
+   // The game checks the chapter card separately from the schedule used for its timer.
+   // A roaming Pokémon takes the card, and fixed weather takes priority over raid weather.
+   let visible=Math.max(first,current);
+   while(visible<slot&&!showsRaid(visible))visible++;
+   if(visible>=slot||visible>last)continue;
+   const start=(visible===current?first:visible)*slotMs,end=Math.min(slot,visible+13)*slotMs;
+   events.push({id:'game:raid:'+r.key+':'+start,name:r.name,key:r.key,megaId:r.megaId,stone:r.stone,category:'raid',start,end,location:'Chapter '+r.chapter+' · '+r.location,region:r.region,weather:r.weather,rate:r.dropRate,shinyRate:r.shinyRate,shinyOnly:r.shinyOnly,source:'game-forecast',configLive:!!model?.raidConfig});
+  }
  }
- return events;
+ return events.sort((a,b)=>a.start-b.start);
 }
 function phase(ms,force=false){if(force)return 'day';const h=new Date(ms).getHours();return h<8||h>=20?'night':h<10?'morning':'day';}
 function routeClimate(route,region,c){
@@ -753,16 +840,19 @@ function forecastWeather(model,ch,route,ms,player=null){
  if(ch.weather)return {known:true,value:Array.isArray(ch.weather)?ch.weather[((slot%ch.weather.length)+ch.weather.length)%ch.weather.length]:ch.weather,why:'Thời tiết cố định của chapter'};
  const special=player?.roam?.find(r=>r.chapter===ch.index&&r.until>ms);
  if(special&&typeof model.roamingWeather?.[special.id]==='string')return {known:true,value:model.roamingWeather[special.id],why:'Roamer đang hoạt động'};
- if(!oddRoll(i=>'ch'+ch.index+'|'+i,slot,c.chance,64))return {known:true,value:null,why:'Tính theo thời gian'};
+ return {known:true,value:rollWeather(c,ch,route,slot,p,ownClimate),why:'Tính theo thời gian'};
+}
+function rollWeather(c,ch,route,slot,p,ownClimate=routeClimate(route,ch.region,c)){
+ if(!ownClimate||!oddRoll(i=>'ch'+ch.index+'|'+i,slot,c.chance,64))return null;
  const weights={};
  for(const rr of ch.routes){const w=routeClimate(rr,ch.region,c);if(w)for(const [key,v] of Object.entries(w))weights[key]=(weights[key]||0)+v;}
  const available=Object.entries(Object.keys(weights).length?weights:ownClimate).filter(([key,v])=>v>0&&!(p==='night'&&c.types?.[key]?.daylight));
- if(!available.length)return {known:true,value:null,why:'Tính theo thời gian'};
+ if(!available.length)return null;
  const total=available.reduce((sum,[,v])=>sum+v,0);const roll=clockHash(slot+'|ch'+ch.index)*total;let accumulated=0,selected=available[0][0];
  for(const [key,v] of available){accumulated+=v;if(roll<=accumulated){selected=key;break;}}
  const supports=k=>ownClimate[k]>0&&!(p==='night'&&c.types?.[k]?.daylight);
  const translated=Array.isArray(c.translate?.[selected])?c.translate[selected].find(supports):null;
- return {known:true,value:supports(selected)?selected:translated||null,why:'Tính theo thời gian'};
+ return supports(selected)?selected:translated||null;
 }
 function matchRoute(model,loc){
  const ch=model?.chapters?.[loc.chapter-1];if(!ch)return {ch:null,route:null};const key=slug(loc.place);
@@ -1107,7 +1197,7 @@ function undergroundPlayer(save,now){
   active:(Array.isArray(save.under?.slots)?save.under.slots:[]).slice(0,6).map(slot=>({
    bay:Number.isInteger(slot?.bay)&&finite(slot.bay,0,5)?slot.bay:null,theme:themeKey(slot?.theme)
   })).filter((slot,index)=>isObj(save.under.slots[index]))};
- const best=finite(save.under?.best,0,10000)?save.under.best:0;
+ const best=Math.max(...[save.under?.top,save.under?.best].map(floor=>finite(floor,0,10000)?floor:0));
  const sent=save.under?.day===today&&finite(save.under.sent,0,100)?save.under.sent:0;
  return {version:UNDERGROUND_VERSION,day:today,badges,open:badges.includes('Forêt'),layout,best,sent,mons};
 }
@@ -1184,6 +1274,9 @@ function parsePlayer(raw,capturedAt=Date.now()){
   stones[r.key]={normal,shiny,seen,normalKnown:inventoryKnows(normalInventory,r.key),shinyKnown:inventoryKnows(shinyInventory,r.key),usedNormal:Array.isArray(normalPair)&&positive(normalPair[1]),usedShiny:Array.isArray(shinyPair)&&positive(shinyPair[1]),formNormal:!!counts[r.megaId]?.normal,formShiny:!!counts[r.megaId]?.shiny,registered:!!dex[r.megaId]};
  }
  const roam=[];for(const [id,r] of Object.entries(s.roam?.at||{})){if(/^\d{1,7}$/.test(id)&&finite(Number(r?.ch),0,10000)&&finite(Number(r?.until),0,9e15))roam.push({id,chapter:Number(r.ch),until:Number(r.until)});}
+ const buff=s.buffs?.roam;
+ const raidBoosts=buff&&!(buff.side==='from'&&s.link?.side==='to')
+  ?[[buff.at??buff.until-8*HOUR,buff.until],buff.was].filter(range=>Array.isArray(range)&&finite(range[0])&&finite(range[1])&&range[0]<range[1]).map(range=>range.slice(0,2)):[];
  const unlocked=finite(Number(s.adv.unlocked),0,10000)?Number(s.adv.unlocked):null;
  const kalosLeagueDone=unlocked>100||(Array.isArray(s.adv.badges)&&s.adv.badges.includes('Maître Kalos'));
  const goldRoster=resourceRoster(s);
@@ -1194,7 +1287,7 @@ function parsePlayer(raw,capturedAt=Date.now()){
   const battlesLeft=finite(last,0,battles)?Math.max(0,15-(battles-last)):0;
   stoneSpots[key]={waiting,battlesLeft};
  }
- return {ok:true,status:'Đã đọc save cục bộ',capturedAt,resourceRoster:goldRoster,underground:undergroundPlayer(s,capturedAt),chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam};
+ return {ok:true,status:'Đã đọc save cục bộ',capturedAt,raidReader:RAID_VERSION,resourceRoster:goldRoster,underground:undergroundPlayer(s,capturedAt),chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam,raidBoosts};
 }
 function nameOf(id,model){return model?.names?.[id]||byId.get(Number(id))?.name||'#'+id;}
 function pokemonRegion(id){
@@ -1237,5 +1330,6 @@ function farmEmptyMessage(player,translate=text=>text){
 }
 const api={R,HOUR,DAY,ORIGINS,REGIONS,WEATHER,MAP_ART_VERSION,ENCOUNTER_VERSION,UNDERGROUND_VERSION,gameSeason,catchRecommendations,allowedAsset,assetBuild,isGameBuild,formatGameVersion,parseGameVersion,publicText,loadGameBuildVersion,findBootAssets,literal,parsePublicBundle,mapArtFor,clockHash,isRaidOpen,raids,makeRaidEvents,forecastWeather,matchRoute,checkCondition,nextConditionTime,activeConditionEnd,kalosFarmUnlocked,farmRecommendations,farmEmptyMessage,legendWeeks,parisDay,fetchLegendCalendar,phase,parsePlayer,nameOf,pokemonRegion,stoneEvidence,stoneOwnership};
 api.RESOURCE_LOOP_VERSION=RESOURCE_LOOP_VERSION;
+api.RAID_VERSION=RAID_VERSION;
 root.MegaGame=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
