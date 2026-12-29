@@ -445,7 +445,7 @@ td:last-child,th:last-child{padding-right:12px}
 .underground-cave-info .underground-cave-types{padding:3px 4px;border-radius:var(--radius);background:var(--surface)}
 .underground-cave-info .type-badge{filter:saturate(.62)}
 .underground-start{margin-inline-start:auto;background:var(--surface);color:var(--text)}
-button.underground-start{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px;font-size:12px}
+.desk button.underground-start{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:45px;padding:4px 8px;font-size:12px}
 .underground-start[aria-expanded=true]>span:last-child{transform:rotate(180deg)}
 .underground-floor-list:not([hidden]){display:grid;gap:3px;padding:8px;border-bottom:1px solid var(--border)}
 .underground-floor-row{display:grid;grid-template-columns:minmax(35px,.55fr) repeat(2,minmax(0,1fr));align-items:center;gap:4px;width:100%;padding:4px 6px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}

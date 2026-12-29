@@ -466,7 +466,8 @@ test('Firefox renderer: shared dashboard and popup use browser APIs and fit phon
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    if(width===390||width===1366)await page.screenshot({animations:'disabled',path:path.join(root,'test-results','firefox-underground-grid-'+width+'.png')});
    const picker=visibleCaves.locator('button.underground-start').first();
-   assert.ok((await picker.boundingBox()).height>=44);
+   const pickerHeight=(await picker.boundingBox()).height;
+   assert.ok(pickerHeight>=44,'Underground floor picker is '+pickerHeight+'px tall at '+width+'px');
    await picker.tap();
    const floorList=page.locator('#'+await picker.getAttribute('aria-controls'));
    assert.ok(await floorList.getByRole('row').count()>2);
