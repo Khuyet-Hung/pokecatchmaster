@@ -4,9 +4,9 @@
 
 | Môi trường | Gói cài đặt |
 | --- | --- |
-| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.5](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.5/poke-catch-master-1.2.5-chrome.zip) |
-| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.5/poke-catch-master-1.2.5-firefox-signed.xpi) |
-| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.5/poke-catch-master-1.2.5-firefox-signed.xpi) |
+| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.6](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-chrome.zip) |
+| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-firefox-signed.xpi) |
+| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-firefox-signed.xpi) |
 | iPhone / iPad | Chưa có bản cài hỗ trợ |
 
 ### Chrome / Edge trên PC
@@ -24,7 +24,7 @@
 
 ### Firefox trên PC
 
-1. Tải tệp **XPI Firefox v1.2.5 đã ký**. Giữ nguyên tệp, **không giải nén**.
+1. Tải tệp **XPI Firefox v1.2.6 đã ký**. Giữ nguyên tệp, **không giải nén**.
 2. Nhập **about:addons** vào thanh địa chỉ Firefox.
 3. Bấm **bánh răng ⚙️ → Cài đặt tiện ích từ tập tin / Install Add-on From File**.
 4. Chọn tệp **.xpi** vừa tải → bấm **Thêm / Add** và xác nhận quyền.
@@ -53,6 +53,12 @@ Cần **Firefox 140 trở lên**. Khi có bản cập nhật được gửi dư�
 Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ**. Dữ liệu game không tự chuyển giữa Chrome, Firefox, PC và điện thoại.
 
 ## Lịch sử cập nhật
+
+### v1.2.6
+
+- Underground gợi ý đội cho nhiều hang cùng lúc, tính tầng xuất phát và so sánh phần thưởng với thời gian.
+- Mega Legendary cập nhật lịch boss theo dữ liệu đồng bộ từ game. Popup thêm lối mở Pokédex Loop và Loop tài nguyên.
+- Biểu mẫu đội hình cộng đồng kiểm tra giới hạn một Legendary/Mythical và một Mega/Primal.
 
 ### v1.2.5
 
