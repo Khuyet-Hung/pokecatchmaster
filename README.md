@@ -54,6 +54,13 @@ Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ
 
 ## Lịch sử cập nhật
 
+### v1.2.7 (chưa phát hành)
+
+- Làm mới dashboard và popup theo giao diện pixel.
+- Cập nhật lịch nhóm Mega Legendary, gia hạn Rowap và thời tiết theo PokeCatch v0.6.401.
+- Underground dùng dữ liệu chiến đấu mới, tính lượt Arceus và gợi ý Pokémon có thể mượn từ bạn bè.
+- Cải thiện bộ lọc và kiểm tra đội đủ sáu Pokémon khi đăng lên Top đội hình.
+
 ### v1.2.6
 
 - Underground gợi ý đội cho nhiều hang cùng lúc, tính tầng xuất phát và so sánh phần thưởng với thời gian.
@@ -105,6 +112,6 @@ Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ
 
 - **Mega Raid**: lịch Raid, thời tiết và nhắc giờ.
 - **Mega Loop**: gợi ý nơi farm Mega Stone.
-- **Mega Legendary**: lịch boss theo tuần.
+- **Mega Legendary**: xem nhóm boss đang diễn ra hoặc sắp tới theo lịch game, mở **Top đội hình** và tra cứu các boss khác. Nếu chưa có tên boss cho raid, tiện ích hiển thị **Chờ công bố**.
 - **Pokédex & Mega Stones**: xem Pokémon và đá đã sở hữu.
 - **Hướng dẫn**: tra cứu cách thu phục Pokémon và nhận Mega Stone.

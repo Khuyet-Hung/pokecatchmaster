@@ -1,3 +1,4 @@
-- Underground gợi ý đội cho nhiều hang cùng lúc, tính tầng xuất phát và so sánh phần thưởng với thời gian.
-- Mega Legendary cập nhật lịch boss theo dữ liệu đồng bộ từ game. Popup thêm lối mở Pokédex Loop và Loop tài nguyên.
-- Biểu mẫu đội hình cộng đồng kiểm tra giới hạn một Legendary/Mythical và một Mega/Primal.
+- Làm mới dashboard và popup theo giao diện pixel.
+- Cập nhật lịch nhóm Mega Legendary, gia hạn Rowap và thời tiết theo PokeCatch v0.6.401.
+- Underground dùng dữ liệu chiến đấu mới, tính lượt Arceus và gợi ý Pokémon có thể mượn từ bạn bè.
+- Cải thiện bộ lọc và kiểm tra đội đủ sáu Pokémon khi đăng lên Top đội hình.

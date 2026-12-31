@@ -16,6 +16,7 @@ test('runtime dependency list excludes tooling snapshots and unused icons',()=>{
  const chrome=runtimeFiles(manifestFor('chrome')),firefox=runtimeFiles(manifestFor('firefox'));
  assert.deepEqual(chrome,firefox,'both browsers use the same runtime source');
  for(const file of ['dashboard.html','popup.html','community.js','core.js','game-sync.js','styles.css','icons/poke-catch-master-128.png'])assert.ok(chrome.includes(file),file);
+ for(const file of ['pixel.css','pcm-pixel.woff2','icons/menu.svg','icons/pattern.svg'])assert.ok(chrome.includes(file),file);
  for(const file of ['community-reference.js','icons/128.png','icons/48.png','tools/build-extension.cjs','tests/game-sync.test.cjs'])assert.ok(!chrome.includes(file),file);
 });
 

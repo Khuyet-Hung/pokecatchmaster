@@ -5,6 +5,35 @@ const {expeditionEstimates,caveGroups,planCaves,recommendTeams,recommendStartFlo
 
 const {model,save,time,roster,source,build,pokedex,crowdedShortlist}=require('./underground-fixture.cjs');
 
+test('Underground keeps same-day offers after the game refresh timer expires and resets at Paris midnight',()=>{
+ const owner='test-account';
+ const raw=JSON.stringify({user:owner,at:Date.parse('2026-03-29T06:30:00Z'),
+  friends:[{uid:'lender',status:'accepted',lend:[{u:'offer',id:25,level:100,rank:5}]}]});
+ const midnight=Date.parse('2026-03-29T22:00:00Z');
+ const read=now=>G.parsePlayer(JSON.stringify(save),now,{owner,raw}).underground.friendLoans;
+ assert.equal(read(midnight-1).mons.length,1);
+ assert.equal(read(midnight-1).until,midnight);
+ assert.equal(read(midnight),undefined);
+});
+
+test('Underground loans obey the remaining allowance per friend across caves',()=>{
+ const loanModel={...model,underground:{...model.underground,
+  regions:model.underground.regions.map(region=>({...region,end:region.key==='sinnoh'?60:20}))}};
+ const caves=loanModel.underground.themes.slice(0,2);
+ const player=G.parsePlayer(JSON.stringify({...save,mons:Array.from({length:4},(_,i)=>({uid:'own-'+i,id:19,level:40+i}))}),time);
+ const loan=(id,group)=>({id,level:100,rank:5,shiny:false,loan:{group,remaining:1}});
+ player.underground.friendLoans={mons:[loan(6,0),loan(9,0),loan(25,1)]};
+ const teams=planCaves(loanModel,player,caves,2);
+ assert.equal(teams.size,2);
+ for(const {team} of teams.values())assert.equal(team.filter(mon=>mon.borrowed).length,1);
+ assert.deepEqual([...teams.values()].flatMap(({team})=>team.filter(mon=>mon.borrowed)
+  .map(mon=>mon.individual.loan.group)).sort(),[0,1]);
+ player.underground.friendLoans.mons.pop();
+ assert.equal(planCaves(loanModel,player,caves,2).size,1);
+ assert.ok([...planCaves(loanModel,{...player,unlocked:59},caves,2).values()]
+  .every(({team})=>team.every(mon=>!mon.borrowed)));
+});
+
 test('Underground sync preserves individual builds and filters game eligibility',()=>{
  const raw={...save,link:{to:'unova',side:'from'},under:{...save.under,used:{fire:true}},
   candy:{run:{mons:[{src:'electric'}]}},mons:[...roster,{uid:'linked',id:58,level:100,reg:'unova'},
@@ -19,6 +48,46 @@ test('Underground sync preserves individual builds and filters game eligibility'
  const tomorrow=G.parsePlayer(JSON.stringify(raw),Date.parse('2026-12-20T23:00:00Z'));
  assert.equal(tomorrow.underground.day,'2026-12-21');
  assert.ok(tomorrow.underground.mons.some(mon=>mon.id===6));
+});
+
+test('Underground shares one Arceus trip per color and excludes Day Care supports from teams',()=>{
+ const forms=[493,49301,49302].map((id,index)=>({uid:'arc-'+index,id,level:100,rank:5,shiny:index===2}));
+ const support={uid:'support',id:132,level:100,shiny:true};
+ const game={...save,mons:[...roster.slice(0,4),...forms],pension:{mons:[
+  {mon:{...support,uid:'support-normal',shiny:false},sup:true},{mon:support,sup:true}
+ ]}};
+ const variantModel={...model,pokemon:{493:{legendary:true}},underground:{...model.underground,species:{
+  ...model.underground.species,
+  ...Object.fromEntries(forms.map(({id})=>[id,{...model.underground.species[6],name:'Arceus',baseId:493,wild:false}]))
+ }}};
+ const read=(under=game.under,now=time)=>G.parsePlayer(JSON.stringify({...game,under}),now);
+ const player=read(),caves=model.underground.themes.slice(0,2);
+ const ditto=player.mons.find(mon=>mon.id===132);
+ assert.deepEqual([ditto.normal,ditto.shiny],[1,1]);
+ assert.ok(!player.underground.mons.some(mon=>mon.id===132));
+ assert.ok(!player.resourceRoster.mons.some(mon=>mon.id===132));
+ const teams=planCaves(variantModel,player,caves,2);
+ assert.equal(teams.size,2);
+ assert.deepEqual([...teams.values()].flatMap(({team})=>team.filter(mon=>mon.individual.arceusGroup)
+  .map(mon=>mon.individual.arceusGroup)).sort(),['normal','shiny']);
+ assert.deepEqual(read({...game.under,used:{'arc-0':1}}).underground.mons.filter(mon=>mon.arceusGroup)
+  .map(mon=>mon.id),[49302]);
+ const overnight=read({...game.under,slots:[{bay:0,theme:'dark',mons:[forms[0]]}]},
+  Date.parse('2026-12-20T23:00:00Z'));
+ assert.deepEqual(overnight.underground.mons.filter(mon=>mon.arceusGroup).map(mon=>mon.id),[49302]);
+});
+
+test('Underground reads battle stat, move data and learn level overrides',()=>{
+ const patched=source.replace('a.CONFIG={','a.CONFIG={MOVE_LEVELS:[[200,1]],BASE_STATS:{6:{atk:90}},'+
+  'SIGNATURE_POWER:{"new-move":130},MOVE_DATA:{"new-move":{power:100,cat:"spec"}},')
+  .replace('a.MOVES={','a.MOVES={"new-move":{type:"fire",power:0,cat:"status"},')
+  + 'const sim=k=>s.MOVE_POWER_OVERRIDES[k]??calc(k,{learn:!0}),family={};'+
+  'const levels={389:{"leaf-storm":70},6:{"new-move":55}};';
+ const catalogue=G.parsePublicBundle(patched,'',build).underground;
+ assert.equal(catalogue.species[6].stats.atk,90);
+ assert.equal(catalogue.moves['new-move'].power,130);
+ assert.equal(catalogue.moves['new-move'].special,true);
+ assert.deepEqual(catalogue.species[6].learn.find(([,key])=>key==='new-move'),[55,'new-move']);
 });
 
 test('Underground preserves all bays and only recommends teams for available caves',()=>{

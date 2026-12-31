@@ -5,7 +5,7 @@
 'use strict';
 const R=root.MegaReference || (typeof require==='function'?require('./reference.js'):null);
 const HOUR=3600000, DAY=24*HOUR, MAX_SOURCE=14_000_000;
-const RAID_VERSION=2;
+const RAID_VERSION=3;
 const ORIGINS=['https://pokecatch-online.app','https://pokecatch-online.netlify.app'];
 const REGIONS={kanto:'Kanto',johto:'Johto',hoenn:'Hoenn',sinnoh:'Sinnoh',unova:'Unova',kalos:'Kalos'};
 const WEATHER={gale:'Gale',rain:'Rain',storm:'Storm',snow:'Snow',blizzard:'Blizzard',sun:'Sun',fog:'Fog',breeze:'Breeze',clear:'Clear',day:'Ban ngày',night:'Ban đêm',any:'Mọi giờ'};
@@ -159,7 +159,7 @@ function parseNames(lang){
 const mapPath=/^assets\/bg\/scenes\/[\w-]+\.webp$/;
 const trainerId=/^[\w-]+$/;
 const MAP_ART_VERSION=2;
-const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=6, RESOURCE_LOOP_VERSION=3;
+const ENCOUNTER_VERSION=3, UNDERGROUND_VERSION=9, RESOURCE_LOOP_VERSION=3;
 const terrainScenes={prairie:1,forest:12,cave:15,mountain:'johto-sentier-montagne',beach:9,pier:6,lake:4,sea:10,town:40};
 const legendaryScenes={
  71501:'mewtwo-mega-x-grotte-inconnue',71502:'mewtwo-mega-y-grotte-inconnue',
@@ -421,6 +421,14 @@ function undergroundLearnsets(species,moves,config,evolutions,forms,replacements
    const keys=new Set(attacks.map(move=>move.key));
    for(const [level,key] of result[previous.get(id)?.id]||[])if(!keys.has(key))attacks.push({level,key});
   }
+  const pinned=patches.levels[id];
+  for(const [key,level] of Object.entries(pinned||((form?.mega&&patches.levels[form.base])||{}))){
+   if(!finite(level,1,100)||!moves[key]||blacklist.has(key)||learnPower(key)<=0)continue;
+   const existing=attacks.find(move=>move.key===key);
+   if(existing){if(!form?.mega||pinned)existing.level=level;}
+   else if(!form?.mega||pinned||!attacks.some(move=>move.level<=level&&regular(move.key)&&
+    moves[move.key].type===moves[key].type&&strength(move.key)>=strength(key)))attacks.push({level,key});
+  }
   result[id]=attacks.sort((a,b)=>a.level-b.level).map(({level,key})=>[level,key]);
  }
  return result;
@@ -467,6 +475,12 @@ function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
  const species=safeObject();
  const moveConfig=candidates(source,/\.CONFIG\s*=\s*\{/g,'{',3).find(data=>Array.isArray(data?.MOVE_LEVELS))||{};
  const rawMoves=candidates(source,/\.MOVES\s*=\s*\{/g,'{',3).find(x=>x?.tackle)||safeObject();
+ for(const [key,patch] of Object.entries(moveConfig.MOVE_DATA||{})){
+  if(!own(rawMoves,key)||!isObj(patch))continue;
+  if(finite(patch.power,0,999))rawMoves[key].power=patch.power;
+  if(finite(patch.acc,1,100))rawMoves[key].acc=patch.acc;
+  if(['phys','spec','status'].includes(patch.cat))rawMoves[key].cat=patch.cat;
+ }
  const statusMoves=candidates(source,/\.STATUS\s*=\s*function\s*\(\)\s*\{\s*const\s+[\w$]+\s*=\s*\{/g,'{',1)[0]||{};
  const readLearn=learn=>(Array.isArray(learn)?learn:[]).filter(pair=>Array.isArray(pair)&&finite(pair[0],0,100)&&
   typeof pair[1]==='string'&&own(rawMoves,pair[1])).map(([level,key])=>[level,key]);
@@ -475,7 +489,10 @@ function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
  for(const mon of dex){
   if(!Number.isSafeInteger(mon?.id)||!Array.isArray(mon.types)||!mon.types.length||!mon.types.every(type=>own(chart,type))||
    !BATTLE_STATS.every(stat=>finite(mon.stats?.[stat],1,999)))continue;
-  species[mon.id]={name:str(mon.name),types:mon.types,stats:Object.fromEntries(BATTLE_STATS.map(stat=>[stat,mon.stats[stat]])),
+  species[mon.id]={name:str(mon.name),types:mon.types,stats:Object.fromEntries(BATTLE_STATS.map(stat=>{
+   const override=moveConfig.BASE_STATS?.[mon.id]?.[stat];
+   return [stat,finite(override,1,999)?override:mon.stats[stat]];
+  })),
    wild:!(mon.baby||mon.legendary||mon.mythical||mon.unique),
    learn:readLearn(mon.learn)};
  }
@@ -494,18 +511,20 @@ function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
    learn=learn.map(([level,move])=>[level,move===signature?key:move]);
   }
   if(form.mega)learn=[...learn,...readLearn(additions[form.id])];
-  species[form.id]={name:str(form.form)||base.name,baseId:form.base,types:form.types,stats,wild:false,mega:!!form.mega,learn};
+  species[form.id]={name:str(form.form)||base.name,baseId:form.base,types:form.types,stats,wild:false,mega:!!form.mega,learn,
+   ...(own(REGIONS,form.region)?{region:form.region}:{})};
   formById.set(form.id,form);
   if(Array.isArray(form.evo))formEvolutions[form.id]=form.evo;
  }
  // The current bundle makes additional learnset adjustments before computing the level schedule.
  const patchSection=/\.MOVE_POWER_OVERRIDES\s*\[[^\]]+\]\s*\?\?\s*[\w$]+\([^,]+,\s*\{\s*learn\s*:\s*(?:!0|true)\s*\}\s*\)\s*,\s*[\w$]+\s*=\s*\{/.exec(source);
- const patchSource=patchSection?source.slice(patchSection.index,patchSection.index+4400):'';
+ const patchSource=patchSection?source.slice(patchSection.index,patchSection.index+10000):'';
  const family=patchSection?literal(patchSource.slice(patchSection[0].length-1,endOfBlock(patchSource,patchSection[0].length-1)))||{}:{};
  const injected=candidates(patchSource,/\bconst\s+[\w$]+\s*=\s*\{\s*360\s*:/g,'{',1)[0]||{};
  const keep=candidates(patchSource,/\bconst\s+[\w$]+\s*=\s*\{\s*379\s*:/g,'{',1)[0]||{};
  const special=new Set(candidates(patchSource,/\bnew Set\s*\(\s*\[/g,'[',1)[0]||[]);
  const remove=candidates(patchSource,/\bnew Set\s*\(\s*\[[^\]]*\]\s*\)\s*,\s*[\w$]+\s*=\s*\{/g,'{',1)[0]||{};
+ const levels=candidates(patchSource,/\b[\w$]+\s*=\s*\{(?=\s*389\s*:\s*\{\s*["']leaf-storm["']\s*:)/g,'{',1)[0]||{};
  for(const [id,list] of Object.entries(injected))if(species[id])species[id].learn=[...species[id].learn,...readLearn(list)];
  if(/\.learn\s*=\s*\w+\.learn\.filter\([^;]*?["']moonblast["']\)/.test(patchSource)){
   for(const mon of Object.values(species))if(mon.baseId===671&&!mon.mega)mon.learn=mon.learn.filter(([,key])=>key!=='moonblast');
@@ -518,7 +537,7 @@ function undergroundCatalogue(source, dex, regions, chapterData, evolutions){
   if(species[669])species[669].learn=[...species[669].learn,...extra];
  }
  const learnsets=undergroundLearnsets(species,rawMoves,moveConfig,formEvolutions,formById,replacements,
-  {family,keep,remove,special},statusMoves);
+  {family,keep,remove,special,levels},statusMoves);
  for(const [id,mon] of Object.entries(species))mon.learn=learnsets[id];
  const moves=safeObject();
  const bans=new Set(moveConfig.MOVE_BLACKLIST||[]);
@@ -803,8 +822,14 @@ function makeRaidEvents(model,now=Date.now(),hours=168,player=null){
     !!(natural&&route&&model.weather&&rollWeather(model.weather,ch,route,slot,slot===current?currentPhase:phase(slot*slotMs))===natural));
    return base.get(slot);
   };
-  // Rowap carries a base raid into the following slot, even after the buff has expired.
-  const open=slot=>baseOpen(slot)||boosts.some(([start,end])=>start<slot*slotMs&&end>(slot-1)*slotMs)&&baseOpen(slot-1);
+  // An extended slot is followed by a full hour off, even if a base slot opens then.
+  const extensions=new Map();
+  const extended=slot=>{
+   if(!extensions.has(slot))extensions.set(slot,!baseOpen(slot)&&baseOpen(slot-1)&&
+    boosts.some(([start,end])=>start<slot*slotMs&&end>(slot-1)*slotMs)&&!extended(slot-2));
+   return extensions.get(slot);
+  };
+  const open=slot=>baseOpen(slot)?!extended(slot-1):extended(slot);
   for(let slot=current-12;slot<=last;){
    if(!open(slot)){slot++;continue;}
    const first=slot;
@@ -1007,7 +1032,7 @@ function currentCatchWeather(model,ch,route,now,player){
   const {zone,chapter}=player.catchWeather;
   const matches=place=>!!place&&[route.name,route.sourceName].some(name=>slug(name)===slug(place));
   if(zone?.chapter===ch.index&&matches(zone.place)){
-   if(zone.icon===null)return {known:true,value:'clear'};
+   if(zone.clear===true)return {known:true,value:'clear'};
    const iconKey=icon=>icon?.replace(/\uFE0F/g,'');
    const key=Object.keys(model.weather?.types||{}).find(key=>iconKey(model.weather.types[key].icon)===iconKey(zone.icon));
    if(key)return {known:true,value:key};
@@ -1116,6 +1141,7 @@ function parisMidnight(day){
  const date=new Date(day);
  return localMidnight(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate());
 }
+const legendaryRaidGroups=[[71501,71502],[73801,73811],[73821,73831,73841],[77191]];
 function legendWeeks(now=Date.now(),count=8,calendar=null){
  const today=parisDay(now),weekday=new Date(today).getUTCDay();
  const first=today+((2-weekday+7)%7)*DAY;
@@ -1123,7 +1149,10 @@ function legendWeeks(now=Date.now(),count=8,calendar=null){
   const day=first+i*7*DAY,week=calendarDate(day);
   const id=calendar?.day===calendarDate(today)?calendar.bosses?.[week]:null;
   const boss=R.legendary.find(record=>record.megaId===id);
-  return {...boss,start:parisMidnight(day),end:parisMidnight(day+DAY)};
+  // The 31 December update replaced the single encounter with a group.
+  const group=week>='2026-12-31'?legendaryRaidGroups.find(ids=>ids.includes(id)):null;
+  const bosses=boss?[boss,...(group||[]).filter(other=>other!==id).map(other=>byId.get(other))]:[];
+  return {...boss,bosses,start:parisMidnight(day),end:parisMidnight(day+DAY)};
  });
 }
 async function fetchLegendCalendar(now=Date.now(),fetchFile=fetch){
@@ -1171,9 +1200,18 @@ function resourceRoster(save){
  const link=save.link&&own(REGIONS,save.link.to)?{to:save.link.to,from:region(save.link.from)}:null;
  return {mons,link};
 }
+function arceusGroup(mon){
+ const id=Number(mon?.id);
+ return id===493||id>=49301&&id<=49317?(mon.shiny===true||mon.shiny===1?'shiny':'normal'):null;
+}
 function undergroundPlayer(save,now){
  const today=calendarDate(parisDay(now));
  const used=save.under?.day===today&&isObj(save.under.used)?save.under.used:{};
+ const active=Array.isArray(save.under?.slots)?save.under.slots.slice(0,6):[];
+ const arceusAway=new Set([
+  ...active.flatMap(slot=>Array.isArray(slot?.mons)?slot.mons:[]),
+  ...save.mons.filter(mon=>mon?.uid!=null&&own(used,mon.uid)&&used[mon.uid])
+ ].map(arceusGroup).filter(Boolean));
  const busy=new Set((Array.isArray(save.candy?.run?.mons)?save.candy.run.mons:[]).map(mon=>String(mon?.src)));
  const link=save.link;
  const region=value=>value==='kanto2'?'johto':own(REGIONS,value)?value:'kanto';
@@ -1181,10 +1219,11 @@ function undergroundPlayer(save,now){
  const mons=[],seen=new Set(),copies=new Map();
  for(const mon of save.mons.slice(0,100000)){
   const id=Number(mon?.id),level=Number(mon?.level??mon?.lv),uid=String(mon?.uid??'');
-  if(!Number.isSafeInteger(id)||!finite(id,1,9999999)||!Number.isInteger(level)||!finite(level,1,100)||!uid||seen.has(uid))continue;
+  if(mon?.lent||!Number.isSafeInteger(id)||!finite(id,1,9999999)||!Number.isInteger(level)||!finite(level,1,100)||!uid||seen.has(uid))continue;
   seen.add(uid);
-  if((own(used,uid)&&used[uid])||busy.has(uid)||(link&&((region(mon.reg)===link.to)!==(region('sinnoh')===link.to))))continue;
-  const profile=combatProfile(mon,id,level);
+  const group=arceusGroup(mon);
+  if((own(used,uid)&&used[uid])||arceusAway.has(group)||busy.has(uid)||(link&&((region(mon.reg)===link.to)!==(region('sinnoh')===link.to))))continue;
+  const profile={...combatProfile(mon,id,level),...(group?{arceusGroup:group}:{})};
   // Six bays of three is the largest set of simultaneous suggestions.
   const signature=JSON.stringify(profile),count=copies.get(signature)||0;
   if(count>=18)continue;
@@ -1194,22 +1233,61 @@ function undergroundPlayer(save,now){
  const themeKey=value=>typeof value==='string'&&/^[a-z]{1,24}$/.test(value)?value:null;
  const layout={extra:Number.isInteger(save.under?.extra)&&finite(save.under.extra,0,10)?save.under.extra:0,
   next:Array.from({length:6},(_,bay)=>themeKey(save.under?.next?.[bay])),
-  active:(Array.isArray(save.under?.slots)?save.under.slots:[]).slice(0,6).map(slot=>({
+  active:active.map(slot=>({
    bay:Number.isInteger(slot?.bay)&&finite(slot.bay,0,5)?slot.bay:null,theme:themeKey(slot?.theme)
   })).filter((slot,index)=>isObj(save.under.slots[index]))};
  const best=Math.max(...[save.under?.top,save.under?.best].map(floor=>finite(floor,0,10000)?floor:0));
  const sent=save.under?.day===today&&finite(save.under.sent,0,100)?save.under.sent:0;
  return {version:UNDERGROUND_VERSION,day:today,badges,open:badges.includes('Forêt'),layout,best,sent,mons};
 }
+function undergroundFriendLoans(save,now,{owner,raw}={}){
+ // The game stores its own friends cache. Keep account and Pokémon identifiers in this read only.
+ if(typeof owner!=='string'||!owner||typeof raw!=='string'||raw.length>1000000)return null;
+ let cache;try{cache=JSON.parse(raw);}catch{return null;}
+ const today=parisDay(now);
+ // The game's three-hour timer controls refreshes, while offers stay usable for the Paris day.
+ if(cache?.user!==owner||!Array.isArray(cache.friends)||!finite(cache.at,parisMidnight(today),now))return null;
+ const day=calendarDate(today);
+ const used=new Set([
+  ...[save.fl,save.under].flatMap(state=>state?.day===day&&isObj(state.used)?
+   Object.keys(state.used).filter(key=>state.used[key]&&key.startsWith('f:')):[]),
+  ...(Array.isArray(save.under?.slots)?save.under.slots.slice(0,6).flatMap(slot=>Array.isArray(slot?.team)?slot.team:[]):[])
+ ]);
+ const usage=new Map();
+ for(const key of used){
+  const lender=typeof key==='string'&&/^f:([\w-]{1,128}):/.exec(key)?.[1];
+  if(lender)usage.set(lender,(usage.get(lender)||0)+1);
+ }
+ const mons=[],lenders=new Set();
+ for(const friend of cache.friends.slice(0,100)){
+  if(friend?.status!=='accepted'||typeof friend.uid!=='string'||!trainerId.test(friend.uid)||
+   friend.uid.length>128||lenders.has(friend.uid)||!Array.isArray(friend.lend))continue;
+  const group=lenders.size;
+  lenders.add(friend.uid);
+  const remaining=Math.max(0,3-(usage.get(friend.uid)||0));
+  if(!remaining)continue;
+  const seen=new Set();
+  for(const mon of friend.lend.slice(0,12)){
+   if(typeof mon?.u!=='string'||!trainerId.test(mon.u)||mon.u.length>128||
+    !Number.isSafeInteger(mon.id)||!finite(mon.id,1,9999999)||
+    !Number.isInteger(mon.level)||!finite(mon.level,1,100)||seen.has(mon.u)||used.has('f:'+friend.uid+':'+mon.u))continue;
+   seen.add(mon.u);
+   mons.push({...combatProfile(mon,mon.id,mon.level),
+    ...(mon.shiny&&finite(mon.sb,0,100)?{shinyBonus:mon.sb/100}:{}),loan:{group,remaining}});
+  }
+ }
+ const linkTo=own(REGIONS,save.link?.to)?save.link.to:null;
+ return {until:parisMidnight(today+DAY),linkTo,mons};
+}
 /* Data minimization: capture only player summary, no raw save or account/token fields. */
-function parsePlayer(raw,capturedAt=Date.now()){
+function parsePlayer(raw,capturedAt=Date.now(),friendCache){
  if(typeof raw!=='string'||!raw||raw.length>20_000_000)return {ok:false,status:'Không thấy save local hoặc save quá lớn.'};
  let s;try{s=JSON.parse(raw);}catch{return {ok:false,status:'Không đọc được JSON save.'};}
  if(!isObj(s)||!isObj(s.adv)||!Array.isArray(s.mons)||!isObj(s.dex)||!Array.isArray(s.team))return {ok:false,status:'Schema save chưa tương thích (adv, mons, dex, team).'};
  const pension=Array.isArray(s.pension?.mons)?s.pension.mons.map(x=>x?.mon||x):[],under=Array.isArray(s.under?.slots)?s.under.slots.flatMap(x=>Array.isArray(x?.mons)?x.mons:[]):[];
  const boxes=[s.mons,pension,under],counts=safeObject(),teamIds=new Set(s.team.map(String)),seenUids=new Set();
  const record=(mon,pc)=>{
-  const id=Number(mon?.id);if(!Number.isSafeInteger(id)||id<=0||id>9999999)return;
+  const id=Number(mon?.id);if(mon?.lent||!Number.isSafeInteger(id)||id<=0||id>9999999)return;
   if(mon.uid!=null){const uid=String(mon.uid);if(seenUids.has(uid))return;seenUids.add(uid);}
   const row=counts[id]||(counts[id]={id,normal:0,shiny:0,level:0,rank:0,team:0});
   row[mon.shiny===true||mon.shiny===1?'shiny':'normal']++;
@@ -1287,7 +1365,10 @@ function parsePlayer(raw,capturedAt=Date.now()){
   const battlesLeft=finite(last,0,battles)?Math.max(0,15-(battles-last)):0;
   stoneSpots[key]={waiting,battlesLeft};
  }
- return {ok:true,status:'Đã đọc save cục bộ',capturedAt,raidReader:RAID_VERSION,resourceRoster:goldRoster,underground:undergroundPlayer(s,capturedAt),chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam,raidBoosts};
+ const underground=undergroundPlayer(s,capturedAt);
+ const friendLoans=undergroundFriendLoans(s,capturedAt,friendCache);
+ if(friendLoans)underground.friendLoans=friendLoans;
+ return {ok:true,status:'Đã đọc save cục bộ',capturedAt,raidReader:RAID_VERSION,resourceRoster:goldRoster,underground,chapter:finite(Number(s.adv.chapter),0,10000)?Number(s.adv.chapter):null,unlocked,kalosLeagueDone,stoneSpots,mons:Object.values(counts).sort((a,b)=>a.id-b.id),dexCount:Object.keys(dex).length,registeredMegaIds:KNOWN.map(x=>x.megaId).filter(id=>dex[id]),stones,recognizedInventory,inventoryInfo,roam,raidBoosts};
 }
 function nameOf(id,model){return model?.names?.[id]||byId.get(Number(id))?.name||'#'+id;}
 function pokemonRegion(id){

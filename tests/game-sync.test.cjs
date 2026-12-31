@@ -80,6 +80,20 @@ test('Firefox Legendary reminder and dashboard use the same validated DayFile',a
  await f.checkAlerts();
  assert.equal(f.notifications.length,1);
 });
+test('Firefox combines the Legendary group into one reminder and respects boss favorites',async()=>{
+ const at=Date.parse('2027-01-04T22:56:00Z');
+ for(const favoritesOnly of [false,true]){
+  const values={megadesk_game_model:{raidKalos:{available:false}},
+   megadesk_v2:{settings:{alerts:true,legendAlerts:true,favoritesOnly,lead:5},favorites:{'mega mewtwo x':true}}};
+  const f=fixture('firefox',values,()=>at);
+  f.setFetch(async url=>({ok:true,json:async()=>url.startsWith('_locales/')?JSON.parse(source(url)):
+   {v:1,day:'2027-01-04',megaNext:{week:'2027-01-05',boss:71502}}}));
+  await f.checkAlerts();
+  await f.checkAlerts();
+  assert.deepEqual(f.notifications.map(notification=>notification.message),
+   [favoritesOnly?'Mega Mewtwo X':'Mega Mewtwo Y · Mega Mewtwo X']);
+ }
+});
 test('historical build lookup recovers from an old failure entry and reuses its persistent cache',async()=>{
  const f=fixture('firefox'),requests=[];
  const bundle='CHANGELOG=[{title:"🐛 v0.6.25 · Correctifs",md:"after v0.6.249"}]';

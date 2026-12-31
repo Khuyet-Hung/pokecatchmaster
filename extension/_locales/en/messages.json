@@ -8,6 +8,12 @@
   "underground_analysis_failed": {
     "message": "Unable to analyze Underground teams."
   },
+  "underground_borrowed": {
+    "message": "Loan"
+  },
+  "underground_borrowed_detail": {
+    "message": "Borrowed from a friend"
+  },
   "underground_teams": {
     "message": "Underground team suggestions"
   },
@@ -320,8 +326,8 @@
   "report_a_web_issue": {
     "message": "Report a web issue ↗"
   },
-  "version_1_2_6": {
-    "message": "Version 1.2.6"
+  "version_1_2_7": {
+    "message": "Version 1.2.7"
   },
   "open_navigation_menu": {
     "message": "Open navigation menu"

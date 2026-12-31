@@ -8,11 +8,17 @@ if(!G.ORIGINS.includes(location.origin))return;
 globalThis.MegaGameSync?.dispose();
 let pendingReport,disposed=false;
 const weatherSnapshots=new WeakMap();
+// The game replaced weather emoji with a pixel sprite indexed by this palette.
+const skyIcons=Array.from('🌅☀🌙🌧⛈❄🌨🌪🔆🌫🌋🍃🌬🔮🌸🍂🌊🪨🏠📅🌕🌑🌗🌒');
 function readCatchWeather(chapter,now){
  const panel=document.querySelector('#zone-panel .zone-box');
  const place=panel?.querySelector('.zone-head .muted')?.textContent.trim().slice(0,150);
+ const weather=panel?.querySelector('.zone-weather');
+ const spriteIndex=weather?.querySelector('.sky-ic')?.style.getPropertyValue('--n').trim();
+ const pixelIcon=/^\d+$/.test(spriteIndex||'')?skyIcons[Number(spriteIndex)]:null;
+ const icon=pixelIcon||weather?.textContent.trim().split(/\s+/,1)[0]?.slice(0,16)||null;
  const zone=place&&Number.isInteger(chapter)&&panel.querySelector('.zone-scroll .zone-grid')
-  ?{chapter,place,icon:panel.querySelector('.zone-weather')?.textContent.trim().split(/\s+/,1)[0]?.slice(0,16)||null}:null;
+  ?{chapter,place,icon,clear:!weather}:null;
  const dialog=document.querySelector('.fc-modal');
  if(!dialog)return {zone,chapter:null};
  // The game renders the current column for the hour when the dialog opens.
@@ -40,7 +46,15 @@ async function sendReport(requestId){
   const scripts=[...document.scripts].map(s=>s.src);
   const app=scripts.find(s=>G.allowedAsset(s,'app'))||'';
   const lang=scripts.find(s=>G.allowedAsset(s,'lang'))||'';
-  let player;try{player=G.parsePlayer(localStorage.getItem('gachamon-save-v1'),capturedAt);}catch{player={ok:false,status:'Không có quyền đọc save trên tab này.'};}
+  let player;try{
+   const raw=localStorage.getItem('gachamon-save-v1');
+   let friendCache;
+   try{
+    const owner=JSON.parse(localStorage.getItem('pokecatch-cloud-user'))?.user;
+    if(owner)friendCache={owner,raw:localStorage.getItem('pokecatch-cloud-friends')};
+   }catch{}
+   player=G.parsePlayer(raw,capturedAt,friendCache);
+  }catch{player={ok:false,status:'Không có quyền đọc save trên tab này.'};}
   if(disposed)return {ok:false,requestId,capturedAt};
   player.capturedAt=capturedAt;
   if(player.ok)player.catchWeather=readCatchWeather(player.chapter,capturedAt);

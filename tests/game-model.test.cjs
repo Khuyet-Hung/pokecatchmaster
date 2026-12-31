@@ -50,6 +50,11 @@ assert.equal(G.legendWeeks(Date.parse('2026-12-20T23:00:00Z'),1,nextLegend)[0].m
 assert.equal(G.legendWeeks(at,1)[0].start,Date.parse('2026-12-14T23:00:00Z'));
 const summer=G.legendWeeks(Date.parse('2027-03-29T20:00:00Z'),1)[0];
 assert.equal(summer.start,Date.parse('2027-03-29T22:00:00Z'));
+const patchDay=Date.parse('2026-12-31T14:00:00Z');
+const [newYear]=G.legendWeeks(patchDay,1,{day:'2026-12-31',bosses:{'2027-01-05':71502}});
+assert.deepEqual(newYear.bosses.map(({megaId})=>megaId),[71502,71501]);
+const [hoennRaid]=G.legendWeeks(patchDay,1,{day:'2026-12-31',bosses:{'2027-01-05':73831}});
+assert.deepEqual(hoennRaid.bosses.map(({megaId})=>megaId),[73831,73821,73841]);
 assert.equal(G.allowedAsset('https://pokecatch-online.app/bundle/app.abc1234567.js','app'),true);
 assert.equal(G.allowedAsset('https://pokecatch-online.app.evil.invalid/bundle/app.abc1234567.js','app'),false);
 assert.equal(G.allowedAsset('https://pokecatch-online.app/bundle/app.abc1234567.js?token=abc','app'),false);
@@ -81,6 +86,14 @@ chapterRaidModel.weather.climates.field={rain:1};
 const naturalRaids=G.makeRaidEvents(chapterRaidModel,at,24);
 assert.ok(naturalRaids.length>0);
 assert.ok(naturalRaids.every(raid=>raid.key==='slowbronite'));
+const rainWindows=G.makeRaidEvents(chapterRaidModel,at,168);
+const beforeGap=rainWindows.find((raid,i)=>rainWindows[i+1]?.start===raid.end+hour);
+assert.ok(beforeGap,'fixture includes a one-hour gap between natural rain raids');
+const rowapForecast=G.makeRaidEvents(chapterRaidModel,beforeGap.end-hour,5,
+ {raidBoosts:[[beforeGap.end-hour,beforeGap.end+3*hour]]});
+assert.equal(rowapForecast.find(raid=>raid.key==='slowbronite').end,beforeGap.end+hour);
+assert.ok(rowapForecast.every(raid=>raid.key!=='slowbronite'||raid.end<=beforeGap.end+hour||raid.start>=beforeGap.end+2*hour),
+ 'the natural raid slot after a Rowap extension must stay closed');
 const sceneFixture=';game.SCENES=(()=>{const a={1:{src:"assets/bg/scenes/field.webp"}};a["sinnoh-route-216"]={src:"assets/bg/scenes/snow.webp"};const c=["summit"],d=["cave"];for(const[x,y]of[[c,!1],[d,!0]])for(const z of x)a["hoenn-"+z]={src:`assets/bg/scenes/hoenn-${z}-710x400.webp`,indoor:y};const b={"Route Test":1};return{catalog:a,places:b}})();';
 const artModel=G.parsePublicBundle(app.replace('{kind:"trainer",team:unresolvedHelper()}', '{kind:"gym",leader:"Brock",sprite:"brock",badge:"Boulder"}')+sceneFixture,lang,'https://pokecatch-online.app/bundle/app.abcdef1234.js');
 assert.deepEqual(G.mapArtFor(artModel,{chapter:1,place:'Route Example'}),{scene:'assets/bg/scenes/field.webp',gym:{sprite:'brock',name:'Brock'},portrait:{sprite:'brock',name:'Brock',gym:true},chapterName:'Chapter 0'});

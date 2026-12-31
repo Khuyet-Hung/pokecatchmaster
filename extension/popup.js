@@ -173,7 +173,6 @@ function render(){
  const settings=prefs.settings||{},language=MegaI18n.normalize(settings.language);
  MegaI18n.apply(document,language);
  document.documentElement.dataset.theme=settings.theme||'light';
- if(settings.accent)document.documentElement.style.setProperty('--accent',settings.accent);
  const now=Date.now(),zone=settings.timezone==='local'?undefined:settings.timezone==='UTC'?'UTC':'Asia/Ho_Chi_Minh';
  const when=ms=>timeLabel(ms,now,zone);
  const live=player?.ok&&now-player.capturedAt<90000;

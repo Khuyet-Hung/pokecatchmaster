@@ -84,31 +84,51 @@ function teamShortlist(entries,size,perGroup){
  }
  return shortlist;
 }
-function dispatchCapacity(roster,count){
+function dispatchCapacity(roster,count,loans=[]){
  const [ordinary,megas,legends,both]=[0,MEGA,LEGENDARY,MEGA|LEGENDARY]
   .map(limits=>roster.filter(member=>member.limits===limits));
- const mega=megas.slice(0,count),legend=legends.slice(0,count);
+ const megaSlots=count-loans.filter(member=>member.limits&MEGA).length;
+ const mega=megas.slice(0,megaSlots),legend=legends.slice(0,count);
  // Pair separate restricted forms first to leave room for forms that use both slots.
- const dual=both.slice(0,count-Math.max(mega.length,legend.length));
+ const dual=both.slice(0,Math.min(megaSlots-mega.length,count-legend.length));
  const restricted=[...mega,...legend,...dual];
- return [...restricted,...ordinary.slice(0,3*count-restricted.length)];
+ return [...restricted,...ordinary.slice(0,3*count-restricted.length-loans.length),...loans];
 }
-function availableTeamCount(roster,limit){
- for(let count=Math.min(limit,Math.floor(roster.length/3));count>0;count--){
-  if(dispatchCapacity(roster,count).length===3*count)return count;
+function dispatchRoster(owned,loans,limit){
+ const candidates=loans.toSorted((a,b)=>a.limits-b.limits);
+ const lenderCounts=new Map();
+ const available=candidates.filter(({loan})=>{
+  const count=lenderCounts.get(loan.group)||0;
+  if(count>=loan.remaining)return false;
+  lenderCounts.set(loan.group,count+1);
+  return true;
+ });
+ for(let count=Math.min(limit,Math.floor(owned.length/2));count>0;count--){
+  // Taking as many loans as possible minimizes the required PC Pokémon. Use ordinary loans first
+  // to leave Mega slots available for the strongest possible selection of owned Pokémon.
+  const required=dispatchCapacity(owned,count,available.slice(0,count));
+  if(required.length===3*count)return {count,required};
  }
- return 0;
+ return {count:0,required:[]};
 }
-function candidatePool(ranked,size,count){
- const strongest=ranked.slice(0,size);
- if(availableTeamCount(strongest,count)===count)return strongest;
- const required=new Set(dispatchCapacity(ranked,count));
- const strongestRemaining=strongest.filter(member=>!required.has(member)).slice(0,size-required.size);
- const selected=new Set([...required,...strongestRemaining]);
+function candidatePool(ranked,size,required){
+ const strongest=ranked.filter(member=>!member.loan).slice(0,size);
+ const loans=ranked.filter(member=>member.loan).slice(0,size);
+ const count=required.length/3;
+ if(dispatchRoster(strongest,loans,count).count===count){
+  const selected=new Set([...strongest,...loans]);
+  return ranked.filter(member=>selected.has(member));
+ }
+ const selected=new Set(required);
+ for(const borrowed of [false,true]){
+  const available=ranked.filter(member=>Boolean(member.loan)===borrowed);
+  const reserved=available.filter(member=>selected.has(member)).length;
+  for(const member of available.filter(member=>!selected.has(member)).slice(0,size-reserved))selected.add(member);
+ }
  return ranked.filter(member=>selected.has(member));
 }
 function ownedFighter(catalogue,species,mon){
- return fighter(species,mon.level,catalogue.rankMultiplier**mon.rank*(mon.shiny?1.1:1),mon.taste,mon.ban,catalogue);
+ return fighter(species,mon.level,catalogue.rankMultiplier**mon.rank*(mon.shiny?1+(mon.shinyBonus??.1):1),mon.taste,mon.ban,catalogue);
 }
 function extraFights(rules,floor){
  return rules.extraFights*Math.min(1,Math.max(0,(floor-rules.extraFrom)/(rules.extraTo-rules.extraFrom)));
@@ -213,8 +233,10 @@ function caveTeams(model,player,cave,roster){
   floors:i?floor-checkpoints[i-1]:30}));
  if(!stages[0].foes.length)return null;
  const candidates=roster.map(member=>{
-  const ratings=stages.map(({foes})=>foes.map(({foe})=>catalogue.depth?
-   damageBeforeFainting(member.fighter,foe,catalogue.chart):Math.log1p(matchup(member.fighter,foe,catalogue.chart))));
+  const rate=(fighter,foe)=>catalogue.depth?damageBeforeFainting(fighter,foe,catalogue.chart):
+   Math.log1p(matchup(fighter,foe,catalogue.chart));
+  const ratings=stages.map(({foes})=>foes.map(({foe})=>member.forms?
+   Math.max(...member.forms.map(fighter=>rate(fighter,foe))):rate(member.fighter,foe)));
   const average=sum(ratings.map((row,i)=>sum(row.map((rating,j)=>rating*stages[i].foes[j].weight))))/stages.length;
   return {...member,ratings,average};
  });
@@ -224,10 +246,10 @@ function caveTeams(model,player,cave,roster){
  const options=[];
  for(let i=0;i<candidates.length-2;i++)for(let j=i+1;j<candidates.length-1;j++){
   const a=candidates[i],b=candidates[j];
-  if(a.limits&b.limits)continue;
+  if((a.limits&b.limits)||(a.loan&&b.loan))continue;
   for(let k=j+1;k<candidates.length;k++){
    const c=candidates[k];
-   if((a.limits|b.limits)&c.limits)continue;
+   if(((a.limits|b.limits)&c.limits)||(c.loan&&(a.loan||b.loan)))continue;
    options.push({members:[a,b,c],score:rate(a.ratings,b.ratings,c.ratings)});
   }
  }
@@ -237,17 +259,21 @@ function caveTeams(model,player,cave,roster){
 
 function assignTeams(caves,count){
  if(!count)return new Map();
- const eligible=(entry,excluded)=>entry.options.find(team=>team.members.every(member=>!excluded.has(member.index)));
+ const eligible=(entry,excluded,borrowed)=>entry.options.find(team=>team.members.every(({index,loan})=>
+  !excluded.has(index)&&(!loan||(borrowed?.get(loan.group)||0)<loan.remaining)));
  const initial=caves.map(entry=>({entry,excluded:new Set(),team:entry.options[0]}));
  const rank=choices=>choices.filter(choice=>choice.team).sort((a,b)=>
   b.team.score-a.team.score||a.entry.cave.key.localeCompare(b.entry.cave.key)).slice(0,count);
  const total=choices=>sum(choices.map(choice=>choice.team.score));
- const greedy=[],used=new Set();
+ const greedy=[],used=new Set(),borrowed=new Map();
  for(const {entry} of rank(initial)){
-  const team=eligible(entry,used);
+  const team=eligible(entry,used,borrowed);
   if(!team)break;
   greedy.push({entry,team});
-  team.members.forEach(member=>used.add(member.index));
+  for(const {index,loan} of team.members){
+   used.add(index);
+   if(loan)borrowed.set(loan.group,(borrowed.get(loan.group)||0)+1);
+  }
  }
  let best=greedy.length===count?greedy:[];
  let bestScore=best.length?total(best):-1;
@@ -256,13 +282,21 @@ function assignTeams(caves,count){
   const choices=stack.pop(),selected=rank(choices);
   const score=total(selected);
   if(selected.length<count||score<=bestScore)continue;
-  const owners=new Map();
+  const owners=new Map(),lenders=new Map();
   let conflict;
   for(const choice of selected){
    for(const member of choice.team.members){
     const owner=owners.get(member.index);
-    if(owner){conflict={index:member.index,first:owner,second:choice};break;}
-    owners.set(member.index,choice);
+    const ownerEntry={choice,index:member.index};
+    if(owner){conflict=[owner,ownerEntry];break;}
+    owners.set(member.index,ownerEntry);
+    if(member.loan){
+     const {group,remaining}=member.loan;
+     const loans=lenders.get(group)||[];
+     loans.push(ownerEntry);
+     if(loans.length>remaining){conflict=loans;break;}
+     lenders.set(group,loans);
+    }
    }
    if(conflict)break;
   }
@@ -271,9 +305,9 @@ function assignTeams(caves,count){
    bestScore=score;
    continue;
   }
-  // A legal assignment must exclude the contested individual from at least one cave.
-  for(const choice of [conflict.first,conflict.second]){
-   const excluded=new Set(choice.excluded).add(conflict.index);
+  // A legal assignment must drop at least one contested placement.
+  for(const {choice,index} of conflict){
+   const excluded=new Set(choice.excluded).add(index);
    const child=choices.with(choices.indexOf(choice),{entry:choice.entry,excluded,team:eligible(choice.entry,excluded)});
    const key=JSON.stringify(child.map(item=>[...item.excluded].sort((a,b)=>a-b)));
    if(!seen.has(key)){seen.add(key);stack.push(child);}
@@ -302,7 +336,9 @@ function estimateTeamDepth(model,player,{cave,members}){
    const foe=fighter(catalogue.species[id],level,multiplier,null,null,catalogue);
    let power=0;
    for(const member of members){
-    power+=Math.min(2,damageBeforeFainting(member.fighter,foe,catalogue.chart));
+    const coverage=member.forms?Math.max(...member.forms.map(fighter=>damageBeforeFainting(fighter,foe,catalogue.chart))):
+      damageBeforeFainting(member.fighter,foe,catalogue.chart);
+     power+=Math.min(2,coverage);
    }
    // One foe's HP in combined damage is an even fight. Smooth the cutoff for turn order
    // and misses, and cap overkill so a single strong member can't mask weak backups.
@@ -358,22 +394,46 @@ function caveGroups(catalogue,layout,sent=0){
  return {bays,available,incomplete,remaining};
 }
 function recommendTeams(model,player,caves,remaining,reference=[]){
- if(!caves.length||!remaining||player.underground.mons.length<3)return new Map();
+ if(!caves.length||!remaining||player.underground.mons.length<2)return new Map();
  const catalogue=model.underground,forms=new Map(reference.map(mon=>[mon.id,mon]));
- const roster=player.underground.mons.flatMap((mon,index)=>{
+ const {mons,friendLoans,badges}=player.underground;
+ const completed=region=>region&&(player.unlocked>region.end||badges.includes(region.badge));
+ const sinnoh=catalogue.regions.find(region=>region.key==='sinnoh');
+ const linkTo=friendLoans?.linkTo;
+ const loans=completed(sinnoh)&&linkTo!=='kanto'&&linkTo!=='sinnoh'?friendLoans?.mons||[]:[];
+ const candidates=[...mons,...loans].flatMap((mon,index)=>{
   const species=ownedSpecies(catalogue,forms,mon.id);
   if(!species)return [];
   const form=forms.get(mon.id),name=model.names?.[mon.id]||form?.name||species.name;
-  const {id,level,rank,shiny}=mon;
-  return [{index,limits:teamLimits(model.pokemon,species,mon.id,form),fighter:ownedFighter(catalogue,species,mon),display:{id,name,level,rank,shiny,individual:mon}}];
+  const {id,level,rank,shiny,loan}=mon;
+  const limits=teamLimits(model.pokemon,species,id,form);
+  if(loan){
+   const dex=species.baseId??form?.baseId??id;
+   const region=catalogue.regions.find(({key,dex:[first,last]})=>
+    species.region&&!(limits&MEGA)?key===species.region:dex>=first&&dex<=last);
+   if((limits&LEGENDARY)||!completed(region))return [];
+  }
+  return [{index,limits,loan,arceusGroup:mon.arceusGroup,fighter:ownedFighter(catalogue,species,mon),
+   display:{id,name,level,rank,shiny,individual:mon,...(loan?{borrowed:true}:{})}}];
  });
  const strength=member=>sum(Object.values(member.fighter.stats));
+ const groups=new Map(),roster=[];
+ for(const candidate of candidates){
+  if(!candidate.arceusGroup){roster.push(candidate);continue;}
+  if(!groups.has(candidate.arceusGroup))groups.set(candidate.arceusGroup,[]);
+  groups.get(candidate.arceusGroup).push(candidate);
+ }
+ for(const forms of groups.values()){
+  const representative=forms.reduce((best,form)=>strength(form)>strength(best)?form:best);
+  roster.push({...representative,forms:forms.map(form=>form.fighter)});
+ }
  const ranked=roster.map(member=>({member,score:strength(member)}))
   .sort((a,b)=>b.score-a.score||a.member.index-b.member.index)
   .map(({member})=>member);
- const count=availableTeamCount(ranked,Math.min(remaining,caves.length));
+ const {count,required}=dispatchRoster(ranked.filter(member=>!member.loan),ranked.filter(member=>member.loan),
+  Math.min(remaining,caves.length));
  if(!count)return new Map();
- const pool=candidatePool(ranked,6*caves.length,count);
+ const pool=candidatePool(ranked,6*caves.length,required);
  const choices=caves.map(cave=>caveTeams(model,player,cave,pool)).filter(Boolean);
  return assignTeams(choices,Math.min(count,choices.length));
 }

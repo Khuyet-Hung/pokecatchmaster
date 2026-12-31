@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poke catch master</title><link rel="icon" type="image/png" sizes="32x32" href="icons/poke-catch-master-32.png"><link rel="stylesheet" href="styles.css"></head>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poke catch master</title><link rel="icon" type="image/png" sizes="32x32" href="icons/poke-catch-master-32.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pixel.css"></head>
 <body class="desk">
 <div class="shell">
 <button type="button" id="navigation-backdrop" class="navigation-backdrop" aria-label="Đóng menu điều hướng" tabindex="-1" hidden data-i18n-aria-label="close_navigation_menu"></button>
@@ -7,26 +7,26 @@
  <a class="brand" href="#raid" title="Poke catch master" aria-label="Poke catch master · Mega Raid"><img src="icons/poke-catch-master-48.png" width="36" height="36" alt=""><strong>PCM</strong></a>
  <nav id="nav" aria-label="Điều hướng Poke catch master" data-i18n-aria-label="poke_catch_master_navigation">
   <div class="mega-nav" id="mega-nav">
-   <button type="button" id="mega-toggle" aria-expanded="false" aria-controls="mega-links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4-5h10l4 5-9 11zm0 0h18M9 9l3 11 3-11m-6 0 3-5 3 5"/></svg><span>Mega</span><svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+   <button type="button" id="mega-toggle" aria-expanded="false" aria-controls="mega-links"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#mega"/></svg><span>Mega</span><svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
    <div id="mega-links" class="mega-nav-links" role="group" aria-label="Các mục Mega" data-i18n-aria-label="mega_sections">
-  <button data-view="raid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h2m3 0h2"/></svg><span>Mega Raid</span></button>
-  <button data-view="loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg><span>Mega Loop</span></button>
-  <button data-view="legendary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1z"/></svg><span>Mega Legendary</span></button>
+  <button data-view="raid"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#raid"/></svg><span>Mega Raid</span></button>
+  <button data-view="loop"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#loop"/></svg><span>Mega Loop</span></button>
+  <button data-view="legendary"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#legendary"/></svg><span>Mega Legendary</span></button>
    </div>
   </div>
-  <button data-view="guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1m0-15c3-2 7-2 9-1v15c-3-1-6-1-9 1zm0 0v15"/></svg><span data-i18n="guides">Hướng dẫn</span></button>
-  <button data-view="catch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg><span>Pokédex Loop</span></button>
-  <button data-view="resources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 2m0-5v5h-5M20 13a8 8 0 0 1-14 5l-2-2m0 5v-5h5"/></svg><span data-i18n="resource_loop_title">Loop tài nguyên</span></button>
-  <button data-view="underground"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 6-10 3 4 3-6 6 12H3z"/></svg><span>Underground</span></button>
-  <button data-view="community"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/></svg><span data-i18n="top_teams">Top đội hình</span></button>
+  <button data-view="guides"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#guides"/></svg><span data-i18n="guides">Hướng dẫn</span></button>
+  <button data-view="catch"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#catch"/></svg><span>Pokédex Loop</span></button>
+  <button data-view="resources"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#resources"/></svg><span data-i18n="resource_loop_title">Loop tài nguyên</span></button>
+  <button data-view="underground"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#underground"/></svg><span>Underground</span></button>
+  <button data-view="community"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#community"/></svg><span data-i18n="top_teams">Top đội hình</span></button>
   <div class="nav-divider"></div>
-  <button data-view="pokemon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h3"/></svg><span>Pokédex</span></button>
-  <button data-view="collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4-5h10l4 5-9 11zm0 0h18M9 9l3 11 3-11m-6 0 3-5 3 5"/></svg><span>Mega Stones</span></button>
-  <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span data-i18n="settings">Cài đặt</span></button>
+  <button data-view="pokemon"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#pokemon"/></svg><span>Pokédex</span></button>
+  <button data-view="collection"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#collection"/></svg><span>Mega Stones</span></button>
+  <button data-view="settings"><svg class="menu-icon" aria-hidden="true"><use href="icons/menu.svg#settings"/></svg><span data-i18n="settings">Cài đặt</span></button>
  </nav>
  <div class="sidebar-bottom"><button id="open-game" class="side-action" data-i18n="open_pokecatch">Mở PokeCatch ↗</button>
   <a data-i18n-issue class="side-action" href="https://github.com/Khuyet-Hung/pokecatchmaster/issues/new?title=%5BL%E1%BB%97i%20web%5D%20&amp;body=**Trang%20ho%E1%BA%B7c%20ch%E1%BB%A9c%20n%C4%83ng%20b%E1%BB%8B%20l%E1%BB%97i**%0A(PokeCatch%20ho%E1%BA%B7c%20Poke%20catch%20master)%0A%0A**C%C3%A1c%20b%C6%B0%E1%BB%9Bc%20%C4%91%E1%BB%83%20g%E1%BA%B7p%20l%E1%BB%97i**%0A%0A**K%E1%BA%BFt%20qu%E1%BA%A3%20th%E1%BB%B1c%20t%E1%BA%BF%20v%C3%A0%20k%E1%BA%BFt%20qu%E1%BA%A3%20mong%20%C4%91%E1%BB%A3i**%0A%0A**Tr%C3%ACnh%20duy%E1%BB%87t%20v%C3%A0%20phi%C3%AAn%20b%E1%BA%A3n%20ti%E1%BB%87n%20%C3%ADch**%0A%0ACh%E1%BB%89%20%C4%91%C3%ADnh%20k%C3%A8m%20%E1%BA%A3nh%20%C4%91%C3%A3%20che%20th%C3%B4ng%20tin%20c%C3%A1%20nh%C3%A2n." target="_blank" rel="noopener noreferrer" data-i18n="report_a_web_issue">Báo lỗi web ↗</a>
-  <footer class="app-version" aria-label="Phiên bản 1.2.6" data-i18n-aria-label="version_1_2_6">v1.2.6</footer></div>
+  <footer class="app-version" aria-label="Phiên bản 1.2.7" data-i18n-aria-label="version_1_2_7">v1.2.7</footer></div>
 </aside>
 <main id="main-content">
  <header class="topbar">

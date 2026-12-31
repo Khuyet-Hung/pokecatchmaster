@@ -96,17 +96,22 @@ const MegaCommunityTeams=(()=>{
    if(members.filter(mon=>mon.mega).length>1)return t('team_limit_mega');
    return '';
   }
+  function megaReplacementIndex(team,mon,fallback){
+   const index=details(mon).mega?team.findIndex(member=>member&&details(member).mega):-1;
+   return index>=0?index:fallback;
+  }
   function refreshSlots(focus=false){
    const swap=(from,to)=>{[selected[from],selected[to]]=[selected[to],selected[from]];active=to;refreshSlots(true);refreshPicker();};
    slotArea.replaceChildren(strip(selected,{editing:true,active,onSlot:index=>{active=index;error.textContent='';refreshSlots(true);},onRemove:index=>{selected[index]=null;active=index;error.textContent='';refreshSlots(true);refreshPicker();},onSwap:swap}));
-   const count=selected.filter(Boolean).length;counter.textContent=count+' / 6 Pokémon';submit.disabled=count===0;
+   const count=selected.filter(Boolean).length;counter.textContent=count+' / 6 Pokémon';submit.disabled=count!==6;
    if(focus)slotArea.querySelector('[data-slot-index="'+active+'"]')?.focus({preventScroll:true});
   }
   function pick(mon){
    if(selected.some(member=>member?.id===mon.id&&member.shiny===shiny)){error.textContent=t('this_pokemon_is_already_in_the_team');return;}
-   const violation=teamLimitError(selected.map((member,index)=>index===active?mon:member));
+   const target=megaReplacementIndex(selected,mon,active);
+   const violation=teamLimitError(selected.map((member,index)=>index===target?mon:member));
    if(violation){error.textContent=violation;return;}
-   selected[active]={id:mon.id,name:mon.name,shiny,build:''};
+   selected[target]={id:mon.id,name:mon.name,shiny,build:''};active=target;
    const next=selected.findIndex((member,index)=>index>active&&!member),first=selected.findIndex(member=>!member);active=next>=0?next:first>=0?first:active;
    error.textContent='';refreshSlots();refreshPicker();
   }
@@ -125,11 +130,12 @@ const MegaCommunityTeams=(()=>{
   const filterButtons=[];
   function filterGroup(label,key,values,multiple=false){
    return n('fieldset',{class:'community-filter-group'},n('legend',{},label),div('community-filter-options',values.map(([value,text,color])=>{
-    const rgb=color?.slice(1).match(/../g).map(value=>{const x=parseInt(value,16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}),light=rgb?rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722:0;
-    const button=n('button',{type:'button',class:'community-filter-chip'+(color?' is-colored':''),'aria-pressed':'false',style:color?{backgroundColor:color,color:light>.179?'#101510':'#ffffff',borderColor:'color-mix(in srgb, '+color+', #000 25%)'}:null,onclick:()=>{
+    const button=n('button',{type:'button',class:'community-filter-chip','aria-pressed':'false',onclick:()=>{
      if(multiple){filter[key].has(value)?filter[key].delete(value):filter[key].add(value);}else filter[key]=filter[key]===value?'':value;
      refreshFilters();limit=120;refreshPicker();
-    }},text);filterButtons.push({button,key,value,multiple});return button;
+    }},text);
+    if(color)button.style.setProperty('--chip-color',color);
+    filterButtons.push({button,key,value,multiple});return button;
    })));
   }
   function refreshFilters(){for(const {button,key,value,multiple} of filterButtons)button.setAttribute('aria-pressed',String(multiple?filter[key].has(value):filter[key]===value));}
@@ -141,14 +147,25 @@ const MegaCommunityTeams=(()=>{
     filterGroup(t('form'),'form',[['normal',t('base')],['mega','Mega / Primal'],['legendary','Legendary']]),
     filterGroup(t('ownership'),'owned',[['owned',t('owned')],['missing',t('not_owned_2')]])),
     div('community-filter-footer',btn(t('clear_filters_2'),()=>{filter.types.clear();filter.regions.clear();filter.form='';filter.owned='';filter.query='';search.value='';refreshFilters();limit=120;refreshPicker();},'link-btn'),btn('Xong',()=>{filters.open=false;},'secondary compact'))));
-  filters.addEventListener('toggle',()=>{if(filters.open){const available=dialog.getBoundingClientRect().bottom-filters.getBoundingClientRect().bottom-16;filters.querySelector('.community-filter-panel').style.maxHeight=Math.max(100,Math.min(470,available))+'px';}});
+  function positionFilters(){
+   if(!filters.open||!filters.isConnected)return;
+   const bounds=dialog.getBoundingClientRect(),anchor=filters.getBoundingClientRect();
+   const above=anchor.top-bounds.top,below=bounds.bottom-anchor.bottom;
+   const panel=filters.querySelector('.community-filter-panel');
+   panel.classList.toggle('opens-above',above>below);
+   panel.style.maxHeight=Math.min(470,Math.max(above,below)-16)+'px';
+  }
+  filters.addEventListener('toggle',positionFilters);
+  window.addEventListener('resize',positionFilters);
+  dialog.addEventListener('close',()=>window.removeEventListener('resize',positionFilters),{once:true});
   filters.addEventListener('keydown',event=>{if(event.key==='Escape'&&filters.open){event.preventDefault();event.stopPropagation();filters.open=false;filters.querySelector('summary').focus();}});
   const outside=event=>{if(!filters.contains(event.target))filters.open=false;};dialog.addEventListener('click',outside);dialog.addEventListener('close',()=>dialog.removeEventListener('click',outside),{once:true});
   const shinyToggle=btn('Shiny',()=>{shiny=!shiny;shinyToggle.setAttribute('aria-pressed',String(shiny));refreshPicker();},'secondary compact');
   shinyToggle.setAttribute('aria-pressed','false');
   const controls=div('community-dex-filters',search,shinyToggle,filters);
   const useTeam=btn(t('use_current_team'),()=>{
-   const team=(player()?.mons||[]).filter(mon=>mon.team).map(mon=>({id:mon.id,name:details(mon).name,shiny:!mon.normal&&!!mon.shiny,build:''})).filter((mon,index,all)=>all.findIndex(other=>other.id===mon.id&&other.shiny===mon.shiny)===index).slice(0,6);
+   const team=(player()?.mons||[]).filter(mon=>mon.team).map(mon=>({id:mon.id,name:details(mon).name,shiny:!mon.normal&&!!mon.shiny,build:''})).filter((mon,index,all)=>all.findIndex(other=>other.id===mon.id&&other.shiny===mon.shiny)===index).slice(0,6)
+    .reduce((team,mon)=>{team[megaReplacementIndex(team,mon,team.length)]=mon;return team;},[]);
    if(!team.length){error.textContent=t('no_current_team_found_in_your_synced');return;}
    const violation=teamLimitError(team);
    if(violation){error.textContent=violation;return;}
@@ -158,13 +175,13 @@ const MegaCommunityTeams=(()=>{
    event.preventDefault();if(submit.disabled)return;error.textContent='';hideTooltip();
    try{
     const team=selected.map((member,index)=>member?{id:member.id,name:member.name,shiny:member.shiny,build:member.build||'',slot:index+1}:null).filter(Boolean);
-    if(!team.length)throw Error(t('select_at_least_one_pokemon'));submit.disabled=true;
+    if(team.length!==6)return;submit.disabled=true;
     if(new Set(team.map(mon=>mon.id+':'+mon.shiny)).size!==team.length)throw Error(t('you_can_add_each_normal_or_shiny'));
     const violation=teamLimitError(team);
     if(violation)throw Error(violation);
     await save({p_id:null,p_stage:stage.id,p_title:title.value.trim(),p_nickname:'',p_difficulty:'',p_version:await version,p_notes:notes.value.trim(),p_team:team});
     dialog.close();await onSaved();
-   }catch(failure){error.textContent=failure.message;}finally{submit.disabled=selected.every(member=>!member);}
+   }catch(failure){error.textContent=failure.message;}finally{submit.disabled=selected.some(member=>!member);}
   }},field(t('title'),title),field(t('notes_2'),notes),div('community-builder-heading',n('strong',{},stage.name),counter),slotArea,
    div('community-lineup-toolbar',n('p',{class:'community-lineup-help'},t('select_a_slot_then_choose_a_pokemon')),useTeam),
    div('community-pokedex',div('community-pokedex-heading',n('h3',{},'Pokédex'),resultCount),controls,grid,more),error,

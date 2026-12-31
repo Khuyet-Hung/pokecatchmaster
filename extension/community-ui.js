@@ -34,7 +34,7 @@ const MegaCommunityUI=(()=>{
     const status=await call('status');state.configured=status.configured;
     if(!status.configured)throw Error(t('supabase_is_not_configured_for_community'));
     state.catalog=(await call('catalog')).filter(stage=>stage.kind==='legendary'&&stage.active!==false&&['capture','roaming','world_boss','mega_legendary'].includes(stage.encounter_type))
-     .sort((a,b)=>a.name.localeCompare(b.name,MegaI18n.locale(),{numeric:true}));
+     .sort((a,b)=>(Number(b.post_count)||0)-(Number(a.post_count)||0)||a.name.localeCompare(b.name,MegaI18n.locale(),{numeric:true}));
    }catch(error){state.error=error.message;}
    finally{catalogRequest=null;state.loading=false;}
    if(!state.error&&selectRequestedMega())return;

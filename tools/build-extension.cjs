@@ -40,7 +40,7 @@ function runtimeFiles(manifest,sourceRoot=extensionRoot){
   files.add(file);
   if(!/\.(?:html|css|js)$/.test(file))continue;
   const text=fs.readFileSync(absolute,'utf8');
-  if(file.endsWith('.html'))for(const match of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi))include(match[1],file);
+  if(file.endsWith('.html'))for(const match of text.matchAll(/<(?:script|link|use)\b[^>]*\b(?:src|href)=["']([^"']+)["']/gi))include(match[1],file);
   if(file.endsWith('.js'))for(const call of text.matchAll(/\bimportScripts\(([^)]*)\)/g))
    for(const match of call[1].matchAll(/["']([^"']+)["']/g))include(match[1],file);
   if(file.endsWith('.css'))for(const match of text.matchAll(/url\(\s*["']?([^"'\s)]+)["']?\s*\)/g))include(match[1],file);

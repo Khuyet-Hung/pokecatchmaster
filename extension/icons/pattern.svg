@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" fill="none" stroke="#8798c7" stroke-width="3" opacity=".1">
+  <g id="ring">
+    <circle cx="27" cy="27" r="16"/>
+    <circle cx="27" cy="27" r="5"/>
+    <path d="M11 27h11m10 0h11"/>
+  </g>
+  <use href="#ring" x="54" y="54"/>
+</svg>

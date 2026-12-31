@@ -171,6 +171,15 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
   assert.equal(await page.locator('#community-dialog').evaluate(el=>el.scrollHeight>el.clientHeight),true,'unusually short screens retain scrolling');
   await page.getByRole('button',{name:'Đăng đội hình',exact:true}).scrollIntoViewIfNeeded();await capture('builder-short.png');
   await page.setViewportSize({width:1366,height:768});
+  const publishTeam=page.getByRole('button',{name:'Đăng đội hình',exact:true});
+  assert.equal(await publishTeam.isDisabled(),true);
+  await page.getByRole('button',{name:'Vị trí 2 trống',exact:true}).click();
+  await page.getByRole('button',{name:'Shiny',exact:true}).click();
+  for(const [id,name] of [[1,'Bulbasaur'],[4,'Charmander'],[7,'Squirtle'],[10,'Caterpie']]){
+   await dexSearch.fill('#'+id);
+   await page.getByRole('button',{name:new RegExp('^Thêm '+name+' ·')}).click();
+  }
+  assert.equal(await publishTeam.isEnabled(),true);
   await page.evaluate(()=>{testCommunity.failSave=true;});
   await page.evaluate(()=>{testCommunity.oldWorker=true;});
   const savesBefore=await page.evaluate(()=>testCommunity.calls.filter(call=>call.action==='save').length);
@@ -187,7 +196,7 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
   await page.getByRole('button',{name:'New test team',exact:true}).focus();
   await page.getByRole('button',{name:'New test team',exact:true}).press('Enter');
   assert.equal(await page.locator('#community-dialog .community-slot-shell').count(),6);
-  assert.equal(await page.locator('#community-dialog .community-slot-mon').count(),2);
+  assert.equal(await page.locator('#community-dialog .community-slot-mon').count(),6);
   assert.equal(await page.locator('#community-dialog .community-lineup .community-owned.is-owned').count(),2);
   assert.ok(!(await page.locator('#community-dialog .community-lineup').textContent()).includes('Pikachu'),'names stay in tooltips');
   await page.locator('#community-dialog').getByRole('button',{name:/^Vị trí 6: Mega Mewtwo X/}).hover();
@@ -225,9 +234,9 @@ test('community UI: search, rating, immutable posts, merged ownership, filters a
   await page.getByText('Đã lưu thay đổi.').waitFor();
   assert.equal(await page.getByRole('button',{name:'New test team',exact:true}).count(),0);
   const saved=await page.evaluate(()=>testCommunity.calls.find(call=>call.action==='save'));
-  assert.equal(saved.args.p_team.length,2);assert.equal(saved.args.p_team[0].id,25);
-  assert.deepEqual(saved.args.p_team.map(member=>member.slot),[1,6]);
-  assert.equal(saved.args.p_team[1].id,71501);assert.equal(saved.args.p_team[1].shiny,true);
+  assert.equal(saved.args.p_team.length,6);assert.equal(saved.args.p_team[0].id,25);
+  assert.deepEqual(saved.args.p_team.map(member=>member.slot),[1,2,3,4,5,6]);
+  assert.equal(saved.args.p_team[5].id,71501);assert.equal(saved.args.p_team[5].shiny,true);
   assert.equal(saved.args.p_notes,'Ghi chú thử nghiệm');
   assert.equal(saved.args.p_nickname,'');assert.equal(saved.args.p_difficulty,'');assert.equal(saved.args.p_version,'v0.6.249');
   assert.deepEqual(Object.keys(saved.args.p_team[0]).sort(),['build','id','name','shiny','slot']);

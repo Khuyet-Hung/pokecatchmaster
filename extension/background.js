@@ -9,7 +9,7 @@ var extensionAPI=globalThis.browser||globalThis.chrome;
 void extensionAPI.action.setIcon({path:{16:'icons/poke-catch-master-16.png',32:'icons/poke-catch-master-32.png',48:'icons/poke-catch-master-48.png',128:'icons/poke-catch-master-128.png'}}).catch(error=>console.warn('PCM toolbar icon:',error.message));
 const G=MegaGame, C=MegaCore;
 const K={prefs:'megadesk_v2',player:'megadesk_game_player',model:'megadesk_game_model',link:'megadesk_game_link',status:'megadesk_game_status',sent:'megadesk_v2_sent'};
-const freshPrefs=()=>({version:2,settings:{theme:'light',accent:'#007e80',lead:5,alerts:false,legendAlerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'},owned:{},favorites:{},notes:{},manual:[]});
+const freshPrefs=()=>({version:2,settings:{theme:'light',lead:5,alerts:false,legendAlerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'},owned:{},favorites:{},notes:{},manual:[]});
 async function preferences(){
  const x=await extensionAPI.storage.local.get([K.prefs,'megadesk']);if(x[K.prefs])return x[K.prefs];
  const d=freshPrefs(),old=x.megadesk;
@@ -127,8 +127,9 @@ async function checkAlerts(){
    const [window]=G.legendWeeks(now,1);
    if(window.start<=now+lead&&window.start>now-90000){
     const calendar=await loadLegendCalendar(now);
-    const [boss]=G.legendWeeks(now,1,calendar);
-    if(boss.megaId)all.push({...boss,id:'legend:'+boss.megaId+':'+boss.start,category:'legendary'});
+    const [raid]=G.legendWeeks(now,1,calendar);
+    for(const boss of raid.bosses)all.push({...boss,start:raid.start,end:raid.end,
+     id:'legend:'+boss.megaId+':'+raid.start,category:'legendary'});
    }
   }
   const due=all.filter(e=>{
@@ -144,7 +145,10 @@ async function checkAlerts(){
    await MegaI18n.load();
    const language=prefs.settings.language;
    const translate=(key,...values)=>MegaI18n.message(language,key,...values);
-   await extensionAPI.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?translate('mega_raid_in_1_min',mins):translate('mega_raid_is_open'),message:due.slice(0,4).map(e=>e.name).join(' · '),contextMessage:translate('poke_catch_master_mega_raid_schedule'),priority:1});
+   const legendaryNames=due.filter(event=>event.category==='legendary').map(event=>event.name);
+    const names=due.filter(event=>event.category!=='legendary').map(event=>event.name);
+    if(legendaryNames.length)names.unshift(legendaryNames.join(' · '));
+    await extensionAPI.notifications.create('md2-'+now,{type:'basic',iconUrl:'icons/poke-catch-master-128.png',title:mins?translate('mega_raid_in_1_min',mins):translate('mega_raid_is_open'),message:names.slice(0,4).join(' · '),contextMessage:translate('poke_catch_master_mega_raid_schedule'),priority:1});
    for(const e of due)sent[e.id]=now;await extensionAPI.storage.local.set({[K.sent]:sent});
   }
  }catch(e){console.warn('Poke catch master alert:',e.message);}finally{checking=false;}

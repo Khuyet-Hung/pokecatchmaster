@@ -8,6 +8,12 @@
   "underground_analysis_failed": {
     "message": "Chưa phân tích được đội Underground."
   },
+  "underground_borrowed": {
+    "message": "Mượn"
+  },
+  "underground_borrowed_detail": {
+    "message": "Bạn bè cho mượn"
+  },
   "underground_teams": {
     "message": "Đề xuất đội Underground"
   },
@@ -320,8 +326,8 @@
   "report_a_web_issue": {
     "message": "Báo lỗi web ↗"
   },
-  "version_1_2_6": {
-    "message": "Phiên bản 1.2.6"
+  "version_1_2_7": {
+    "message": "Phiên bản 1.2.7"
   },
   "open_navigation_menu": {
     "message": "Mở menu điều hướng"

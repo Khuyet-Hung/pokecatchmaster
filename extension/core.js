@@ -13,7 +13,7 @@
   const regionOf = s => REGIONS.find(r => new RegExp('\\b'+r+'\\b','i').test(s || '')) || '';
   const weatherOf = s => WEATHER.find(w => new RegExp('\\b'+w+'\\b','i').test(s || '')) || '';
   const keyOf = s => normalizeName(s).toLowerCase();
-  const defaults = () => ({version:1,events:[],catalog:{},rankings:[],imports:{},owned:{},favorites:{},notes:{},settings:{theme:'light',accent:'#007e80',lead:5,alerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'}});
+  const defaults = () => ({version:1,events:[],catalog:{},rankings:[],imports:{},owned:{},favorites:{},notes:{},settings:{theme:'light',lead:5,alerts:false,favoritesOnly:false,skipOwned:true,timezone:'Asia/Ho_Chi_Minh'}});
   const idOf = e => [keyOf(e.name),Number(e.start),e.category||'raid'].join('|');
   const validEvent = e => e && typeof e.name==='string' && e.name.trim() && Number.isFinite(e.start) && Number.isFinite(e.end) && e.end>e.start;
   function event(e) {

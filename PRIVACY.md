@@ -1,7 +1,7 @@
 # Privacy Policy / Chính sách quyền riêng tư
 
 **Poke catch master (PCM)**  
-**Last updated / Cập nhật:** 2026-12-18
+**Last updated / Cập nhật:** 2026-12-31
 
 ## Tiếng Việt
 
@@ -18,6 +18,8 @@ PCM không yêu cầu người dùng cung cấp tên thật, email, mật khẩu
 
 ### 3. Lưu trữ và truyền dữ liệu
 Tiến độ game và tùy chọn cá nhân được lưu cục bộ trong trình duyệt. Dữ liệu lưu game gốc và toàn bộ danh sách Pokémon sở hữu không được gửi đến Supabase để xếp hạng đội hình; việc đối chiếu đội hình với bộ sưu tập được thực hiện trên thiết bị.
+
+Để gợi ý Pokémon mượn trong Underground, tiện ích đọc bộ nhớ đệm bạn bè của game. Tiện ích dùng mã định danh cục bộ để kiểm tra bộ nhớ đệm thuộc đúng tài khoản, rồi chỉ lưu thông tin Pokémon có thể mượn và số lượt còn lại. Mã định danh bạn bè, mã định danh tài khoản game và bộ nhớ đệm gốc không được gửi đến Supabase.
 
 Tính năng cộng đồng sử dụng Supabase để xác thực ẩn danh, lưu và truy xuất đội hình, ghi chú được chia sẻ, đánh giá và báo cáo. Nội dung đội hình được đăng có thể được người dùng khác xem. Mã định danh và thông tin phiên xác thực phục vụ quản lý quyền sở hữu và thao tác cộng đồng, không nhằm hiển thị công khai thông tin xác thực.
 
@@ -67,6 +69,8 @@ PCM does not require real names, email addresses, game account passwords, paymen
 
 ### 3. Storage and transmission
 Game progress and personal preferences are stored locally in the browser. Raw game saves and complete Pokémon ownership lists are not sent to Supabase for team ranking; ownership matching is performed on the device.
+
+To recommend Pokémon available to borrow for Underground, the extension reads the game's local friends cache. It uses local identifiers to check that the cache belongs to the current account, then saves only eligible Pokémon details and remaining loan counts. The extension does not send friend identifiers, game account identifiers, or the raw friends cache to Supabase.
 
 Community features use Supabase for anonymous authentication and for storing and retrieving shared teams, notes, ratings, and reports. Published team content may be visible to other users. Authentication identifiers and session information support ownership and community operations and are not intended for public display.
 
