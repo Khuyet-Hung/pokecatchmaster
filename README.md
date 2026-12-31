@@ -4,9 +4,9 @@
 
 | Môi trường | Gói cài đặt |
 | --- | --- |
-| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.6](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-chrome.zip) |
-| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-firefox-signed.xpi) |
-| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.6/poke-catch-master-1.2.6-firefox-signed.xpi) |
+| Chrome / Edge trên PC | [Tải ZIP Chrome/Edge v1.2.7](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.7/poke-catch-master-1.2.7-chrome.zip) |
+| Firefox trên PC | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.7/poke-catch-master-1.2.7-firefox-signed.xpi) |
+| Firefox trên Android | [Tải **XPI**](https://github.com/Khuyet-Hung/pokecatchmaster/releases/download/v1.2.7/poke-catch-master-1.2.7-firefox-signed.xpi) |
 | iPhone / iPad | Chưa có bản cài hỗ trợ |
 
 ### Chrome / Edge trên PC
@@ -24,7 +24,7 @@
 
 ### Firefox trên PC
 
-1. Tải tệp **XPI Firefox v1.2.6 đã ký**. Giữ nguyên tệp, **không giải nén**.
+1. Tải tệp **XPI Firefox v1.2.7 đã ký**. Giữ nguyên tệp, **không giải nén**.
 2. Nhập **about:addons** vào thanh địa chỉ Firefox.
 3. Bấm **bánh răng ⚙️ → Cài đặt tiện ích từ tập tin / Install Add-on From File**.
 4. Chọn tệp **.xpi** vừa tải → bấm **Thêm / Add** và xác nhận quyền.
@@ -54,7 +54,7 @@ Nếu chưa thấy tiến độ, tải lại tab game rồi bấm **Đồng bộ
 
 ## Lịch sử cập nhật
 
-### v1.2.7 (chưa phát hành)
+### v1.2.7
 
 - Làm mới dashboard và popup theo giao diện pixel.
 - Cập nhật lịch nhóm Mega Legendary, gia hạn Rowap và thời tiết theo PokeCatch v0.6.401.
